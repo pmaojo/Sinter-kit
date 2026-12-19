@@ -1,0 +1,13 @@
+[package]
+name = "sinter-kit-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Componentes visuales de audio: modelo, gesto, temas, display list y DSL"
+
+[dependencies]
+serde = { workspace = true }
+# serde_yaml está deprecado aguas arriba; queda aislado en el módulo `yaml`
+# para poder sustituirlo sin tocar el modelo (frontera externa inestable).
+serde_yaml = "0.9"

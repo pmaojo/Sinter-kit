@@ -1,0 +1,6 @@
+schema: 1
+base: classic
+tokens:
+  accent: "#e88c30"
+  light_angle: "-125"
+  relief: "1.0"

@@ -1,0 +1,10 @@
+[project]
+key = "sinter-kit"
+name = "sinter-kit"
+
+[analysis]
+sources = ["crates"]
+exclusions = ["**/target/**", "**/tests/**"]
+
+[gate]
+min_health_score = 80

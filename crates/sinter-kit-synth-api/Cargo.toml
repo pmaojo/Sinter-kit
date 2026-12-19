@@ -1,0 +1,15 @@
+[package]
+name = "sinter-kit-synth-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "DSP contracts, synthesis traits, generic engine events and polyphonic voice management."
+
+[features]
+default = ["std"]
+std = []
+
+[dependencies]
+libm.workspace = true
+

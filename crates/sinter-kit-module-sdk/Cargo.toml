@@ -1,0 +1,15 @@
+[package]
+name = "sinter-kit-module-sdk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "no_std + no_alloc module contracts: descriptors, capability traits, ports, params and resources."
+
+[features]
+default = ["std"]
+std = ["sinter-kit-synth-api/std"]
+
+[dependencies]
+sinter-kit-synth-api = { path = "../sinter-kit-synth-api", default-features = false }
+

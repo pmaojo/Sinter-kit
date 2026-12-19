@@ -1,0 +1,11 @@
+[package]
+name = "sinter-kit-protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Frontend-agnostic protocol types for audio runtimes built with Sinter Kit."
+
+[dependencies]
+serde.workspace = true
+

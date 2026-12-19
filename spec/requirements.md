@@ -222,3 +222,11 @@ Referencias visuales aportadas por Pelayo (fotos de producto de terceros: solo r
 - Textura procedural (moleteado, aluminio cepillado, baquelita, papel de la cara VU) generada por shader/vector, sin bitmaps con licencia dudosa.
 - Vector para escalado: geometría y textura definidos en espacio normalizado, nítidos de 24 px a 512 px y en HiDPI, sin assets raster por tamaño.
 - El coste por componente se mide contra el presupuesto de frame de R7; el detalle no puede romper el presupuesto CPU/GPU.
+
+## Decisión de arquitectura confirmada por Pelayo (2026-12-18)
+
+- Núcleo único en Rust: geometría vectorial, materiales, luz, textura procedural, interacción, balística y modelo de parámetro de cada componente.
+- Renderers sustituibles: wgpu nativo (standalone/plugin) y WASM + canvas dentro de componente React para Tauri/web. React/TypeScript es carcasa fina (montar canvas, eventos, valor), sin reimplementar componentes.
+- GPUI no es el renderer de componentes: compite como carcasa; no se incrusta en el DOM de React. Superficie nativa flotante sobre el webview descartada por frágil.
+- Temas como datos (tokens de color/material) leídos por ambos renderers.
+- Primer consumidor previsto: medidor VU doble clásico en Sinter DAW (frontend Tauri/React), sobre la telemetría existente, con balística RMS propia.

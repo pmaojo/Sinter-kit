@@ -1,0 +1,10 @@
+[package]
+name = "sinter-kit-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Thin open-registry audio engine host for Sinter Kit."
+
+[dependencies]
+sinter-kit-synth-api = { path = "../sinter-kit-synth-api" }

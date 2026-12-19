@@ -1,0 +1,19 @@
+[package]
+name = "sinter-kit-wgpu"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Renderer wgpu nativo de la display list de sinter-kit-ui"
+
+[dependencies]
+sinter-kit-ui = { path = "../sinter-kit-ui" }
+# wgpu 31.0.1: última estable en crates.io (verificado 2026-12-18).
+# Coste: árbol grande (~150 crates con backends); es EL renderer nativo,
+# el núcleo sigue sin dependencias. Sin features web: eso es sinter-kit-web.
+wgpu = { version = "31", default-features = false, features = ["std", "wgsl", "vulkan", "metal", "dx12", "gles"] }
+
+[dev-dependencies]
+# Solo para el ejemplo interactivo; no entra en la librería.
+# 0.31 es beta en crates.io; 0.30.13 es la estable.
+winit = "0.30"

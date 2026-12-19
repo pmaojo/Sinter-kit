@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/sinter-kit-dsp",
+    "crates/sinter-kit-engine",
+    "crates/sinter-kit-module-sdk",
+    "crates/sinter-kit-protocol",
+    "crates/sinter-kit-synth-api",
+    "crates/sinter-kit-ui",
+    "crates/sinter-kit-graph",
+    "crates/sinter-kit-wgpu",
+    "crates/sinter-kit-web",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.94"
+
+[workspace.dependencies]
+libm = "0.2.16"
+serde = { version = "1", features = ["derive"] }

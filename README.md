@@ -10,10 +10,14 @@ interaction, drawing, and theming in every project.
 
 ## Status
 
-**Spec phase.** There is no code yet. The requirements are written and
-open for review in [`spec/requirements.md`](spec/requirements.md); design
-follows once they are approved. Nothing here is usable yet, and the API
-does not exist.
+**Early code.** Audio foundation crates live in `crates/`
+(`sinter-kit-dsp`, `sinter-kit-synth-api`, `sinter-kit-module-sdk`,
+`sinter-kit-protocol`, `sinter-kit-engine`, `sinter-kit-graph`), and the
+visual kit now renders the same display list three ways:
+`sinter-kit-ui` (model, gesture, themes, DSL/YAML, SVG reference),
+`sinter-kit-wgpu` (native renderer + winit example) and
+`sinter-kit-web` (WASM + Canvas2D, with a thin React wrapper in
+`packages/react`). APIs are not stable yet.
 
 ## What it is
 
