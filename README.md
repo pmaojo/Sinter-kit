@@ -63,7 +63,7 @@ rendered the same way by `sinter-kit-wgpu` (native + winit example) and
   switching without recompiling, semantic design tokens
   (colour/material/typography), per-component skins, and themes as data
   third parties can publish. Four themes ship today: classic hardware,
-  modern flat, `classic_synth`, and `west_coast`.
+  modern flat, `classic_synth`, `west_coast`, `orbital_poly`, and `micro_graphite`.
 - **A starter/framework, not just widgets**: the ambition is that you can
   build anything with it — standalone apps, plugin editors, web, mobile —
   with hosts and renderers as replaceable adapters, not the product.

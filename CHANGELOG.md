@@ -8,6 +8,15 @@ once the API stabilises — 0.x may still break.
 
 ### Added
 
+- **LCD firmware support**: `sinter-kit-lcd` framebuffer
+  (RGB565/RGB888/mono, rotation, dirty-region flush) rasterising a
+  declared subset of the display list; ST7789/ILI9341 SPI, SSD1306 I2C
+  OLED and HD44780 character drivers behind bus traits, Linux fbdev
+  and DRM/KMS dumb buffer, rppal adapters for Raspberry Pi, encoder
+  UI (pages, scrolling list, meters, waveform) and a PNG simulator
+  (`demo/lcd-sim.png`). No real hardware verified yet; see
+  `docs/lcd-firmware.md`.
+
 - **Host layer and compilation toolset**: `sinter-kit-host` with the
   `ExportableInstrument` contract (audio in/out, MIDI, named parameters,
   state save/load) and adapters for standalone (cpal + midir + wgpu

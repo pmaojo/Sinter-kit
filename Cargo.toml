@@ -14,7 +14,9 @@ members = [
     "crates/sinter-kit-web",
     "crates/sinter-kit-host",
     "crates/sinter-kit-cli",
+    "crates/sinter-kit-lcd",
     "templates/instrument-app",
+    "templates/acid-kit",
 ]
 
 [workspace.package]

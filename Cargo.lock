@@ -19,6 +19,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "366ffbaa4442f4684d91e2cd7c5ea7c4ed8add41959a31447066e279e432b618"
 
 [[package]]
+name = "acid-kit"
+version = "0.1.0"
+dependencies = [
+ "sinter-kit-dsp",
+ "sinter-kit-host",
+ "sinter-kit-ui",
+]
+
+[[package]]
 name = "addr2line"
 version = "0.27.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1928,6 +1937,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 
 [[package]]
+name = "rppal"
+version = "0.22.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c1ce3b019009cff02cb6b0e96e7cc2e5c5b90187dc1a490f8ef1521d0596b026"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "rustc-demangle"
 version = "0.1.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2157,6 +2175,15 @@ dependencies = [
  "wasm-bindgen",
  "wgpu",
  "winit",
+]
+
+[[package]]
+name = "sinter-kit-lcd"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "rppal",
+ "sinter-kit-ui",
 ]
 
 [[package]]
