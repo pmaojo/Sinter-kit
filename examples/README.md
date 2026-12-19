@@ -14,6 +14,8 @@ headless: sin GPU, sin tarjeta de sonido, salida medible por consola.
 | `editors` | Piano roll, timeline y forma de onda con documento editable | `cargo run -p sinter-kit-ui --example editors` | `demo/panel-editors.svg` |
 | `mixer` | 4 mixer strips, envolvente AHDSR y curva EQ desde biquads reales | `cargo run -p sinter-kit-ui --example mixer` | `demo/panel-mixer.svg` |
 | `classic_synth` | Tema `classic_synth`: negro mate, rockers de color, laterales de madera | `cargo run -p sinter-kit-ui --example classic_synth` | `demo/panel-classic-synth.svg` |
+| `orbital_poly` | Tema `orbital_poly`: franjas naranja/rojo, sliders finos, presets arcoíris, LED rojo | `cargo run -p sinter-kit-ui --example orbital_poly` | `demo/panel-orbital.svg` |
+| `micro_graphite` | Tema `micro_graphite`: dial de programa, mini LCD a color, retroiluminados lavanda/verde | `cargo run -p sinter-kit-ui --example micro_graphite` | `demo/panel-micro.svg` |
 | `west_coast` | Tema `west_coast`: aluminio claro, knobs azules, banana jacks | `cargo run -p sinter-kit-ui --example west_coast` | `demo/panel-west-coast.svg` |
 | `graph_offline` | Grafo de audio declarado (`demo/graph.yaml`) compilado a plan y ejecutado offline con el engine fino | `cargo run -p sinter-kit-graph --example graph_offline` | Orden del plan, pico/RMS |
 | `nam_amp` | NAM: carga un modelo `.nam` por ruta y renderiza una DI sintética a WAV con pico/RMS/coste | `cargo run -p sinter-kit-nam --example nam_amp -- <modelo.nam>` | Pico/RMS y µs/bloque |

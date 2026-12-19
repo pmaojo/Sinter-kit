@@ -26,6 +26,7 @@ lo reproduce.
 | Componentes | `sinter-kit-ui` | Knobs, faders, VU con balística, temas, gesto, display list, DSL/YAML, SVG |
 | Renderers | `sinter-kit-wgpu`, `sinter-kit-web` + `packages/react` | wgpu nativo; WASM+Canvas2D con carcasa React fina |
 | Host/toolset | `sinter-kit-host`, CLI `sinter-kit`, plantilla `templates/instrument-app` | `ExportableInstrument` → standalone (cpal+midir+wgpu), CLAP/VST3 (nice-plug), web/WASM, Android APK (Java+AudioTrack+Canvas+MIDI USB, sin NDK); iOS/AUv3 solo estructura documentada; ver `docs/exporting.md` |
+| LCD firmware | `sinter-kit-lcd` | Framebuffer RGB565/888/mono, ST7789/ILI9341 SPI, SSD1306 I2C, HD44780, fbdev/DRM-KMS y rppal para Raspberry Pi, UI de encoder; ver `docs/lcd-firmware.md` |
 
 El núcleo no conoce renderer ni host: la display list es el contrato de
 dibujo y `SynthEngine` el de audio. wgpu es un renderer más, no la app;

@@ -1,0 +1,18 @@
+[package]
+name = "acid-kit"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Acid Kit: bassline acid completa construida con el SDK Sinter Kit"
+
+[package.metadata.sinter-kit]
+name = "Acid Kit"
+
+[dependencies]
+sinter-kit-dsp = { path = "../../crates/sinter-kit-dsp" }
+sinter-kit-ui = { path = "../../crates/sinter-kit-ui" }
+sinter-kit-host = { path = "../../crates/sinter-kit-host" }
+
+[dev-dependencies]
+# El test del secuenciador ejercita el runtime Android real.
+sinter-kit-host = { path = "../../crates/sinter-kit-host", features = ["android"] }

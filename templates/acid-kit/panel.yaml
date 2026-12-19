@@ -1,0 +1,49 @@
+schema: 1
+title: ACID KIT
+theme: classic_synth
+sections: [VOICE, PATTERN + FX, TRANSPORT, STEPS, EDIT]
+rows:
+  - - {id: tuning, kind: knob, model: skirted, label: TUNING, bind: tuning, value: 0.5}
+    - {id: cutoff, kind: knob, model: chicken_head, label: CUTOFF, bind: filter.cutoff, value: 0.62}
+    - {id: resonance, kind: knob, model: chicken_head, label: RESONANCE, bind: filter.resonance, value: 0.78}
+    - {id: envmod, kind: knob, model: chicken_head, label: ENV MOD, bind: filter.env_mod, value: 0.65}
+    - {id: decay, kind: knob, model: chicken_head, label: DECAY, bind: env.decay, value: 0.42}
+    - {id: accent, kind: knob, model: chicken_head, label: ACCENT, bind: env.accent, value: 0.7}
+    - {id: tempo, kind: knob, model: skirted, label: TEMPO, bind: seq.tempo, value: 0.4}
+    - {id: swing, kind: knob, model: skirted, label: SWING, bind: seq.swing, value: 0.0}
+  - - {id: waveform, kind: rotary_switch, positions: 2, label: WAVE, bind: osc.waveform, value: 0.0}
+    - {id: pattern, kind: rotary_switch, positions: 8, label: PATTERN, bind: seq.pattern, value: 0.0}
+    - {id: bank, kind: rotary_switch, positions: 4, label: BANK, bind: seq.bank, value: 0.0}
+    - {id: preset, kind: rotary_switch, positions: 8, label: PRESET, bind: preset, value: 0.0}
+    - {id: drive, kind: knob, model: knurled_alu, label: DRIVE, bind: fx.drive, value: 0.25}
+    - {id: delay, kind: knob, model: knurled_alu, label: DELAY, bind: fx.delay, value: 0.22}
+    - {id: reverb, kind: knob, model: knurled_alu, label: REVERB, bind: fx.reverb, value: 0.12}
+    - {id: level, kind: knob, model: knurled_alu, label: LEVEL, bind: amp.level, value: 0.75}
+  - - {id: play, kind: led_button, color: "#2ecc5c", label: PLAY, bind: seq.play, value: 0.0}
+    - {id: transpose, kind: knob, model: skirted, label: TRANSPOSE, bind: seq.transpose, value: 0.5}
+    - {id: lcd, kind: lcd, label: ACID, text: "ACID KIT 132"}
+    - {id: master, kind: vu_twin, label: MASTER, value: 0.7, value_r: 0.66}
+  -
+    - {id: step0, kind: led_button, color: "#e8541e", label: '1', bind: step.0, value: 1}
+    - {id: step1, kind: led_button, color: "#e8541e", label: '2', bind: step.1, value: 0}
+    - {id: step2, kind: led_button, color: "#e8541e", label: '3', bind: step.2, value: 1}
+    - {id: step3, kind: led_button, color: "#e8541e", label: '4', bind: step.3, value: 1}
+    - {id: step4, kind: led_button, color: "#e8541e", label: '5', bind: step.4, value: 1}
+    - {id: step5, kind: led_button, color: "#e8541e", label: '6', bind: step.5, value: 0}
+    - {id: step6, kind: led_button, color: "#e8541e", label: '7', bind: step.6, value: 1}
+    - {id: step7, kind: led_button, color: "#e8541e", label: '8', bind: step.7, value: 1}
+    - {id: step8, kind: led_button, color: "#e8541e", label: '9', bind: step.8, value: 1}
+    - {id: step9, kind: led_button, color: "#e8541e", label: '10', bind: step.9, value: 0}
+    - {id: step10, kind: led_button, color: "#e8541e", label: '11', bind: step.10, value: 1}
+    - {id: step11, kind: led_button, color: "#e8541e", label: '12', bind: step.11, value: 1}
+    - {id: step12, kind: led_button, color: "#e8541e", label: '13', bind: step.12, value: 1}
+    - {id: step13, kind: led_button, color: "#e8541e", label: '14', bind: step.13, value: 0}
+    - {id: step14, kind: led_button, color: "#e8541e", label: '15', bind: step.14, value: 1}
+    - {id: step15, kind: led_button, color: "#e8541e", label: '16', bind: step.15, value: 1}
+  - - {id: piano, kind: piano, label: NOTE, bind: edit.piano, value: 0.0}
+    - {id: editstep, kind: knob, model: skirted, label: EDIT STEP, bind: edit.step, value: 0.0}
+    - {id: accentedit, kind: led_button, color: "#e8541e", label: ACCENT, bind: edit.accent, value: 0.0}
+    - {id: slideedit, kind: led_button, color: "#2e7de8", label: SLIDE, bind: edit.slide, value: 0.0}
+    - {id: octup, kind: button, color: "#3a3b3d", label: "OCT +", bind: edit.octave_up, value: 0.0}
+    - {id: octdown, kind: button, color: "#3a3b3d", label: "OCT -", bind: edit.octave_down, value: 0.0}
+    - {id: random, kind: button, color: "#e8541e", label: RANDOM, bind: edit.randomize, value: 0.0}

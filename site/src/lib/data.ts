@@ -3,6 +3,7 @@ export const repo = 'https://github.com/pmaojo/Sinter-kit';
 export const galleryImages = [
   '/img/panel-classic-synth.svg',
   '/img/panel-west-coast.svg',
+  '/img/panel-orbital.svg',
   '/img/knob-catalog.svg',
   '/img/panel-elements.svg',
   '/img/panel-buttons.svg',

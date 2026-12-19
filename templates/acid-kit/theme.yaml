@@ -1,0 +1,13 @@
+schema: 1
+base: classic_synth
+tokens:
+  panel_top: "#d7d8da"
+  panel_bottom: "#b9babd"
+  panel_edge: "#8a8b8e"
+  label: "#1c1d1f"
+  label_dim: "#55575b"
+  tick: "#2a2b2d"
+  accent: "#e8541e"
+  danger: "#c81e1e"
+  screw: "#9a9b9e"
+  light_angle: "-125"
