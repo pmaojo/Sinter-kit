@@ -56,6 +56,7 @@ pub mod editors;
 pub mod envelope;
 pub mod eq;
 pub mod fingerprint;
+pub mod font;
 pub mod gesture;
 pub mod interactive;
 mod interactive_input;

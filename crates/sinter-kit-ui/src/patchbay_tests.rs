@@ -122,7 +122,7 @@ fn audio_cycle_rejected_and_graph_edges_compile() {
         connections: doc
             .graph_edges()
             .into_iter()
-            .map(|(from, to)| sinter_kit_graph::Connection { from, to })
+            .map(|(from, to)| sinter_kit_graph::Connection::new(&from, &to))
             .collect(),
     };
     assert_eq!(graph.compile().unwrap().order, ["osc", "filter", "out"]);

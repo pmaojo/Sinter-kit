@@ -4,10 +4,10 @@
 //!
 //! Compatibilidad con `sinter-kit-graph`: las conexiones de audio mapean a
 //! aristas `módulo → módulo` ([`PatchBayDoc::graph_edges`]) listas para
-//! `Connection { from, to }`; CV/gate/MIDI son modulación, no aristas del
+//! `Connection::new(from, to)`; CV/gate/MIDI son modulación, no aristas del
 //! grafo de audio, y salen por [`PatchBayDoc::modulation_edges`]. El ciclo
 //! de audio se rechaza aquí con la misma regla del grafo (la realimentación
-//! exige un nodo delay explícito, aún no soportado).
+//! solo existe declarada como feedback en el grafo, no como cable normal).
 
 use crate::color::Color;
 use serde::{Deserialize, Serialize};
