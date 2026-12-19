@@ -81,12 +81,16 @@ impl PanelController {
                     | ComponentKind::LedButton(_)
                     | ComponentKind::MembraneButton(_)
                     | ComponentKind::LatchingButton(_)
+                    | ComponentKind::PresetButton(_)
+                    | ComponentKind::BacklitButton(_)
                     | ComponentKind::BatToggle
                     | ComponentKind::VuTwin
                     | ComponentKind::Led(_)
                     | ComponentKind::Jack
                     | ComponentKind::BananaJack(_)
                     | ComponentKind::Lcd
+                    | ComponentKind::LedDisplay
+                    | ComponentKind::MiniLcd
                     | ComponentKind::LedMeter
                     | ComponentKind::Pad(_)
                     | ComponentKind::StepRow
@@ -96,7 +100,7 @@ impl PanelController {
         ) {
             return Vec::new();
         }
-        if let Some(ComponentKind::RotarySwitch(n)) = kind {
+        if let Some(ComponentKind::RotarySwitch(n) | ComponentKind::ProgramDial(n)) = kind {
             let steps = f32::from(n.clamp(2, 12) - 1);
             let current = self.panel.get_mut(&id).map_or(0.0, |c| c.value);
             let next = ((current * steps).round() + notches.signum()).clamp(0.0, steps) / steps;
@@ -152,6 +156,8 @@ impl PanelController {
                     | ComponentKind::LedButton(_)
                     | ComponentKind::MembraneButton(_)
                     | ComponentKind::LatchingButton(_)
+                    | ComponentKind::PresetButton(_)
+                    | ComponentKind::BacklitButton(_)
                     | ComponentKind::BatToggle
             )
         ) && matches!(key_name, " " | "Space" | "Enter")
@@ -162,6 +168,23 @@ impl PanelController {
                 .set_value(&id, next, GesturePhase::Change)
                 .into_iter()
                 .collect();
+        }
+        // Rotativo/dial de programa: flechas saltan de categoría en categoría.
+        if let Some(ComponentKind::RotarySwitch(n) | ComponentKind::ProgramDial(n)) = kind {
+            let dir = match key_name {
+                "ArrowUp" | "ArrowRight" => 1.0,
+                "ArrowDown" | "ArrowLeft" => -1.0,
+                _ => 0.0,
+            };
+            if dir != 0.0 {
+                let steps = f32::from(n.clamp(2, 12) - 1);
+                let current = self.panel.get_mut(&id).map_or(0.0, |c| c.value);
+                let next = ((current * steps).round() + dir).clamp(0.0, steps) / steps;
+                return self
+                    .set_value(&id, next, GesturePhase::Change)
+                    .into_iter()
+                    .collect();
+            }
         }
         let adjust = match key_name {
             "ArrowUp" | "ArrowRight" => AdjustKey::Up,
@@ -179,6 +202,24 @@ impl PanelController {
                 .into_iter()
                 .collect(),
             None => Vec::new(),
+        }
+    }
+    /// Feedback del instrumento (playhead, LED resincronizados):
+    /// valor + aux sin emitir evento; el gesto en curso manda en
+    /// el valor, el aux (playhead) se actualiza siempre.
+    pub fn set_feedback(&mut self, id: &str, value: f32, aux: f32) {
+        let dragging = self.drag_id.as_deref() == Some(id);
+        if let Some(comp) = self.panel.get_mut(id) {
+            let value = value.clamp(0.0, 1.0);
+            let aux = aux.clamp(0.0, 1.0);
+            if (!dragging && (comp.value - value).abs() > 0.0005) || (comp.aux - aux).abs() > 0.0005
+            {
+                if !dragging {
+                    comp.value = value;
+                }
+                comp.aux = aux;
+                self.dirty = true;
+            }
         }
     }
     /// Valor externo (host/automatización/preset): snap sin rampa.

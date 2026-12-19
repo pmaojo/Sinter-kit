@@ -105,6 +105,7 @@ impl PanelController {
         None
     }
     /// Puntero abajo en coordenadas de panel. `now_ms` para doble clic.
+    #[rustfmt::skip]
     pub fn pointer_down(&mut self, x: f32, y: f32, now_ms: u64) -> Vec<PanelEvent> {
         let Some(id) = self.hit(x, y) else {
             return Vec::new();
@@ -117,13 +118,9 @@ impl PanelController {
         }
         let kind = self.panel.get_mut(&id).map(|c| c.kind);
         match kind {
-            Some(
-                ComponentKind::Button(_)
-                | ComponentKind::Rocker(_)
-                | ComponentKind::LedButton(_)
-                | ComponentKind::LatchingButton(_)
-                | ComponentKind::BatToggle,
-            ) => {
+            Some(ComponentKind::Button(_) | ComponentKind::Rocker(_)
+                | ComponentKind::LedButton(_) | ComponentKind::LatchingButton(_)
+                | ComponentKind::PresetButton(_) | ComponentKind::BacklitButton(_) | ComponentKind::BatToggle) => {
                 let current = self.panel.get_mut(&id).map_or(0.0, |c| c.value);
                 let next = if current > 0.5 { 0.0 } else { 1.0 };
                 return self
@@ -131,16 +128,11 @@ impl PanelController {
                     .into_iter()
                     .collect();
             }
-            Some(
-                ComponentKind::VuTwin
-                | ComponentKind::Led(_)
-                | ComponentKind::Jack
-                | ComponentKind::BananaJack(_)
-                | ComponentKind::Lcd
-                | ComponentKind::LedMeter,
-            )
+            Some(ComponentKind::VuTwin | ComponentKind::Led(_) | ComponentKind::Jack
+                | ComponentKind::BananaJack(_) | ComponentKind::Lcd
+                | ComponentKind::LedDisplay | ComponentKind::MiniLcd | ComponentKind::LedMeter)
             | None => return Vec::new(),
-            Some(ComponentKind::RotarySwitch(n)) => {
+            Some(ComponentKind::RotarySwitch(n) | ComponentKind::ProgramDial(n)) => {
                 let steps = f32::from(n.clamp(2, 12) - 1);
                 let current = self.panel.get_mut(&id).map_or(0.0, |c| c.value);
                 let next = ((current * steps).round() + 1.0) % (steps + 1.0) / steps;
@@ -170,7 +162,7 @@ impl PanelController {
                 return Vec::new();
             }
             Some(ComponentKind::MembraneButton(_)) => {
-                // Momentáneo: pulsado mientras dura el contacto.
+                // Momentáneo mientras dura el contacto.
                 self.drag_id = Some(id.clone());
                 return self
                     .set_value(&id, 1.0, GesturePhase::Begin)

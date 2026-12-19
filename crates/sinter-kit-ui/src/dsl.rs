@@ -95,6 +95,28 @@ impl RowBuilder {
     pub fn banana_jack(&mut self, id: &str, color: Color) -> &mut Self {
         self.add(id, ComponentKind::BananaJack(color))
     }
+    pub fn preset_button(&mut self, id: &str, color: Color) -> &mut Self {
+        self.add(id, ComponentKind::PresetButton(color))
+    }
+    pub fn led_display(&mut self, id: &str, text: &str) -> &mut Self {
+        self.add(id, ComponentKind::LedDisplay);
+        self.last().text = text.into();
+        self
+    }
+    pub fn program_dial(&mut self, id: &str, categories: &str) -> &mut Self {
+        let n = categories.split('|').count().clamp(2, 12) as u8;
+        self.add(id, ComponentKind::ProgramDial(n));
+        self.last().text = categories.into();
+        self
+    }
+    pub fn backlit_button(&mut self, id: &str, color: Color) -> &mut Self {
+        self.add(id, ComponentKind::BacklitButton(color))
+    }
+    pub fn mini_lcd(&mut self, id: &str, text: &str) -> &mut Self {
+        self.add(id, ComponentKind::MiniLcd);
+        self.last().text = text.into();
+        self
+    }
     pub fn lcd(&mut self, id: &str, text: &str) -> &mut Self {
         self.add(id, ComponentKind::Lcd);
         self.last().text = text.into();
@@ -255,26 +277,5 @@ impl PanelBuilder {
 }
 
 #[cfg(test)]
-mod tests {
-    use crate::color::Color;
-    #[test]
-    fn macro_builds_panel() {
-        let panel = crate::panel! {
-            title: "TEST",
-            theme: "classic",
-            row {
-                knob cutoff ChickenHead label "CUTOFF" bind "filter.cutoff" value 0.72;
-                knob_color drive (Color::rgb(210, 52, 44)) label "DRIVE" value 0.4;
-                vu master label "MASTER" value 0.8 value_r 0.74;
-            }
-            row {
-                fader level MixerConcave label "LEVEL" bind "amp.level" value 0.65;
-                rocker glide Teal label "GLIDE" bind "osc.glide" value 1.0;
-            }
-        }
-        .unwrap();
-        assert_eq!(panel.rows.len(), 2);
-        assert_eq!(panel.rows[0][0].binding.as_deref(), Some("filter.cutoff"));
-        assert!((panel.rows[0][0].value - 0.72).abs() < 1e-6);
-    }
-}
+#[path = "dsl_tests.rs"]
+mod tests;

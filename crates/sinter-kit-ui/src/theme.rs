@@ -51,7 +51,18 @@ pub struct Theme {
     pub corner_radius: f32,
     /// Cepillado horizontal fino del panel de aluminio.
     pub brushed_panel: bool,
+    /// Franja tras la cabecera de sección (`None` = línea fina),
+    /// etiquetas de acento, dígitos LED y paleta arcoíris de presets.
+    pub section_stripe: Option<Color>,
+    pub label_accent: Color,
+    pub led_display: Color,
+    pub preset_palette: [Color; 6],
 }
+
+/// Arcoíris de presets: rojo, naranja, amarillo, verde, cian, azul.
+#[rustfmt::skip]
+pub const PRESET_RAINBOW: [Color; 6] = [Color::rgb(222, 48, 40), Color::rgb(244, 124, 28),
+    Color::rgb(246, 196, 36), Color::rgb(64, 186, 84), Color::rgb(36, 184, 206), Color::rgb(48, 96, 220)];
 
 impl Theme {
     /// Hardware clásico: panel oscuro cálido, serigrafía crema, luz alta izquierda.
@@ -81,6 +92,10 @@ impl Theme {
             label_size: 12.5,
             corner_radius: 14.0,
             brushed_panel: false,
+            section_stripe: None,
+            label_accent: Color::rgb(232, 140, 48),
+            led_display: Color::rgb(255, 52, 40),
+            preset_palette: PRESET_RAINBOW,
         }
     }
     /// Moderno plano: panel claro, tinta oscura, relieve mínimo.
@@ -110,6 +125,10 @@ impl Theme {
             label_size: 12.5,
             corner_radius: 14.0,
             brushed_panel: false,
+            section_stripe: None,
+            label_accent: Color::rgb(232, 140, 48),
+            led_display: Color::rgb(255, 52, 40),
+            preset_palette: PRESET_RAINBOW,
         }
     }
     /// Sintetizador clásico: panel negro mate, serigrafía blanca, acentos
@@ -140,6 +159,10 @@ impl Theme {
             label_size: 12.5,
             corner_radius: 14.0,
             brushed_panel: false,
+            section_stripe: None,
+            label_accent: Color::rgb(232, 140, 48),
+            led_display: Color::rgb(255, 52, 40),
+            preset_palette: PRESET_RAINBOW,
         }
     }
     /// West coast modular: aluminio claro cepillado, serigrafía pequeña
@@ -170,6 +193,10 @@ impl Theme {
             label_size: 11.0,
             corner_radius: 4.0,
             brushed_panel: true,
+            section_stripe: None,
+            label_accent: Color::rgb(28, 78, 168),
+            led_display: Color::rgb(255, 52, 40),
+            preset_palette: PRESET_RAINBOW,
         }
     }
     /// Tema por nombre del DSL; `None` si no existe.
@@ -180,6 +207,8 @@ impl Theme {
             "modern" | "modern_flat" => Some(Self::modern_flat()),
             "classic_synth" => Some(Self::classic_synth()),
             "west_coast" => Some(Self::west_coast()),
+            "orbital_poly" => Some(Self::orbital_poly()),
+            "micro_graphite" => Some(Self::micro_graphite()),
             _ => None,
         }
     }
@@ -214,6 +243,9 @@ impl Theme {
             }
             "font_family" => self.font_family = value.into(),
             "knob_body" => self.knob_body = Some(color(value)?),
+            "section_stripe" => self.section_stripe = Some(color(value)?),
+            "label_accent" => self.label_accent = color(value)?,
+            "led_display" => self.led_display = color(value)?,
             "label_size" => {
                 self.label_size = value
                     .parse::<f32>()
@@ -246,6 +278,9 @@ mod tests {
         let wc = Theme::by_name("west_coast").unwrap();
         assert!(wc.knob_body.is_some() && wc.brushed_panel);
         assert!(wc.label_size < Theme::classic_hardware().label_size);
+        let op = Theme::by_name("orbital_poly").unwrap();
+        assert!(op.section_stripe.is_some() && op.preset_color(6) == op.preset_color(0));
+        assert_ne!(op.preset_color(0), op.preset_color(5));
         let mut t = Theme::classic_hardware();
         t.apply_token("accent", "#ff0000").unwrap();
         assert_eq!(t.accent, Color::rgb(255, 0, 0));
