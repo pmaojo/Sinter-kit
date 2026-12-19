@@ -85,6 +85,11 @@ fn readme(name: &str, target: &str) -> String {
                   (p. ej. `python3 -m http.server`) y abre `index.html`. \
                   El audio requiere gesto del usuario: botón «Activar audio»."
             .to_string(),
+        "android" => format!(
+            "Instala `{name}.apk` en el móvil (adb install o abriéndolo; \
+             firmado con clave de depuración, Android pedirá permitir \
+             orígenes desconocidos). Panel táctil, MIDI USB si conectas uno."
+        ),
         _ => format!(
             "Ejecuta `./{name}`. Teclado A-K toca notas; si hay un puerto MIDI, \
              se conecta al primero. `--offline-check` verifica sin hardware."

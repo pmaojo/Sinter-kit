@@ -2148,6 +2148,7 @@ name = "sinter-kit-host"
 version = "0.1.0"
 dependencies = [
  "cpal",
+ "jni",
  "midir",
  "nice-plug",
  "sinter-kit-ui",

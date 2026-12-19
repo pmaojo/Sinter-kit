@@ -6,6 +6,13 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use web_page::index_html;
 
+mod android;
+mod android_decoder;
+mod android_java;
+mod android_midi;
+mod android_toolchain;
+mod android_tools;
+mod android_view;
 mod web_page;
 
 pub struct Artifact {
@@ -23,6 +30,26 @@ pub fn build(options: &Options) -> Result<Artifact, String> {
     let shim = project
         .join("target/sinter-kit-export")
         .join(&options.target);
+    if options.target == "ios" {
+        return Err(
+            "iOS no se compila sin Mac: hace falta Xcode, cuenta de              desarrollador y firmar; la estructura AUv3 está en              templates/ios/ y docs/exporting.md"
+                .to_string(),
+        );
+    }
+    if options.target == "android" {
+        let profile = if options.debug { "debug" } else { "release" };
+        let artifact = android::build_android(options, &project, &package, &snake, &shim, profile)?;
+        let size = artifact_size(&artifact);
+        println!(
+            "android listo: {} ({:.1} KiB)",
+            artifact.display(),
+            size as f64 / 1024.0
+        );
+        return Ok(Artifact {
+            path: artifact,
+            name: package,
+        });
+    }
     write_shim(options, &project, &package, &snake, &shim)?;
     let profile = if options.debug { "debug" } else { "release" };
     let mut cargo = Command::new("cargo");
@@ -84,7 +111,7 @@ pub fn build(options: &Options) -> Result<Artifact, String> {
     })
 }
 
-fn write_shim(
+pub(super) fn write_shim(
     options: &Options,
     project: &Path,
     package: &str,
@@ -96,6 +123,7 @@ fn write_shim(
     let (features, crate_type) = match options.target.as_str() {
         "standalone" => ("standalone", "bin"),
         "clap" | "vst3" => ("plugin", "cdylib"),
+        "android" => ("android", "cdylib"),
         "web" => ("web", "cdylib"),
         other => return Err(format!("target desconocido: {other}")),
     };
@@ -136,6 +164,9 @@ fn write_shim(
         "web" => format!(
             "sinter_kit_host::export_web_instrument!({snake}::Instrument);\n\
              pub use sinter_kit_host::web::SinterPanelWeb;\n"
+        ),
+        "android" => format!(
+            "sinter_kit_host::export_android_instrument!({snake}::Instrument, {snake}::PANEL_YAML, {snake}::THEME_YAML);\n"
         ),
         _ => unreachable!(),
     };
@@ -189,7 +220,7 @@ pub fn package_name(project: &Path) -> Result<String, String> {
     Err("sin package.name en el Cargo.toml del proyecto".to_string())
 }
 
-fn run(command: &mut Command, what: &str) -> Result<(), String> {
+pub(super) fn run(command: &mut Command, what: &str) -> Result<(), String> {
     let status = command
         .status()
         .map_err(|e| format!("{what}: no se pudo ejecutar: {e}"))?;
@@ -206,7 +237,7 @@ fn copy(from: &Path, to: &Path) -> Result<(), String> {
         .map_err(|e| format!("copiar {} → {}: {e}", from.display(), to.display()))
 }
 
-fn verify_symbol(path: &Path, symbol: &str) -> Result<(), String> {
+pub(super) fn verify_symbol(path: &Path, symbol: &str) -> Result<(), String> {
     let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
     if bytes
         .windows(symbol.len())

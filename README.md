@@ -39,7 +39,7 @@ The SDK has three areas, plus hosts and tools around them:
 ## Status
 
 **Early code, version 0.1.0, APIs not stable yet.** The workspace holds
-193 passing tests across eleven crates. Audio: `sinter-kit-dsp`,
+233 passing tests across thirteen crates. Audio: `sinter-kit-dsp`,
 `sinter-kit-synth-api`, `sinter-kit-module-sdk`, `sinter-kit-protocol`,
 `sinter-kit-engine`, `sinter-kit-graph`, `sinter-kit-nam`. Logic: `sinter-kit-logic`.
 UI: `sinter-kit-ui` (model, gesture, themes, DSL/YAML, SVG reference),

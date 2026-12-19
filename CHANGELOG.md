@@ -11,11 +11,16 @@ once the API stabilises — 0.x may still break.
 - **Host layer and compilation toolset**: `sinter-kit-host` with the
   `ExportableInstrument` contract (audio in/out, MIDI, named parameters,
   state save/load) and adapters for standalone (cpal + midir + wgpu
-  panel), CLAP/VST3 (nice-plug, dynamic parameters) and web/WASM
-  (wasm-bindgen + Canvas2D panel); `sinter-kit` CLI with `new`,
-  `build --target standalone|clap|vst3|web` and `package` (zip).
-  Template instrument is exportable. Honest verification matrix in
-  `docs/exporting.md` (no real DAW/GPU/browser tested yet).
+  panel), CLAP/VST3 (nice-plug, dynamic parameters), web/WASM
+  (wasm-bindgen + Canvas2D panel) and Android (Java Activity +
+  AudioTrack + Canvas panel + USB MIDI over JNI, no NDK, following
+  rackai's `android/` pattern); `sinter-kit` CLI with `new`,
+  `build --target standalone|clap|vst3|web|android` and `package`
+  (zip). Template instrument is exportable; its APK builds, signs
+  and verifies here (1,240 KiB, arm64 + x86_64). iOS/AUv3 is
+  documented structure only (`templates/ios/`): no Mac, no build.
+  Honest verification matrix in `docs/exporting.md` (no real
+  DAW/GPU/browser/phone tested yet).
 
 - **Oversampling, golden renders, drift**: polyphase 2×/4×/8× oversampler
   (half-band Kaiser ~90 dB, declared latency, no allocation) as a quality

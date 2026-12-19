@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! sinter-kit new <nombre> [--path <dir>]
-//! sinter-kit build --target standalone|clap|vst3|web [--project <dir>] [--debug]
+//! sinter-kit build --target standalone|clap|vst3|web|android [--project <dir>] [--debug]
 //! sinter-kit package --target <formato> [--project <dir>]
 //! ```
 //!
@@ -46,7 +46,7 @@ fn run(args: Vec<String>) -> Result<(), String> {
         "build" | "package" => {
             let options = Options {
                 target: flag_value(&args, "--target")
-                    .ok_or("falta --target standalone|clap|vst3|web")?,
+                    .ok_or("falta --target standalone|clap|vst3|web|android")?,
                 project: flag_value(&args, "--project")
                     .map(PathBuf::from)
                     .unwrap_or_else(|| PathBuf::from(".")),
@@ -101,7 +101,7 @@ fn print_help() {
     println!(
         "sinter-kit — toolset de compilación de Sinter Kit\n\n\
          sinter-kit new <nombre> [--path <dir>]\n\
-         sinter-kit build --target standalone|clap|vst3|web [--project <dir>] [--debug]\n\
+         sinter-kit build --target standalone|clap|vst3|web|android [--project <dir>] [--debug]\n\
          sinter-kit package --target <formato> [--project <dir>]\n\n\
          Artefactos en <proyecto>/dist/. Ver docs/exporting.md."
     );
