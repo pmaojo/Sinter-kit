@@ -110,6 +110,8 @@ pub mod delay_line;
 pub mod engine;
 pub mod envelope;
 pub mod event;
+#[cfg(feature = "std")]
+pub mod golden;
 pub mod lfo;
 pub(crate) mod math;
 #[cfg(feature = "std")]
@@ -122,6 +124,8 @@ pub mod pitch;
 pub mod pitch_envelope;
 #[cfg(feature = "std")]
 pub mod prepared_sample_state;
+#[cfg(feature = "std")]
+pub mod presetgen;
 #[cfg(feature = "std")]
 pub mod sample_command;
 pub mod smoother;
@@ -145,6 +149,8 @@ pub use engine::{
 };
 pub use envelope::{Envelope, EnvelopeCurve, EnvelopeParams, EnvelopeStage};
 pub use event::{EngineEvent, EngineEventKind, EngineId};
+#[cfg(feature = "std")]
+pub use golden::{assert_golden, assert_golden_cases, digests, fingerprint, render_engine};
 pub use lfo::{ExtendedLfoWaveform, Lfo, LfoTriggerMode, LfoWaveform, PolyLfo};
 pub use mod_matrix::{
     rebuild_user_matrix, user_mod_source, ModMatrix, ModRoute, ModSource, UserModSlot,
