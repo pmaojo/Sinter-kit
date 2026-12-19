@@ -10,6 +10,7 @@ members = [
     "crates/sinter-kit-graph",
     "crates/sinter-kit-wgpu",
     "crates/sinter-kit-web",
+    "templates/instrument-app",
 ]
 
 [workspace.package]

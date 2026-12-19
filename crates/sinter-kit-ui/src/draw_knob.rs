@@ -43,15 +43,13 @@ fn chicken_head(theme: &Theme, cell: Rect, angle: f32, out: &mut Vec<Shape>) {
     let c = center_of(cell, 56.0);
     out.extend(tick_ring(theme, c, 44.0, 5));
     out.push(contact_shadow(theme, c, 40.0, 36.0));
-    // Base cónica.
-    out.extend(cylinder(theme, c, 34.0, BLACK));
-    out.extend(cylinder(theme, c, 25.0, BLACK.lighten(0.08)));
-    // Aleta puntero: lágrima rotada al ángulo del valor.
+    // Silueta de púa del chicken-head: redonda detrás, punta delante en la
+    // dirección del valor, sobre falda circular.
+    out.extend(cylinder(theme, c, 31.0, BLACK.darken(0.1)));
     let mut cmds = Vec::new();
-    for i in 0..=36 {
-        let t = i as f32 / 36.0 * 360.0;
-        // Radio mayor hacia la punta (t=0), estrecho en la cola.
-        let r = 10.0 + 26.0 * ((t.to_radians().cos() + 1.0) / 2.0).powf(2.2);
+    for i in 0..=72 {
+        let t = i as f32 / 72.0 * 360.0;
+        let r = 28.0 + 11.0 * ((t.to_radians().cos() + 1.0) / 2.0).powf(1.6);
         let p = Point::polar(c, r, angle + t);
         cmds.push(if i == 0 {
             PathCmd::Move(p)
@@ -65,15 +63,57 @@ fn chicken_head(theme: &Theme, cell: Rect, angle: f32, out: &mut Vec<Shape>) {
         cmds,
         fill: Some(Paint::lit(
             c,
+            36.0,
+            (lx, ly),
+            BLACK.lighten(0.4),
+            BLACK.darken(0.42),
+        )),
+        stroke: Some(Stroke::new(BLACK.darken(0.65), 1.3)),
+    });
+    // Aleta puntero clásica: cresta estrecha y elevada del eje a la punta,
+    // con gradiente de la luz del tema y filo claro en el lado iluminado.
+    let a = angle.to_radians();
+    let (ux, uy) = (a.sin(), -a.cos());
+    let (vx, vy) = (a.cos(), a.sin());
+    let p = |along: f32, side: f32| {
+        Point::new(c.x + ux * along + vx * side, c.y + uy * along + vy * side)
+    };
+    out.push(Shape::Path {
+        cmds: vec![
+            PathCmd::Move(p(37.0, 0.0)),
+            PathCmd::Cubic(p(28.0, 5.5), p(16.0, 8.5), p(4.0, 8.5)),
+            PathCmd::Cubic(p(-5.0, 8.5), p(-12.0, 5.0), p(-13.0, 0.0)),
+            PathCmd::Cubic(p(-12.0, -5.0), p(-5.0, -8.5), p(4.0, -8.5)),
+            PathCmd::Cubic(p(16.0, -8.5), p(28.0, -5.5), p(37.0, 0.0)),
+            PathCmd::Close,
+        ],
+        fill: Some(Paint::lit(
+            c,
             34.0,
             (lx, ly),
-            BLACK.lighten(0.42),
-            BLACK.darken(0.4),
+            BLACK.lighten(0.52),
+            BLACK.darken(0.35),
         )),
-        stroke: Some(Stroke::new(BLACK.darken(0.6), 1.2)),
+        stroke: Some(Stroke::new(BLACK.darken(0.65), 1.2)),
     });
-    out.push(indicator(c, 6.0, 34.0, angle, WHITE_LINE, 3.6));
-    out.push(specular_arc(theme, c, 32.0, 3.0));
+    // Filo de la cresta hacia la luz.
+    let lit_side = if vx * lx + vy * ly >= 0.0 { 1.0 } else { -1.0 };
+    out.push(Shape::Path {
+        cmds: vec![
+            PathCmd::Move(p(35.0, 0.0)),
+            PathCmd::Cubic(
+                p(27.0, 5.0 * lit_side),
+                p(16.0, 7.8 * lit_side),
+                p(4.0, 7.8 * lit_side),
+            ),
+        ],
+        fill: None,
+        stroke: Some(Stroke::new(Color::rgba(255, 255, 255, 110), 1.6)),
+    });
+    // Cúpula central y línea blanca grabada sobre la cresta hasta la punta.
+    out.extend(cylinder(theme, c, 6.5, BLACK.lighten(0.16)));
+    out.push(indicator(c, 2.0, 36.0, angle, WHITE_LINE, 3.4));
+    out.push(specular_arc(theme, c, 32.5, 2.6));
 }
 
 fn knurled_alu(theme: &Theme, cell: Rect, angle: f32, out: &mut Vec<Shape>) {
@@ -85,8 +125,8 @@ fn knurled_alu(theme: &Theme, cell: Rect, angle: f32, out: &mut Vec<Shape>) {
         center: c,
         radius: 36.0,
         fill: Some(Paint::Textured(Texture::Knurl {
-            base: BLACK.lighten(0.12),
-            pitch: 5.0,
+            base: BLACK.lighten(0.06),
+            pitch: 3.4,
         })),
         stroke: Some(Stroke::new(BLACK.darken(0.6), 1.4)),
     });
@@ -142,7 +182,7 @@ fn skirted(theme: &Theme, cell: Rect, angle: f32, out: &mut Vec<Shape>) {
         radius: 29.0,
         fill: Some(Paint::Textured(Texture::Knurl {
             base: BLACK.lighten(0.1),
-            pitch: 4.6,
+            pitch: 2.8,
         })),
         stroke: Some(Stroke::new(BLACK.darken(0.6), 1.3)),
     });
@@ -203,7 +243,7 @@ fn mini(theme: &Theme, cell: Rect, angle: f32, color: Color, out: &mut Vec<Shape
         radius: 24.0,
         fill: Some(Paint::Textured(Texture::Knurl {
             base: BLACK.lighten(0.14),
-            pitch: 4.0,
+            pitch: 3.0,
         })),
         stroke: Some(Stroke::new(BLACK.darken(0.6), 1.2)),
     });

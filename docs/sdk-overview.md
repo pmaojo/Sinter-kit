@@ -1,0 +1,50 @@
+# Sinter Kit SDK: mapa
+
+Un SDK, no un DSL. El formato declarativo (Rust tipado y YAML
+multi-fichero) es una pieza; el centro es la API y las librerías.
+
+## Capas
+
+| Capa | Crates / paquetes | Qué da |
+|---|---|---|
+| Contratos de audio | `sinter-kit-synth-api`, `sinter-kit-module-sdk`, `sinter-kit-protocol` | `SynthEngine` segregado, eventos genéricos, descriptores, módulos `no_std` |
+| DSP | `sinter-kit-dsp` | Filtros ZDF, waveshapers ADAA, osciladores, análisis offline |
+| Motor | `sinter-kit-engine` | Host fino con registro abierto `Box<dyn SynthEngine>`, mezcla sin asignar |
+| Grafo | `sinter-kit-graph` | Grafo declarado, validación y plan topológico |
+| Componentes | `sinter-kit-ui` | Knobs, faders, VU con balística, temas, gesto, display list, DSL/YAML, SVG |
+| Renderers | `sinter-kit-wgpu`, `sinter-kit-web` + `packages/react` | wgpu nativo; WASM+Canvas2D con carcasa React fina |
+| Carcasas | ejemplo `panel_winit`, plantilla `templates/instrument-app` | winit standalone hoy; plugin (baseview) y Tauri como adaptadores |
+
+El núcleo no conoce renderer ni host: la display list es el contrato de
+dibujo y `SynthEngine` el de audio. wgpu es un renderer más, no la app;
+GPUI competiría como carcasa entera y no se incrusta en React.
+
+## Formato declarativo
+
+- Paneles: `panel!` en Rust o `panel.yaml` + `theme.yaml`, mismo modelo.
+- Grafos: `graph.yaml` con nodos, conexiones y parámetros; se valida
+  antes de sonar.
+- El formato declara, no programa: sin lógica arbitraria. El escape
+  hatch es un componente o nodo Rust registrado por la app.
+
+## Estabilidad y versionado (honesto)
+
+- Versión actual: `0.1.0` en todo el workspace. **Nada es estable aún**:
+  la API puede romper entre versiones 0.x sin ceremonia.
+- Propuesta: SemVer por crate con versión de workspace única mientras el
+  SDK madura; el esquema YAML lleva `schema: 1` y se versiona aparte.
+- Candidatos a estabilizar primero, por uso real: `SynthEngine`,
+  display list y el esquema de panel. Hasta que haya consumidores
+  externos, prometer estabilidad sería mentir.
+- Licencia dual MIT OR Apache-2.0.
+
+## Límites conocidos
+
+- El grafo compila a plan y se ejecuta offline en el ejemplo; aún no hay
+  runtime de grafo en tiempo real dentro del SDK.
+- Sin registry público de componentes/nodos: el patrón de registro vive
+  en la app (ver ejemplo `custom_component`).
+- Texto wgpu con fuente de trazos MVP; `serde_yaml` deprecado aguas
+  arriba y aislado tras el módulo `yaml`.
+- Editores (piano roll, timeline, forma de onda) y app DAW declarativa:
+  estrella polar por capas, no presente hoy.

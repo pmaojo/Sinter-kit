@@ -123,9 +123,9 @@ pub fn brushed_disc(theme: &Theme, center: Point, radius: f32, base: Color) -> V
             center,
             radius,
             stops: vec![
-                Stop::new(0.0, base.lighten(0.25)),
+                Stop::new(0.0, base.lighten(0.14)),
                 Stop::new(0.7, base),
-                Stop::new(1.0, base.darken(0.28)),
+                Stop::new(1.0, base.darken(0.16)),
             ],
         }),
         stroke: Some(Stroke::new(base.darken(0.5), 1.0)),
@@ -148,18 +148,18 @@ pub fn brushed_disc(theme: &Theme, center: Point, radius: f32, base: Color) -> V
                 255,
                 255,
                 255,
-                (38.0 * theme.light.intensity * theme.relief) as u8,
+                (22.0 * theme.light.intensity * theme.relief) as u8,
             ))),
             stroke: None,
         });
     }
     // Anillos concéntricos de cepillado.
-    for i in 1..=4 {
+    for i in 1..=6 {
         shapes.push(Shape::Circle {
             center,
-            radius: radius * i as f32 / 5.0,
+            radius: radius * i as f32 / 7.0,
             fill: None,
-            stroke: Some(Stroke::new(Color::rgba(0, 0, 0, 13), 0.7)),
+            stroke: Some(Stroke::new(Color::rgba(0, 0, 0, 7), 0.6)),
         });
     }
     shapes

@@ -545,6 +545,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "instrument-app"
+version = "0.1.0"
+dependencies = [
+ "sinter-kit-dsp",
+ "sinter-kit-engine",
+ "sinter-kit-synth-api",
+ "sinter-kit-ui",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1542,6 +1552,9 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde_yaml",
+ "sinter-kit-dsp",
+ "sinter-kit-engine",
+ "sinter-kit-synth-api",
 ]
 
 [[package]]

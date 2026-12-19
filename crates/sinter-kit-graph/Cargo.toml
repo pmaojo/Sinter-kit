@@ -9,3 +9,9 @@ description = "Grafo de audio declarativo: modelo, validación y plan de ejecuci
 [dependencies]
 serde = { workspace = true }
 serde_yaml = "0.9"
+
+[dev-dependencies]
+# Solo para el ejemplo graph_offline: ejecutar el plan con el engine fino.
+sinter-kit-engine = { path = "../sinter-kit-engine" }
+sinter-kit-synth-api = { path = "../sinter-kit-synth-api" }
+sinter-kit-dsp = { path = "../sinter-kit-dsp" }

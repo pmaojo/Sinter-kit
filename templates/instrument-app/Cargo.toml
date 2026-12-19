@@ -1,0 +1,16 @@
+[package]
+name = "instrument-app"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Plantilla de instrumento Sinter Kit: sinte mono + panel YAML + render offline"
+
+# Dependencias por path para trabajar dentro del repo del SDK.
+# Al copiar la plantilla fuera, sustituye cada `path = "..."` por la
+# versión publicada, p. ej. `sinter-kit-dsp = "0.1"`, y borra esta
+# plantilla de `members` en el Cargo.toml raíz del SDK.
+[dependencies]
+sinter-kit-dsp = { path = "../../crates/sinter-kit-dsp" }
+sinter-kit-engine = { path = "../../crates/sinter-kit-engine" }
+sinter-kit-synth-api = { path = "../../crates/sinter-kit-synth-api" }
+sinter-kit-ui = { path = "../../crates/sinter-kit-ui" }

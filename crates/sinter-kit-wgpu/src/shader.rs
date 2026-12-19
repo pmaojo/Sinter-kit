@@ -71,7 +71,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         let q = vec2<f32>(in.panel.x + in.panel.y, in.panel.x - in.panel.y) / pitch;
         let cell = abs(fract(q) - 0.5);
         let facet = smoothstep(0.5, 0.0, max(cell.x, cell.y));
-        var col = mix(in.c2, in.c1, facet) * vec4<f32>(vec3<f32>(0.75 + 0.45 * facet), 1.0);
+        var col = mix(in.c2, in.c1, facet) * vec4<f32>(vec3<f32>(0.92 + 0.16 * facet), 1.0);
         col.a = in.c0.a;
         return col;
     }
@@ -85,8 +85,8 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         // Aluminio cepillado: anillos concéntricos finos + grano angular.
         let d = distance(in.panel, in.geom.xy);
         let rings = 0.5 + 0.5 * sin(d * 2.4);
-        let grain = hash(floor(in.panel * 2.0)) * 0.08;
-        return mix(in.c0, in.c1, rings * 0.35 + grain);
+        let grain = hash(floor(in.panel * 2.0)) * 0.04;
+        return mix(in.c0, in.c1, rings * 0.18 + grain);
     }
     if (mode < 6.5) {
         // Papel envejecido: grano determinista por píxel de panel.

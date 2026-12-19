@@ -7,12 +7,12 @@ use std::fmt::Write as _;
 pub fn pattern_def(id: usize, tex: Texture) -> String {
     match tex {
         Texture::Knurl { base, pitch } => {
-            let hi = base.lighten(0.35).to_hex();
-            let lo = base.darken(0.4).to_hex();
+            let hi = base.lighten(0.16).to_hex();
+            let lo = base.darken(0.18).to_hex();
             format!("<pattern id=\"p{id}\" width=\"{pitch}\" height=\"{pitch}\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\">\
                 <rect width=\"{pitch}\" height=\"{pitch}\" fill=\"{}\"/>\
-                <path d=\"M0 {pitch} L{pitch} 0\" stroke=\"{hi}\" stroke-width=\"1.4\"/>\
-                <path d=\"M0 0 L{pitch} {pitch}\" stroke=\"{lo}\" stroke-width=\"1.4\"/></pattern>",
+                <path d=\"M0 {pitch} L{pitch} 0\" stroke=\"{hi}\" stroke-width=\"0.8\"/>\
+                <path d=\"M0 0 L{pitch} {pitch}\" stroke=\"{lo}\" stroke-width=\"0.8\"/></pattern>",
                 base.to_hex())
         }
         Texture::Ribbed { base, pitch } => {

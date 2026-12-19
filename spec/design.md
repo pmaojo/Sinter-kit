@@ -352,3 +352,9 @@ Capas del DSL, de abajo arriba, todas compilando al mismo modelo Rust:
 Reglas: el DSL declara, no programa (sin lógica arbitraria; escape hatch = componente/nodo Rust registrado); todo lo declarado existe también como API Rust tipada; migración de Sinter Studio por componentes, nunca big-bang.
 
 Orden realista: componentes → panel → grafo de audio → editores → app DAW declarativa. La estrella polar es un DAW tipo Sinter descrito en YAML; el camino es por capas con consumidores reales en cada una.
+
+## Reencuadre: SDK, no DSL (Pelayo, 2026-12-19)
+
+«Lo que necesitamos es un SDK, no un DSL.» Sinter Kit es el SDK para crear instrumentos y apps de audio: librerías (audio, componentes, renderers), API pública estable y versionada, ejemplos que compilan, plantilla de app nueva y guías. El DSL (Rust tipado y YAML multi-fichero) es una pieza del SDK, el formato declarativo de paneles y grafos, no el centro: quien quiera programa en Rust contra la API e ignora el YAML.
+
+Prioridades que reordena: documentación y ejemplos de primera clase, estabilidad/versionado de API, plantilla `create-sinter-app` o equivalente, guías de migración de componentes de Sinter Studio. La visión DAW declarativo sigue como estrella polar dentro del SDK.

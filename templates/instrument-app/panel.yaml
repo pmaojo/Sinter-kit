@@ -1,0 +1,27 @@
+schema: 1
+title: MONO SYNTH
+theme: classic
+rows:
+  - - id: cutoff
+      kind: knob
+      model: chicken_head
+      label: CUTOFF
+      bind: filter.cutoff
+      value: 0.72
+    - id: resonance
+      kind: knob
+      model: knurled_alu
+      label: RESONANCE
+      bind: filter.resonance
+      value: 0.45
+    - id: level
+      kind: fader
+      model: mixer_concave
+      label: LEVEL
+      bind: amp.level
+      value: 0.68
+    - id: master
+      kind: vu_twin
+      label: MASTER
+      value: 0.8
+      value_r: 0.74

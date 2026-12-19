@@ -91,8 +91,8 @@ impl PaintData {
                 };
                 Self {
                     c0: linear(base),
-                    c1: linear(base.lighten(0.35)),
-                    c2: linear(base.darken(0.4)),
+                    c1: linear(base.lighten(0.16)),
+                    c2: linear(base.darken(0.18)),
                     params: [mode, 0.0, 1.0, pitch.max(1.0)],
                     geom: [shape_center.x, shape_center.y, 0.0, 0.0],
                 }

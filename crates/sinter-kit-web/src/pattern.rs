@@ -41,10 +41,10 @@ pub fn pattern(
     tile_ctx.fill_rect(0.0, 0.0, f64::from(size), f64::from(size));
     match tex {
         Texture::Knurl { .. } => {
-            tile_ctx.set_stroke_style_str(&css(base.lighten(0.35)));
-            tile_ctx.set_line_width(1.4);
+            tile_ctx.set_stroke_style_str(&css(base.lighten(0.16)));
+            tile_ctx.set_line_width(0.8);
             line(&tile_ctx, 0.0, f64::from(size), f64::from(size), 0.0);
-            tile_ctx.set_stroke_style_str(&css(base.darken(0.4)));
+            tile_ctx.set_stroke_style_str(&css(base.darken(0.18)));
             line(&tile_ctx, 0.0, 0.0, f64::from(size), f64::from(size));
         }
         Texture::Ribbed { .. } => {

@@ -1,19 +1,31 @@
 # Sinter Kit
 
-An open-source framework and visual component kit for building professional
-audio applications and instruments in Rust.
+An open-source **SDK** for building professional audio applications and
+instruments in Rust: libraries, a stable public API, examples, app
+templates, and a declarative format for panels and audio graphs.
 
 The goal: give any developer building a musical instrument the most
 efficient, CPU/GPU-friendly way to put a truly professional visual layer on
 it — controls that feel like real hardware, without reimplementing fine
 interaction, drawing, and theming in every project.
 
+## Start here
+
+- [Getting started](docs/getting-started.md) — zero to a sounding
+  instrument and a drawn panel, headless.
+- [SDK overview](docs/sdk-overview.md) — layers, declarative format,
+  stability and versioning, known limits.
+- [App template](templates/instrument-app/README.md) — copy it to start
+  a new instrument: `cargo run -p instrument-app`.
+- [Examples](examples/README.md) — panel DSL, panel YAML, custom
+  component, offline audio graph, native window.
+
 ## Status
 
 **Early code.** Audio foundation crates live in `crates/`
 (`sinter-kit-dsp`, `sinter-kit-synth-api`, `sinter-kit-module-sdk`,
 `sinter-kit-protocol`, `sinter-kit-engine`, `sinter-kit-graph`), and the
-visual kit now renders the same display list three ways:
+visual components now render the same display list three ways:
 `sinter-kit-ui` (model, gesture, themes, DSL/YAML, SVG reference),
 `sinter-kit-wgpu` (native renderer + winit example) and
 `sinter-kit-web` (WASM + Canvas2D, with a thin React wrapper in
