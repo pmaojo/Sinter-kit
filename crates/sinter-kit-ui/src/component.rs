@@ -180,6 +180,8 @@ pub enum ComponentKind {
     Envelope,
     /// Curva EQ paramétrica; documento en `Component::editor`.
     EqCurve,
+    /// Barra de transporte DAW; documento en `Component::editor`.
+    TransportBar,
 }
 
 /// Un componente declarado: identidad, etiqueta, binding y valor.
@@ -218,6 +220,7 @@ impl Component {
             ComponentKind::MixerStrip => Some(EditorDoc::Mixer(Default::default())),
             ComponentKind::Envelope => Some(EditorDoc::Envelope(Default::default())),
             ComponentKind::EqCurve => Some(EditorDoc::Eq(Default::default())),
+            ComponentKind::TransportBar => Some(EditorDoc::Transport(Default::default())),
             _ => None,
         };
         let rest = match kind {
@@ -280,6 +283,7 @@ impl Component {
             ComponentKind::MixerStrip => (205.0, 600.0),
             ComponentKind::Envelope => (430.0, 300.0),
             ComponentKind::EqCurve => (430.0, 300.0),
+            ComponentKind::TransportBar => (1040.0, 116.0),
         }
     }
     /// Ángulo del indicador de knob: -135°..=+135°.

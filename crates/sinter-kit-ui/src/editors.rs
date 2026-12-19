@@ -7,6 +7,7 @@ use crate::eq::EqDoc;
 use crate::mixer::ChannelStrip;
 use crate::piano_roll::PianoRollDoc;
 use crate::timeline::TimelineDoc;
+use crate::transport_bar::TransportBarDoc;
 use crate::waveform::WaveformDoc;
 
 /// Documento de un componente editor (uno por componente).
@@ -18,6 +19,7 @@ pub enum EditorDoc {
     Mixer(ChannelStrip),
     Envelope(EnvelopeDoc),
     Eq(EqDoc),
+    Transport(TransportBarDoc),
 }
 
 /// Vista horizontal en beats: scroll, zoom y rejilla de snap.

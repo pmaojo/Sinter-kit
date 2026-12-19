@@ -209,8 +209,13 @@ impl PanelController {
         id: &str,
         cell: Rect,
         x: f32,
+        y: f32,
         notches: f32,
+        fine: bool,
     ) -> Option<Vec<PanelEvent>> {
+        if let Some(events) = self.transport_wheel(id, cell, x, y, notches, fine) {
+            return Some(events);
+        }
         if matches!(
             self.panel.get_mut(id).map(|c| c.kind),
             Some(ComponentKind::EqCurve)

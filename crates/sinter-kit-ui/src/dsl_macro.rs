@@ -113,6 +113,10 @@ macro_rules! panel_row {
         $r.mod_wheel(stringify!($id));
         $crate::panel_attrs!($r, $($rest)*);
     };
+    ($r:expr, transport_bar $id:ident $($rest:tt)*) => {
+        $r.transport_bar(stringify!($id), Default::default());
+        $crate::panel_attrs!($r, $($rest)*);
+    };
 }
 
 /// Interno: atributos `label/bind/value/value_r` hasta el `;`.

@@ -7,6 +7,7 @@ use crate::piano_roll::{Note, PianoRollDoc};
 use crate::timeline::{Clip, TimelineDoc, Track};
 use crate::waveform::{synthetic_loop, WaveformDoc};
 use crate::yaml_curves::{build_curve, BandDoc, ChannelDoc, EnvelopeFields};
+use crate::yaml_transport::TransportFields;
 use serde::Deserialize;
 
 #[derive(Debug, Default, Deserialize)]
@@ -95,6 +96,8 @@ pub struct EditorFields {
     pub envelope: Option<EnvelopeFields>,
     #[serde(default)]
     pub bands: Vec<BandDoc>,
+    #[serde(default)]
+    pub transport: Option<TransportFields>,
 }
 
 fn hex(value: &Option<String>, fallback: Color) -> Color {
@@ -191,6 +194,9 @@ pub fn build_editor(kind: &str, fields: &EditorFields) -> Option<EditorDoc> {
             Some(EditorDoc::Waveform(doc))
         }
         "mixer_strip" | "envelope" | "eq_curve" => build_curve(kind, fields),
+        "transport_bar" => Some(crate::yaml_transport::build_transport(
+            fields.transport.as_ref(),
+        )),
         _ => None,
     }
 }

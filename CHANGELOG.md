@@ -8,6 +8,16 @@ once the API stabilises — 0.x may still break.
 
 ### Added
 
+- **Transport bar**: `transport_bar` component in `sinter-kit-ui` over
+  the logic layer's `Transport`/`Tempo`/`TapTempo` — play/stop/record
+  with record-arm blink in the model, bar.beat.sixteenth LCD, BPM field
+  by vertical drag (Shift fine) with ± nudge, wheel, arrow keys and tap
+  tempo, exclusive segmented quantize selector (1/4–1/32) and metronome
+  toggle. Rust DSL (builder and `panel!` macro) and YAML
+  (`transport: {...}`), themed vector drawing, gesture in
+  `PanelController` plus `tick_transport` for position/blink. Example:
+  `transport` (`demo/panel-transport.png`).
+
 - **NAM**: `sinter-kit-nam` — Neural Amp Modeler inference for
   WaveNet A2/A2-Lite, SlimmableContainer (quality selection) and LSTM
   `.nam` models; real-time effect with input/output gain and bypass,

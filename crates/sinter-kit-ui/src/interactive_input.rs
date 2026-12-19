@@ -56,7 +56,7 @@ impl PanelController {
         };
         self.focus_id = Some(id.clone());
         if let Some(cell) = self.rect_of_pub(&id) {
-            if let Some(events) = self.editor_wheel(&id, cell, x, notches) {
+            if let Some(events) = self.editor_wheel(&id, cell, x, y, notches, fine) {
                 return events;
             }
         }
@@ -124,6 +124,9 @@ impl PanelController {
                 }];
             }
             return Vec::new();
+        }
+        if let Some(events) = self.transport_key(&id, key_name, fine) {
+            return events;
         }
         // Balancín/botón con foco: Espacio o Enter bascula on/off.
         let kind = self.panel.get_mut(&id).map(|c| c.kind);

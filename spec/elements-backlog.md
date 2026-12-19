@@ -7,7 +7,8 @@ mod wheel, piano roll, timeline/arranger, forma de onda (editores con
 documento y gesto, 2026-12-19), membrana táctil sellada con LED y
 selector con enclavamiento (botones clásicos completos, 2026-12-19),
 mixer strip completa, envolvente AHDSR y curva EQ paramétrica con
-respuesta biquad real (2026-12-19, demo/panel-mixer.png).
+respuesta biquad real (2026-12-19, demo/panel-mixer.png), barra de
+transporte completa (2026-12-19, demo/panel-transport.png).
 
 Backlog por prioridad (superficies de Sinter Studio y SDK de DAW):
 1. Matriz de modulación (fuente x destino).
@@ -32,3 +33,25 @@ Panel de aluminio claro tipo Buchla/Eurorack: knobs azules con línea blanca, ja
 Hecho 2026-12-19: tema aluminio cepillado con knobs azules (token
 `knob_body`), banana jack de colores con tuerca y agujero, etiquetas
 pequeñas y demo `demo/panel-west-coast.png`.
+
+## Transporte (P1 de `spec/sinter-daw-elements.md`, hecho 2026-12-19)
+
+Barra interactiva `transport_bar` en sinter-kit-ui sobre
+`Transport`/`Tempo`/`TapTempo` de sinter-kit-logic (sin duplicar la
+máquina de estados): play/stop/record con armado y parpadeo en el
+modelo (`tick`/`PanelController::tick_transport`), LCD de posición
+compás.tiempo.semicorchea con compás, campo BPM por arrastre vertical
+(Shift fino) con nudge ±, rueda, flechas y tap tempo, selector
+segmentado excluyente de cuantización 1/4–1/32 y toggle de metrónomo.
+DSL Rust (builder y macro `panel!`) y YAML (`transport: {...}`).
+Demo en `classic_synth` reproduciendo con record armado:
+`demo/panel-transport.png` (example `transport`).
+
+Sigue faltando de la barra superior P1/P2: medidor master estéreo con
+peak hold y LED de limiter, posición editable por arrastre/teclado,
+entrada numérica tecleada del BPM, atajos globales de transporte,
+undo/redo/panic/ayuda/proyectos/MIDI y toggles de automation rec,
+MIDI learn y eco. El resto de P1 de capa aplicación (clips de sesión,
+automation lanes, tarjeta de dispositivo, patchbay, navegador/presets,
+menú contextual, diálogos, dropdown y campo numérico genérico) sigue
+en `spec/sinter-daw-elements.md`.

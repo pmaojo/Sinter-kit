@@ -156,6 +156,15 @@ impl RowBuilder {
         self.last().editor = Some(crate::editors::EditorDoc::Eq(doc));
         self
     }
+    pub fn transport_bar(
+        &mut self,
+        id: &str,
+        doc: crate::transport_bar::TransportBarDoc,
+    ) -> &mut Self {
+        self.add(id, ComponentKind::TransportBar);
+        self.last().editor = Some(crate::editors::EditorDoc::Transport(doc));
+        self
+    }
     /// Playhead/peak del último componente (StepRow/LedMeter).
     pub fn aux(&mut self, aux: f32) -> &mut Self {
         self.last().aux = aux.clamp(0.0, 1.0);

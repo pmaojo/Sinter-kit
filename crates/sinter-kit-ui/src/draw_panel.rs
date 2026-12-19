@@ -16,6 +16,7 @@ use crate::draw_piano_roll::draw_piano_roll;
 use crate::draw_rocker::draw_rocker;
 use crate::draw_switches::{draw_bat_toggle, draw_jack, draw_led, draw_rotary_switch};
 use crate::draw_timeline::draw_timeline;
+use crate::draw_transport::draw_transport_bar;
 use crate::draw_util::screw;
 use crate::draw_vu::draw_vu_twin;
 use crate::draw_waveform::draw_waveform;
@@ -250,6 +251,7 @@ pub fn draw_panel(panel: &Panel, theme: &Theme) -> DisplayList {
             ComponentKind::MixerStrip => draw_mixer_strip(theme, *cell, comp),
             ComponentKind::Envelope => draw_envelope(theme, *cell, comp),
             ComponentKind::EqCurve => draw_eq(theme, *cell, comp),
+            ComponentKind::TransportBar => draw_transport_bar(theme, *cell, comp),
         };
         dl.push(Shape::Layer {
             id: comp.id.clone(),

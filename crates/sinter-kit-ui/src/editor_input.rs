@@ -42,6 +42,10 @@ pub(crate) enum EditorDrag {
     StripFader,
     EnvNode(crate::envelope::EnvNode),
     EqBand(usize),
+    TransportBpm {
+        start_y: f32,
+        start_bpm: f64,
+    },
 }
 
 const EDGE_PX: f32 = 7.0;
@@ -64,7 +68,11 @@ impl PanelController {
         cell: Rect,
         x: f32,
         y: f32,
+        now_ms: u64,
     ) -> Option<Vec<PanelEvent>> {
+        if let Some(events) = self.transport_pointer_down(id, cell, x, y, now_ms) {
+            return Some(events);
+        }
         if matches!(
             self.panel.get_mut(id).map(|c| c.kind),
             Some(ComponentKind::MixerStrip | ComponentKind::Envelope | ComponentKind::EqCurve)
@@ -163,7 +171,11 @@ impl PanelController {
         cell: Rect,
         x: f32,
         y: f32,
+        fine: bool,
     ) -> Option<Vec<PanelEvent>> {
+        if let Some(events) = self.transport_pointer_move(id, y, fine) {
+            return Some(events);
+        }
         let drag = self.editor_drag?;
         if matches!(
             drag,

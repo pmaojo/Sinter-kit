@@ -10,7 +10,6 @@ use std::collections::BTreeMap;
 
 /// Versión de esquema soportada.
 pub const SCHEMA_VERSION: u32 = 1;
-
 #[derive(Debug, Deserialize)]
 struct PanelDoc {
     schema: u32,
@@ -171,11 +170,12 @@ fn convert(doc: &ComponentDoc) -> Result<Component, String> {
         "mixer_strip" => ComponentKind::MixerStrip,
         "envelope" => ComponentKind::Envelope,
         "eq_curve" => ComponentKind::EqCurve,
+        "transport_bar" => ComponentKind::TransportBar,
         other => {
             return Err(format!(
                 "'{}': tipo desconocido '{other}' (knob|fader|vu_twin|button|rocker|led|\
                  led_button|bat_toggle|membrane_button|latching_button|rotary_switch|jack|banana_jack|lcd|pad|step_row|xy_pad|\
-                 hslider|led_meter|piano|pitch_bend|mod_wheel|piano_roll|timeline|waveform|mixer_strip|envelope|eq_curve)",
+                 hslider|led_meter|piano|pitch_bend|mod_wheel|piano_roll|timeline|waveform|mixer_strip|envelope|eq_curve|transport_bar)",
                 doc.id
             ))
         }

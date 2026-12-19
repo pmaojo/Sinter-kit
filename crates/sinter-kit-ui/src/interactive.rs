@@ -111,7 +111,7 @@ impl PanelController {
         };
         self.focus_id = Some(id.clone());
         if let Some(cell) = self.rect_of_pub(&id) {
-            if let Some(events) = self.editor_pointer_down(&id, cell, x, y) {
+            if let Some(events) = self.editor_pointer_down(&id, cell, x, y, now_ms) {
                 return events;
             }
         }
@@ -243,7 +243,7 @@ impl PanelController {
         };
         if self.editor_drag.is_some() {
             if let Some(cell) = self.rect_of_pub(&id) {
-                if let Some(events) = self.editor_pointer_move(&id, cell, x, y) {
+                if let Some(events) = self.editor_pointer_move(&id, cell, x, y, fine) {
                     return events;
                 }
             }
