@@ -3,25 +3,9 @@
 
 use crate::editors::BeatView;
 
-/// Una nota del piano roll.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Note {
-    pub start_beats: f32,
-    pub len_beats: f32,
-    pub midi: u8,
-    /// Velocidad 0..=1; tiñe la nota en el dibujo.
-    pub velocity: f32,
-}
-
-impl Note {
-    #[must_use]
-    pub fn end_beats(&self) -> f32 {
-        self.start_beats + self.len_beats
-    }
-    fn contains(&self, beat: f32, midi: u8) -> bool {
-        midi == self.midi && beat >= self.start_beats && beat < self.end_beats()
-    }
-}
+/// Una nota: el tipo vive en la capa de lógica (`sinter-kit-logic`),
+/// fuente de verdad del documento; aquí se re-exporta para el editor.
+pub use sinter_kit_logic::Note;
 
 /// Documento del piano roll.
 #[derive(Debug, Clone, PartialEq)]

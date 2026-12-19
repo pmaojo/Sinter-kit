@@ -92,6 +92,9 @@ impl RowBuilder {
     pub fn jack(&mut self, id: &str) -> &mut Self {
         self.add(id, ComponentKind::Jack)
     }
+    pub fn banana_jack(&mut self, id: &str, color: Color) -> &mut Self {
+        self.add(id, ComponentKind::BananaJack(color))
+    }
     pub fn lcd(&mut self, id: &str, text: &str) -> &mut Self {
         self.add(id, ComponentKind::Lcd);
         self.last().text = text.into();

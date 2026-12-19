@@ -1,0 +1,96 @@
+schema: 1
+title: KNOB CATALOG
+theme: classic_synth
+wood_cheeks: true
+rows:
+  - - id: k0
+      kind: knob
+      model: chicken_head
+      label: CHICKEN
+      value: 0.72
+    - id: k1
+      kind: knob
+      model: knurled_alu
+      label: KNURLED
+      value: 0.35
+    - id: k2
+      kind: knob
+      model: skirted
+      label: SKIRTED
+      value: 0.6
+    - id: k3
+      kind: knob
+      model: star_bakelite
+      label: STAR
+      value: 0.45
+    - id: k4
+      kind: knob
+      model: mini_color
+      label: MINI
+      value: 0.8
+      color: "#d2342c"
+  - - id: k5
+      kind: knob
+      model: faceted_skirt
+      label: FACET SKIRT
+      value: 0.55
+    - id: k6
+      kind: knob
+      model: faceted_alu_top
+      label: FACET ALU
+      value: 0.7
+    - id: k7
+      kind: knob
+      model: wedge_pointer
+      label: WEDGE
+      value: 0.3
+    - id: k8
+      kind: knob
+      model: fine_ribbed
+      label: FINE RIB
+      value: 0.65
+    - id: k9
+      kind: knob
+      model: conical_skirt_alu
+      label: CONICAL
+      value: 0.5
+  - - id: k10
+      kind: knob
+      model: winged
+      label: WINGED
+      value: 0.75
+    - id: k11
+      kind: knob
+      model: ribbed_silver_top
+      label: SILVER TOP
+      value: 0.4
+    - id: k12
+      kind: knob
+      model: chrome_skirt
+      label: CHROME
+      value: 0.62
+    - id: k13
+      kind: knob
+      model: smooth_matte
+      label: SMOOTH
+      value: 0.28
+    - id: k14
+      kind: knob
+      model: solid_alu
+      label: SOLID ALU
+      value: 0.68
+  - - id: k15
+      kind: knob
+      model: alu_skirt_triangle
+      label: TRIANGLE
+      value: 0.52
+    - id: k16
+      kind: knob
+      model: knurled_metal_slot
+      label: SLOT
+      value: 0.78
+    - id: k17
+      kind: knob
+      model: bone_faceted
+      label: BONE
+      value: 0.44

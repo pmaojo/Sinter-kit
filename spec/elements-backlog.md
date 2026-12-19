@@ -25,3 +25,10 @@ Taxonomía a cubrir con estados fieles: pulsador con LED integrado (reposo/activ
 
 Pendiente fino de editores: fades de clip/onda, selección múltiple,
 cuantizar, duplicar, scroll con arrastre y edición de velocidad.
+
+## Tema west coast (referencia de Pelayo, 2026-12-19)
+
+Panel de aluminio claro tipo Buchla/Eurorack: knobs azules con línea blanca, jacks banana de colores, etiquetas pequeñas en minúscula, tornillos de esquina, secciones con divisoria. Tema `west_coast` + componente banana jack. Sin marca en el repo.
+Hecho 2026-12-19: tema aluminio cepillado con knobs azules (token
+`knob_body`), banana jack de colores con tuerca y agujero, etiquetas
+pequeñas y demo `demo/panel-west-coast.png`.

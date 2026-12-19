@@ -77,6 +77,10 @@ macro_rules! panel_row {
         $r.jack(stringify!($id));
         $crate::panel_attrs!($r, $($rest)*);
     };
+    ($r:expr, banana_jack $id:ident ($color:expr) $($rest:tt)*) => {
+        $r.banana_jack(stringify!($id), $color);
+        $crate::panel_attrs!($r, $($rest)*);
+    };
     ($r:expr, lcd $id:ident ($text:expr) $($rest:tt)*) => {
         $r.lcd(stringify!($id), $text);
         $crate::panel_attrs!($r, $($rest)*);

@@ -3,6 +3,16 @@
 Un SDK, no un DSL. El formato declarativo (Rust tipado y YAML
 multi-fichero) es una pieza; el centro es la API y las librerías.
 
+## Tres áreas y el host
+
+El SDK tiene tres áreas, no dos: **UI** (componentes, temas, gesto,
+display list), **audio** (contratos, DSP, motor, grafo) y **lógica**
+(documento, transporte, tiempo musical, MIDI, undo, persistencia: lo
+que ni dibuja ni suena). Encima, el **host/herramientas**: carcasas
+(winit, Tauri/React, plugin), plantilla de app y ejemplos. La lógica no
+depende de UI ni de audio RT; la UI proyecta el documento y el motor
+lo reproduce.
+
 ## Capas
 
 | Capa | Crates / paquetes | Qué da |
@@ -11,6 +21,7 @@ multi-fichero) es una pieza; el centro es la API y las librerías.
 | DSP | `sinter-kit-dsp` | Filtros ZDF, waveshapers ADAA, osciladores, análisis offline |
 | Motor | `sinter-kit-engine` | Host fino con registro abierto `Box<dyn SynthEngine>`, mezcla sin asignar |
 | Grafo | `sinter-kit-graph` | Grafo declarado, validación y plan topológico |
+| Lógica | `sinter-kit-logic` | Proyecto serializable, transporte, tiempo musical, MIDI/learn, undo con coalescencia, persistencia JSON/YAML versionada |
 | Componentes | `sinter-kit-ui` | Knobs, faders, VU con balística, temas, gesto, display list, DSL/YAML, SVG |
 | Renderers | `sinter-kit-wgpu`, `sinter-kit-web` + `packages/react` | wgpu nativo; WASM+Canvas2D con carcasa React fina |
 | Carcasas | ejemplo `panel_winit`, plantilla `templates/instrument-app` | winit standalone hoy; plugin (baseview) y Tauri como adaptadores |
@@ -46,5 +57,8 @@ GPUI competiría como carcasa entera y no se incrusta en React.
   en la app (ver ejemplo `custom_component`).
 - Texto wgpu con fuente de trazos MVP; `serde_yaml` deprecado aguas
   arriba y aislado tras el módulo `yaml`.
-- Editores (piano roll, timeline, forma de onda) y app DAW declarativa:
-  estrella polar por capas, no presente hoy.
+- Editores (piano roll, timeline, forma de onda) presentes como
+  componentes con documento de vista; el documento canónico vive en
+  `sinter-kit-logic` (`Note` compartido, la UI lo re-exporta) y el
+  adaptador completo editor↔proyecto es trabajo de migración.
+- App DAW declarativa: estrella polar por capas, no presente hoy.

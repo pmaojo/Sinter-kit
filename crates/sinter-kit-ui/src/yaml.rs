@@ -92,7 +92,7 @@ pub fn load_panel(panel_yaml: &str, theme_yaml: Option<&str>) -> Result<(Panel, 
 
     let mut theme = Theme::by_name(&doc.theme).ok_or_else(|| {
         format!(
-            "tema desconocido en panel.yaml: '{}' (classic|modern|classic_synth)",
+            "tema desconocido en panel.yaml: '{}' (classic|modern|classic_synth|west_coast)",
             doc.theme
         )
     })?;
@@ -128,18 +128,10 @@ fn convert(doc: &ComponentDoc) -> Result<Component, String> {
     let model = doc.model.as_deref().unwrap_or("");
     let kind = match doc.kind.as_str() {
         "knob" => ComponentKind::Knob(KnobModel::from_name(model, color).ok_or_else(|| {
-            format!(
-                "'{}': modelo de knob desconocido '{model}' \
-                     (chicken_head|knurled_alu|skirted|star_bakelite|mini_color)",
-                doc.id
-            )
+            format!("'{}': modelo de knob desconocido '{model}'", doc.id)
         })?),
         "fader" => ComponentKind::Fader(FaderModel::from_name(model, color).ok_or_else(|| {
-            format!(
-                "'{}': modelo de fader desconocido '{model}' \
-                     (mixer_concave|chunky_color|panel_bank)",
-                doc.id
-            )
+            format!("'{}': modelo de fader desconocido '{model}'", doc.id)
         })?),
         "vu_twin" => ComponentKind::VuTwin,
         "button" => ComponentKind::Button(color.unwrap_or(Color::rgb(210, 52, 44))),
@@ -163,6 +155,7 @@ fn convert(doc: &ComponentDoc) -> Result<Component, String> {
         }
         "rotary_switch" => ComponentKind::RotarySwitch(doc.positions.unwrap_or(4)),
         "jack" => ComponentKind::Jack,
+        "banana_jack" => ComponentKind::BananaJack(color.unwrap_or(Color::rgb(34, 34, 36))),
         "lcd" => ComponentKind::Lcd,
         "pad" => ComponentKind::Pad(color.unwrap_or(Color::rgb(238, 106, 32))),
         "step_row" => ComponentKind::StepRow,
@@ -181,7 +174,7 @@ fn convert(doc: &ComponentDoc) -> Result<Component, String> {
         other => {
             return Err(format!(
                 "'{}': tipo desconocido '{other}' (knob|fader|vu_twin|button|rocker|led|\
-                 led_button|bat_toggle|membrane_button|latching_button|rotary_switch|jack|lcd|pad|step_row|xy_pad|\
+                 led_button|bat_toggle|membrane_button|latching_button|rotary_switch|jack|banana_jack|lcd|pad|step_row|xy_pad|\
                  hslider|led_meter|piano|pitch_bend|mod_wheel|piano_roll|timeline|waveform|mixer_strip|envelope|eq_curve)",
                 doc.id
             ))
@@ -262,6 +255,17 @@ rows:
         ));
     }
     #[test]
+    fn loads_west_coast_banana_and_blue_knob() {
+        let yaml = "schema: 1\ntitle: SHIFT\ntheme: west_coast\nsections: [REFERENCE]\nrows:\n  - - {id: in, kind: banana_jack, color: \"#1e54b2\", label: in}\n    - {id: amount, kind: knob, model: smooth_matte, label: amount, value: 0.6}\n";
+        let (panel, theme) = load_panel(yaml, None).unwrap();
+        assert_eq!(theme.name, "west_coast");
+        assert!(matches!(
+            panel.rows[0][0].kind,
+            ComponentKind::BananaJack(_)
+        ));
+        assert!(crate::draw_panel::draw_panel(&panel, &theme).shapes.len() >= 3);
+    }
+    #[test]
     fn readable_errors() {
         assert!(load_panel("schema: 9\ntitle: X\nrows: []\n", None)
             .unwrap_err()
@@ -271,5 +275,26 @@ rows:
             .unwrap_err()
             .contains("modelo de knob desconocido"));
         assert!(load_panel("esto: [no es panel", None).is_err());
+    }
+    #[test]
+    fn knob_catalog_models_parse_and_draw() {
+        let names = "chicken_head knurled_alu skirted star_bakelite mini_color \
+            faceted_skirt faceted_alu_top wedge_pointer fine_ribbed conical_skirt_alu \
+            winged ribbed_silver_top chrome_skirt smooth_matte solid_alu \
+            alu_skirt_triangle knurled_metal_slot bone_faceted"
+            .split_whitespace();
+        let theme = Theme::classic_synth();
+        for name in names {
+            let model = KnobModel::from_name(name, None).expect(name);
+            let mut comp = Component::new("k", ComponentKind::Knob(model));
+            comp.value = 0.62;
+            let shapes = crate::draw_knob::draw_knob(
+                &theme,
+                crate::display::Rect::new(0.0, 0.0, 112.0, 134.0),
+                &comp,
+                model,
+            );
+            assert!(shapes.len() > 10, "{name}: {} formas", shapes.len());
+        }
     }
 }

@@ -1,0 +1,13 @@
+[package]
+name = "sinter-kit-logic"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Lógica de aplicación: documento, transporte, tiempo musical, MIDI, undo y persistencia"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = "1"
+# serde_yaml está deprecado aguas arriba; aislado en `persist` como en ui/graph.
+serde_yaml = "0.9"

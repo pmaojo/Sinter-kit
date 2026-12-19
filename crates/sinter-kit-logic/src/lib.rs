@@ -1,0 +1,29 @@
+//! Capa de lógica del SDK: lo que ni dibuja (UI) ni suena (audio).
+//!
+//! - [`time`]: tempo, compás, posición musical, loop y tap tempo.
+//! - [`transport`]: máquina de estados play/stop/record.
+//! - [`document`]: proyecto serializable (pistas, clips, notas,
+//!   automatización). Es la fuente de verdad; los documentos de editor
+//!   de `sinter-kit-ui` son estado de vista/edición sobre estas unidades
+//!   (beats, MIDI, velocidad 0..=1). `Note` vive aquí y la UI lo
+//!   re-exporta: una sola semántica de nota en todo el SDK.
+//! - [`undo`]: comandos con coalescencia de gestos.
+//! - [`midi`]: mensajes, enrutado y MIDI learn como modelo.
+//! - [`persist`]: guardar/cargar JSON/YAML con esquema versionado.
+//!
+//! Sin dependencias de UI ni de audio en tiempo real: esta capa corre en
+//! el hilo de control y se testea sin ventana ni tarjeta de sonido.
+
+pub mod document;
+pub mod midi;
+pub mod persist;
+pub mod time;
+pub mod transport;
+pub mod undo;
+
+pub use document::{AutomationLane, AutomationPoint, Clip, Note, Project, Track};
+pub use midi::{MidiLearn, MidiMessage, MidiRoute};
+pub use persist::{load_json, load_yaml, save_json, save_yaml, PersistError, SCHEMA};
+pub use time::{LoopRegion, MusicalPosition, TapTempo, Tempo, TimeSignature};
+pub use transport::{Transport, TransportState};
+pub use undo::{Command, History};

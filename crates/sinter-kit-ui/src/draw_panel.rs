@@ -3,6 +3,7 @@
 use crate::color::Color;
 use crate::component::ComponentKind;
 use crate::display::{Anchor, DisplayList, Paint, Point, Rect, Shape, Stop, Stroke};
+use crate::draw_banana::draw_banana_jack;
 use crate::draw_buttons::{draw_latching_button, draw_led_button, draw_membrane_button};
 use crate::draw_curves::{draw_envelope, draw_eq};
 use crate::draw_displays::{draw_lcd, draw_led_meter, draw_step_row};
@@ -113,7 +114,7 @@ pub fn draw_panel(panel: &Panel, theme: &Theme) -> DisplayList {
     }
     dl.push(Shape::Rect {
         rect: Rect::new(cheek_w, 0.0, w - cheek_w * 2.0, h),
-        radius: 14.0,
+        radius: theme.corner_radius,
         fill: Some(Paint::Linear {
             from: Point::new(0.0, 0.0),
             to: Point::new(0.0, h),
@@ -124,6 +125,27 @@ pub fn draw_panel(panel: &Panel, theme: &Theme) -> DisplayList {
         }),
         stroke: Some(Stroke::new(theme.panel_edge, 2.0)),
     });
+    if theme.brushed_panel {
+        // Cepillado horizontal del aluminio: líneas finas alternas.
+        let mut yy = 3.0;
+        let mut i = 0;
+        while yy < h - 3.0 {
+            dl.push(Shape::Line {
+                from: Point::new(cheek_w + 4.0, yy),
+                to: Point::new(w - cheek_w - 4.0, yy),
+                stroke: Stroke::new(
+                    if i % 2 == 0 {
+                        Color::rgba(255, 255, 255, 16)
+                    } else {
+                        Color::rgba(70, 76, 84, 13)
+                    },
+                    1.0,
+                ),
+            });
+            yy += 3.0;
+            i += 1;
+        }
+    }
     // Luz rasante superior del panel.
     dl.push(Shape::Line {
         from: Point::new(cheek_w + 16.0, 2.5),
@@ -133,7 +155,7 @@ pub fn draw_panel(panel: &Panel, theme: &Theme) -> DisplayList {
     dl.push(Shape::Text {
         pos: Point::new(w / 2.0, 32.0),
         content: panel.title.clone(),
-        size: 19.0,
+        size: theme.label_size + 6.5,
         color: theme.label,
         anchor: Anchor::Middle,
         bold: true,
@@ -167,11 +189,11 @@ pub fn draw_panel(panel: &Panel, theme: &Theme) -> DisplayList {
             dl.push(Shape::Text {
                 pos: Point::new(x, y + 19.0),
                 content: name.to_uppercase(),
-                size: 13.5,
+                size: theme.label_size + 1.0,
                 color: theme.label,
                 anchor: Anchor::Start,
                 bold: true,
-                letter_spacing: 3.0,
+                letter_spacing: if theme.label_size < 12.0 { 1.6 } else { 3.0 },
             });
             let text_w = name.len() as f32 * 12.5 + 18.0;
             for (dy, c) in [
@@ -212,6 +234,7 @@ pub fn draw_panel(panel: &Panel, theme: &Theme) -> DisplayList {
             ComponentKind::LatchingButton(color) => draw_latching_button(theme, *cell, comp, color),
             ComponentKind::RotarySwitch(n) => draw_rotary_switch(theme, *cell, comp, n),
             ComponentKind::Jack => draw_jack(theme, *cell, comp),
+            ComponentKind::BananaJack(color) => draw_banana_jack(theme, *cell, comp, color),
             ComponentKind::Lcd => draw_lcd(theme, *cell, comp),
             ComponentKind::Pad(color) => draw_pad(theme, *cell, comp, color),
             ComponentKind::StepRow => draw_step_row(theme, *cell, comp),

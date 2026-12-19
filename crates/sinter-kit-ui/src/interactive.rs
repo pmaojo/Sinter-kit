@@ -135,6 +135,7 @@ impl PanelController {
                 ComponentKind::VuTwin
                 | ComponentKind::Led(_)
                 | ComponentKind::Jack
+                | ComponentKind::BananaJack(_)
                 | ComponentKind::Lcd
                 | ComponentKind::LedMeter,
             )

@@ -17,6 +17,32 @@ pub enum KnobModel {
     StarBakelite,
     /// Mini con cap de color intercambiable.
     MiniColor(Color),
+    /// Facetado bajo con falda circular.
+    FacetedSkirt,
+    /// Facetado alto tipo pedal, tapa de aluminio y línea lateral.
+    FacetedAluTop,
+    /// Cuña puntero ancha tipo amplificador.
+    WedgePointer,
+    /// Cilíndrico estriado fino, tapa plana con marca.
+    FineRibbed,
+    /// Falda cónica estriada con tapa grande de aluminio.
+    ConicalSkirtAlu,
+    /// Cuerpo con dos alas laterales de agarre.
+    Winged,
+    /// Estrecho y alto, estriado, tapa plateada.
+    RibbedSilverTop,
+    /// Falda cromada ancha y cuerpo moleteado oscuro.
+    ChromeSkirt,
+    /// Cilindro liso mate con línea fina.
+    SmoothMatte,
+    /// Aluminio macizo cepillado con línea grabada.
+    SolidAlu,
+    /// Aluminio con falda y triángulo índice.
+    AluSkirtTriangle,
+    /// Metal moleteado total con ranura diametral.
+    KnurledMetalSlot,
+    /// Facetado blanco hueso.
+    BoneFaceted,
 }
 
 impl KnobModel {
@@ -29,6 +55,19 @@ impl KnobModel {
             "skirted" => Some(Self::Skirted),
             "star_bakelite" => Some(Self::StarBakelite),
             "mini_color" => Some(Self::MiniColor(color.unwrap_or(Color::rgb(210, 52, 44)))),
+            "faceted_skirt" => Some(Self::FacetedSkirt),
+            "faceted_alu_top" => Some(Self::FacetedAluTop),
+            "wedge_pointer" => Some(Self::WedgePointer),
+            "fine_ribbed" => Some(Self::FineRibbed),
+            "conical_skirt_alu" => Some(Self::ConicalSkirtAlu),
+            "winged" => Some(Self::Winged),
+            "ribbed_silver_top" => Some(Self::RibbedSilverTop),
+            "chrome_skirt" => Some(Self::ChromeSkirt),
+            "smooth_matte" => Some(Self::SmoothMatte),
+            "solid_alu" => Some(Self::SolidAlu),
+            "alu_skirt_triangle" => Some(Self::AluSkirtTriangle),
+            "knurled_metal_slot" => Some(Self::KnurledMetalSlot),
+            "bone_faceted" => Some(Self::BoneFaceted),
             _ => None,
         }
     }
@@ -109,6 +148,8 @@ pub enum ComponentKind {
     RotarySwitch(u8),
     /// Jack hembra con tuerca hexagonal. No interactivo (conexión).
     Jack,
+    /// Banana jack de color con tuerca y agujero. No interactivo.
+    BananaJack(Color),
     /// Display LCD retroiluminado; texto en `Component::text`.
     Lcd,
     /// Pad de batería; valor = velocidad del golpe, 0 en reposo.
@@ -224,7 +265,7 @@ impl Component {
             ComponentKind::MembraneButton(_) => (104.0, 104.0),
             ComponentKind::LatchingButton(_) => (84.0, 104.0),
             ComponentKind::RotarySwitch(_) => (112.0, 134.0),
-            ComponentKind::Jack => (84.0, 104.0),
+            ComponentKind::Jack | ComponentKind::BananaJack(_) => (84.0, 104.0),
             ComponentKind::Lcd => (280.0, 104.0),
             ComponentKind::Pad(_) => (104.0, 116.0),
             ComponentKind::StepRow => (560.0, 96.0),

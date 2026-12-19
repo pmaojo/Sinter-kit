@@ -69,11 +69,11 @@ pub fn label(theme: &Theme, cell: Rect, text: &str) -> Shape {
     Shape::Text {
         pos: Point::new(cell.center().x, cell.y + cell.h - 6.0),
         content: text.into(),
-        size: 12.5,
+        size: theme.label_size,
         color: theme.label,
         anchor: Anchor::Middle,
-        bold: true,
-        letter_spacing: 1.6,
+        bold: theme.label_size >= 12.0,
+        letter_spacing: if theme.label_size < 12.0 { 0.3 } else { 1.6 },
     }
 }
 

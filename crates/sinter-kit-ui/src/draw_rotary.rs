@@ -81,28 +81,34 @@ pub fn draw_jack(theme: &Theme, cell: Rect, comp: &Component) -> Vec<Shape> {
     out.extend(hex_nut(theme, center, 27.0));
     // Anillo cromado y agujero con profundidad.
     out.extend(cylinder(theme, center, 17.0, Color::rgb(176, 174, 168)));
-    out.push(Shape::Circle {
-        center,
-        radius: 10.5,
-        fill: Some(Paint::Radial {
-            center: Point::new(center.x + 3.0, center.y + 3.0),
-            radius: 13.0,
-            stops: vec![
-                Stop::new(0.0, Color::rgb(4, 4, 4)),
-                Stop::new(0.8, Color::rgb(12, 12, 12)),
-                Stop::new(1.0, Color::rgb(52, 50, 48)),
-            ],
-        }),
-        stroke: Some(Stroke::new(Color::rgb(20, 20, 20), 1.0)),
-    });
-    // Contacto interior: brillo metálico al fondo del agujero.
-    out.push(Shape::Ellipse {
-        center: Point::new(center.x - 3.0, center.y + 4.0),
-        rx: 4.5,
-        ry: 2.2,
-        fill: Some(Paint::solid(Color::rgba(190, 170, 120, 130))),
-        stroke: None,
-    });
+    out.extend(jack_hole(center, 10.5));
     out.push(label(theme, cell, &comp.label));
     out
+}
+
+/// Agujero de jack con profundidad y contacto al fondo, escalable.
+pub(crate) fn jack_hole(center: Point, r: f32) -> Vec<Shape> {
+    vec![
+        Shape::Circle {
+            center,
+            radius: r,
+            fill: Some(Paint::Radial {
+                center: Point::new(center.x + r * 0.29, center.y + r * 0.29),
+                radius: r * 1.24,
+                stops: vec![
+                    Stop::new(0.0, Color::rgb(4, 4, 4)),
+                    Stop::new(0.8, Color::rgb(12, 12, 12)),
+                    Stop::new(1.0, Color::rgb(52, 50, 48)),
+                ],
+            }),
+            stroke: Some(Stroke::new(Color::rgb(20, 20, 20), 1.0)),
+        },
+        Shape::Ellipse {
+            center: Point::new(center.x - r * 0.29, center.y + r * 0.38),
+            rx: r * 0.43,
+            ry: r * 0.21,
+            fill: Some(Paint::solid(Color::rgba(190, 170, 120, 130))),
+            stroke: None,
+        },
+    ]
 }

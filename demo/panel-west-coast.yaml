@@ -1,0 +1,95 @@
+schema: 1
+title: PHASE MODULATOR
+theme: west_coast
+sections: [REFERENCE, null, BALANCED, null, MODULATION]
+rows:
+  - - id: difference
+      kind: banana_jack
+      color: "#222224"
+      label: difference
+    - id: ref_out
+      kind: banana_jack
+      color: "#c62c24"
+      label: out
+    - id: signal
+      kind: banana_jack
+      color: "#1e54b2"
+      label: signal
+    - id: sum
+      kind: banana_jack
+      color: "#268e4a"
+      label: sum
+  - - id: amount
+      kind: knob
+      model: fine_ribbed
+      label: amount
+      bind: shift.amount
+      value: 0.62
+    - id: reference
+      kind: banana_jack
+      color: "#1e54b2"
+      label: ref
+    - id: fm
+      kind: knob
+      model: fine_ribbed
+      label: f.m.
+      bind: shift.fm
+      value: 0.38
+    - id: control
+      kind: banana_jack
+      color: "#222224"
+      label: control
+  - - id: ring_in
+      kind: banana_jack
+      color: "#268e4a"
+      label: ring
+    - id: balanced_out
+      kind: banana_jack
+      color: "#c62c24"
+      label: out
+    - id: balanced_in
+      kind: banana_jack
+      color: "#1e54b2"
+      label: in
+    - id: balanced_ref
+      kind: banana_jack
+      color: "#222224"
+      label: ref
+  - - id: balance
+      kind: knob
+      model: fine_ribbed
+      label: balance
+      bind: ring.balance
+      value: 0.5
+    - id: variable
+      kind: knob
+      model: fine_ribbed
+      label: variable
+      bind: ring.variable
+      value: 0.74
+    - id: carrier
+      kind: banana_jack
+      color: "#268e4a"
+      label: carrier
+    - id: ring_out
+      kind: banana_jack
+      color: "#c62c24"
+      label: out
+  - - id: mod_in
+      kind: banana_jack
+      color: "#1e54b2"
+      label: in
+    - id: amplitude
+      kind: banana_jack
+      color: "#268e4a"
+      label: amplitude
+    - id: depth
+      kind: knob
+      model: fine_ribbed
+      label: depth
+      bind: mod.depth
+      value: 0.45
+    - id: mod_out
+      kind: banana_jack
+      color: "#c62c24"
+      label: out

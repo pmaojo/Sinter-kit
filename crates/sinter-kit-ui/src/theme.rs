@@ -42,6 +42,15 @@ pub struct Theme {
     /// Alfa de la sombra de contacto 0..=1.
     pub shadow_alpha: f32,
     pub font_family: String,
+    /// Color de cuerpo impuesto a knobs lisos (azul west coast); `None`
+    /// deja el color propio de cada modelo.
+    pub knob_body: Option<Color>,
+    /// Tamaño de etiqueta serigrafiada bajo cada componente.
+    pub label_size: f32,
+    /// Radio de esquina del panel (eurorack: casi recto).
+    pub corner_radius: f32,
+    /// Cepillado horizontal fino del panel de aluminio.
+    pub brushed_panel: bool,
 }
 
 impl Theme {
@@ -68,6 +77,10 @@ impl Theme {
             relief: 1.0,
             shadow_alpha: 0.45,
             font_family: "Helvetica, Arial, sans-serif".into(),
+            knob_body: None,
+            label_size: 12.5,
+            corner_radius: 14.0,
+            brushed_panel: false,
         }
     }
     /// Moderno plano: panel claro, tinta oscura, relieve mínimo.
@@ -93,6 +106,10 @@ impl Theme {
             relief: 0.3,
             shadow_alpha: 0.16,
             font_family: "Inter, Helvetica, Arial, sans-serif".into(),
+            knob_body: None,
+            label_size: 12.5,
+            corner_radius: 14.0,
+            brushed_panel: false,
         }
     }
     /// Sintetizador clásico: panel negro mate, serigrafía blanca, acentos
@@ -119,6 +136,40 @@ impl Theme {
             relief: 1.0,
             shadow_alpha: 0.55,
             font_family: "Helvetica, Arial, sans-serif".into(),
+            knob_body: None,
+            label_size: 12.5,
+            corner_radius: 14.0,
+            brushed_panel: false,
+        }
+    }
+    /// West coast modular: aluminio claro cepillado, serigrafía pequeña
+    /// oscura, knobs azules con línea blanca y banana jacks de colores.
+    #[must_use]
+    pub fn west_coast() -> Theme {
+        Theme {
+            name: "west_coast".into(),
+            panel_top: Color::rgb(208, 211, 215),
+            panel_bottom: Color::rgb(176, 180, 186),
+            panel_edge: Color::rgb(116, 120, 126),
+            label: Color::rgb(38, 40, 44),
+            label_dim: Color::rgb(92, 96, 102),
+            tick: Color::rgb(66, 70, 76),
+            accent: Color::rgb(28, 78, 168),
+            danger: Color::rgb(198, 44, 36),
+            screw: Color::rgb(158, 162, 168),
+            cheek: Color::rgb(150, 116, 86),
+            cheek_dark: Color::rgb(104, 78, 54),
+            light: Light {
+                angle_deg: -115.0,
+                intensity: 0.8,
+            },
+            relief: 0.85,
+            shadow_alpha: 0.28,
+            font_family: "Helvetica, Arial, sans-serif".into(),
+            knob_body: Some(Color::rgb(26, 74, 164)),
+            label_size: 11.0,
+            corner_radius: 4.0,
+            brushed_panel: true,
         }
     }
     /// Tema por nombre del DSL; `None` si no existe.
@@ -128,6 +179,7 @@ impl Theme {
             "classic" | "classic_hardware" => Some(Self::classic_hardware()),
             "modern" | "modern_flat" => Some(Self::modern_flat()),
             "classic_synth" => Some(Self::classic_synth()),
+            "west_coast" => Some(Self::west_coast()),
             _ => None,
         }
     }
@@ -161,6 +213,19 @@ impl Theme {
                     .clamp(0.0, 1.5);
             }
             "font_family" => self.font_family = value.into(),
+            "knob_body" => self.knob_body = Some(color(value)?),
+            "label_size" => {
+                self.label_size = value
+                    .parse::<f32>()
+                    .map_err(|_| format!("label_size no es un número: '{value}'"))?
+                    .clamp(8.0, 20.0);
+            }
+            "corner_radius" => {
+                self.corner_radius = value
+                    .parse::<f32>()
+                    .map_err(|_| format!("corner_radius no es un número: '{value}'"))?
+                    .clamp(0.0, 28.0);
+            }
             _ => return Err(format!("token de tema desconocido: '{key}'")),
         }
         Ok(())
@@ -178,6 +243,9 @@ mod tests {
             "classic_synth"
         );
         assert!(Theme::by_name("neon").is_none());
+        let wc = Theme::by_name("west_coast").unwrap();
+        assert!(wc.knob_body.is_some() && wc.brushed_panel);
+        assert!(wc.label_size < Theme::classic_hardware().label_size);
         let mut t = Theme::classic_hardware();
         t.apply_token("accent", "#ff0000").unwrap();
         assert_eq!(t.accent, Color::rgb(255, 0, 0));

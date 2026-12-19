@@ -11,3 +11,6 @@ serde = { workspace = true }
 # serde_yaml está deprecado aguas arriba; queda aislado en el módulo `yaml`
 # para poder sustituirlo sin tocar el modelo (frontera externa inestable).
 serde_yaml = "0.9"
+
+# La semántica de nota vive en la capa de lógica; la UI la re-exporta.
+sinter-kit-logic = { path = "../sinter-kit-logic" }

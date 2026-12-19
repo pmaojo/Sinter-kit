@@ -12,7 +12,7 @@ use crate::theme::Theme;
 
 pub(crate) const BLACK: Color = Color::rgb(30, 29, 31);
 pub(crate) const BAKELITE: Color = Color::rgb(38, 32, 30);
-const ALU: Color = Color::rgb(172, 175, 180);
+pub(crate) const ALU: Color = Color::rgb(172, 175, 180);
 pub(crate) const WHITE_LINE: Color = Color::rgb(245, 242, 235);
 pub(crate) const INK: Color = Color::rgb(34, 34, 38);
 
@@ -27,6 +27,41 @@ pub fn draw_knob(theme: &Theme, cell: Rect, comp: &Component, model: KnobModel) 
         KnobModel::Skirted => skirted(theme, cell, angle, &mut shapes),
         KnobModel::StarBakelite => star(theme, cell, angle, &mut shapes),
         KnobModel::MiniColor(color) => mini(theme, cell, angle, color, &mut shapes),
+        KnobModel::FacetedSkirt => {
+            crate::draw_knob_catalog::faceted_skirt(theme, cell, angle, &mut shapes)
+        }
+        KnobModel::FacetedAluTop => {
+            crate::draw_knob_catalog::faceted_alu_top(theme, cell, angle, &mut shapes)
+        }
+        KnobModel::WedgePointer => {
+            crate::draw_knob_catalog::wedge_pointer(theme, cell, angle, &mut shapes)
+        }
+        KnobModel::FineRibbed => {
+            crate::draw_knob_catalog::fine_ribbed(theme, cell, angle, &mut shapes)
+        }
+        KnobModel::ConicalSkirtAlu => {
+            crate::draw_knob_pedal::conical_skirt_alu(theme, cell, angle, &mut shapes)
+        }
+        KnobModel::Winged => crate::draw_knob_pedal::winged(theme, cell, angle, &mut shapes),
+        KnobModel::RibbedSilverTop => {
+            crate::draw_knob_pedal::ribbed_silver_top(theme, cell, angle, &mut shapes)
+        }
+        KnobModel::ChromeSkirt => {
+            crate::draw_knob_metal::chrome_skirt(theme, cell, angle, &mut shapes)
+        }
+        KnobModel::SmoothMatte => {
+            crate::draw_knob_metal::smooth_matte(theme, cell, angle, &mut shapes)
+        }
+        KnobModel::SolidAlu => crate::draw_knob_metal::solid_alu(theme, cell, angle, &mut shapes),
+        KnobModel::AluSkirtTriangle => {
+            crate::draw_knob_metal::alu_skirt_triangle(theme, cell, angle, &mut shapes)
+        }
+        KnobModel::KnurledMetalSlot => {
+            crate::draw_knob_metal::knurled_metal_slot(theme, cell, angle, &mut shapes)
+        }
+        KnobModel::BoneFaceted => {
+            crate::draw_knob_metal::bone_faceted(theme, cell, angle, &mut shapes)
+        }
     }
     shapes.push(label(theme, cell, &comp.label));
     shapes
@@ -63,7 +98,7 @@ pub(crate) fn sheen(theme: &Theme, c: Point, r: f32, alpha: u8, width: f32) -> S
 
 /// Disco de aluminio torneado: reflejo cónico en dos lóbulos opuestos
 /// orientados por la luz (fijos en el panel) + anillos de cepillado.
-fn alu_disc(theme: &Theme, c: Point, r: f32, base: Color) -> Vec<Shape> {
+pub(crate) fn alu_disc(theme: &Theme, c: Point, r: f32, base: Color) -> Vec<Shape> {
     let mut out = vec![
         Shape::Circle {
             center: Point::new(c.x, c.y + 1.6),
