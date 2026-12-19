@@ -50,6 +50,11 @@ impl DynamicParams {
     pub(super) fn value(&self, index: usize) -> f32 {
         self.params[index].value()
     }
+
+    /// Parámetro por índice, para `ParamSetter` del editor.
+    pub(super) fn param(&self, index: usize) -> &FloatParam {
+        &self.params[index]
+    }
 }
 
 // SAFETY: los ParamPtr apuntan a `self.params`, cuyo Box no se mueve

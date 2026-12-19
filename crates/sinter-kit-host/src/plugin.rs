@@ -4,9 +4,9 @@
 //! [`ExportableInstrument::PARAMS`], eventos MIDI completos y estado
 //! extra persistido como campo del plugin.
 //!
-//! Sin editor gráfico todavía: el DAW muestra su UI genérica con los
-//! parámetros. La ventana baseview + wgpu es el siguiente paso
-//! declarado en `docs/exporting.md`.
+//! Editor gráfico: si el instrumento declara `PANEL_YAML`, el DAW
+//! abre el panel del kit en una ventana baseview con raster
+//! software; sin panel, UI genérica del DAW (ver `editor`).
 
 use crate::{ExportableInstrument, HostEvent};
 pub use nice_plug;
@@ -14,7 +14,10 @@ use nice_plug::prelude::*;
 use params::DynamicParams;
 use std::sync::{Arc, Mutex};
 
+mod editor;
 mod params;
+
+pub use editor::{render_display_list, PanelEditor};
 
 /// Plugin CLAP/VST3 genérico sobre un instrumento del SDK.
 ///
@@ -72,12 +75,22 @@ impl<I: ExportableInstrument> Plugin for PluginAdapter<I> {
     const MIDI_INPUT: MidiConfig = MidiConfig::MidiCCs;
     const SAMPLE_ACCURATE_AUTOMATION: bool = true;
 
-    type Editor = ();
+    type Editor = PanelEditor;
     type SysExMessage = ();
     type BackgroundTask = ();
 
     fn params(&self) -> Arc<dyn Params> {
         Arc::clone(&self.params) as Arc<dyn Params>
+    }
+
+    fn editor(&mut self, _async_executor: AsyncExecutor<Self>) -> Option<Self::Editor> {
+        PanelEditor::new(
+            I::PARAMS,
+            Arc::clone(&self.params),
+            I::PANEL_YAML?,
+            I::THEME_YAML,
+            I::META.name,
+        )
     }
 
     fn activate(

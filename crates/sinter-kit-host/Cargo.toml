@@ -14,8 +14,22 @@ default = []
 # verificado en crates.io 2026-12-19). NIH-plug está en modo
 # mantenimiento y clack 0.2 solo cubre CLAP: nice-plug da ambos formatos
 # y standalone de respaldo con un solo adaptador. Coste: árbol grande
-# (~120 crates con editor/baseview) solo en el artefacto plugin.
-plugin = ["dep:nice-plug"]
+# solo en el artefacto plugin.
+# Editor gráfico: nice-plug 0.4.2 no trae ventana (su trait Editor es
+# agnóstico, pensado para baseview sin depender de él), así que la
+# ventana es baseview 0.3.7 (MIT/Apache-2.0) y la presentación
+# softbuffer 0.4.8 (MIT/Apache-2.0). Render software tiny-skia 0.11
+# (BSD-3-Clause, ya en el árbol): sin GPU verificable en la máquina de
+# desarrollo, wgpu dentro de baseview queda sin probar y costaría
+# ~150 crates más en cada plugin; la display list es la misma.
+plugin = [
+    "dep:nice-plug",
+    "dep:sinter-kit-ui",
+    "dep:baseview",
+    "dep:softbuffer",
+    "dep:tiny-skia",
+    "dep:keyboard-types",
+]
 # Standalone propio: cpal 0.18.2 (Apache-2.0) audio, midir 0.11.2
 # (MIT) MIDI, winit 0.30 + renderer wgpu del SDK para la ventana.
 # En Linux cpal enlaza ALSA (libasound del sistema).
@@ -36,6 +50,11 @@ android = ["dep:sinter-kit-ui", "dep:jni"]
 
 [dependencies]
 nice-plug = { version = "0.4", optional = true }
+baseview = { version = "0.3.7", optional = true }
+softbuffer = { version = "0.4", optional = true }
+tiny-skia = { version = "0.11", optional = true, default-features = false, features = ["std", "simd"] }
+# Tipos de evento de teclado que baseview expone (ya en su árbol).
+keyboard-types = { version = "0.8", optional = true }
 cpal = { version = "0.18", optional = true }
 midir = { version = "0.11", optional = true }
 winit = { version = "0.30", optional = true }
@@ -47,3 +66,7 @@ jni = { version = "0.22", optional = true }
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = { version = "0.2", optional = true }
 sinter-kit-web = { path = "../sinter-kit-web", optional = true }
+
+[[example]]
+name = "editor_preview"
+required-features = ["plugin"]

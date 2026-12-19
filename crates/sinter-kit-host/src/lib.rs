@@ -100,6 +100,40 @@ impl HostParam {
             self.default
         }
     }
+
+    /// Posición normalizada 0..=1 (panel) → valor físico.
+    /// Logarítmica si `logarithmic` y `min > 0`; lineal en el resto.
+    #[must_use]
+    pub fn from_normalized(&self, normalized: f32) -> f32 {
+        let n = if normalized.is_finite() {
+            normalized.clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        if self.logarithmic && self.min > 0.0 && self.max > self.min {
+            self.min * (self.max / self.min).powf(n)
+        } else {
+            self.min + (self.max - self.min) * n
+        }
+    }
+
+    /// Valor físico → posición normalizada 0..=1 (panel).
+    #[must_use]
+    pub fn to_normalized(&self, value: f32) -> f32 {
+        let v = self.clamp(value);
+        let n = if self.logarithmic && self.min > 0.0 && self.max > self.min {
+            (v / self.min).ln() / (self.max / self.min).ln()
+        } else if (self.max - self.min).abs() > f32::EPSILON {
+            (v - self.min) / (self.max - self.min)
+        } else {
+            0.0
+        };
+        if n.is_finite() {
+            n.clamp(0.0, 1.0)
+        } else {
+            0.0
+        }
+    }
 }
 
 /// Evento de entrada con posición dentro del bloque.
@@ -161,6 +195,13 @@ pub trait ExportableInstrument: Default + Send + 'static {
     /// `true` si consume audio de entrada (efecto); `false` si es
     /// generador/instrumento puro.
     const AUDIO_INPUT: bool = false;
+    /// Panel declarado (YAML del SDK) para las carcasas con ventana:
+    /// editor gráfico del plugin y standalone. `None` = sin panel; el
+    /// DAW muestra su UI genérica. El binding de cada componente es
+    /// el `id` del parámetro host que controla.
+    const PANEL_YAML: Option<&'static str> = None;
+    /// Tema del panel; `None` = tema por nombre del propio panel.
+    const THEME_YAML: Option<&'static str> = None;
 
     /// Prepara para sample rate y bloque máximo: aquí se preasigna.
     fn prepare(&mut self, _sample_rate: f32, _max_block: usize) {}

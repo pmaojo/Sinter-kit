@@ -1,11 +1,20 @@
-//! Simulador: renderiza ST7789 240x240, ILI9341 320x240, SSD1306 128x64
-//! y HD44780 16x2 a un PNG para juzgar a ojo sin hardware.
+//! Simulador: renderiza ST7789 240x240, ILI9341 320x240, SSD1306 128x64,
+//! HD44780 16x2, un panel real de la display list a 320x240 y un
+//! muestrario de texturas/clip/glow/sombra a un PNG para juzgar a ojo
+//! sin hardware.
 //! Uso: cargo run -p sinter-kit-lcd --example lcd_sim [salida.png]
 
 use sinter_kit_lcd::framebuffer::{Framebuffer, PixelFormat};
-use sinter_kit_lcd::raster::draw_text;
+use sinter_kit_lcd::raster::{draw_text, render_display_list};
 use sinter_kit_lcd::ui::{draw_meter, draw_waveform, LcdParam, LcdTheme, LcdUi};
 use sinter_kit_ui::color::Color;
+use sinter_kit_ui::display::{DisplayList, Paint, Point, Rect, Shape, Stop, Stroke, Texture};
+
+#[path = "shared/png.rs"]
+mod png;
+#[path = "shared/panel.rs"]
+mod shared;
+use png::{blit, encode_png};
 
 fn acid_ui() -> LcdUi {
     let mut ui = LcdUi::new(
@@ -35,6 +44,101 @@ fn sine() -> Vec<f32> {
         .collect()
 }
 
+/// Muestrario: las cuatro texturas, clip redondeado con una diagonal
+/// que debe cortarse en las esquinas, glow radial con alfa y sombra.
+fn swatches() -> DisplayList {
+    let mut list = DisplayList::new(320.0, 200.0);
+    let alu = Color::rgb(165, 168, 175);
+    let rect = |x: f32, y: f32, w: f32, h: f32, fill: Paint| Shape::Rect {
+        rect: Rect::new(x, y, w, h),
+        radius: 8.0,
+        fill: Some(fill),
+        stroke: Some(Stroke::new(Color::rgb(40, 42, 48), 1.5)),
+    };
+    list.push(rect(
+        0.0,
+        0.0,
+        320.0,
+        200.0,
+        Paint::solid(Color::rgb(52, 54, 60)),
+    ));
+    list.push(Shape::Shadow {
+        center: Point::new(52.0, 92.0),
+        rx: 38.0,
+        ry: 10.0,
+        alpha: 0.55,
+    });
+    list.push(Shape::Circle {
+        center: Point::new(52.0, 52.0),
+        radius: 38.0,
+        fill: Some(Paint::Textured(Texture::Knurl {
+            base: alu,
+            pitch: 7.0,
+        })),
+        stroke: Some(Stroke::new(Color::rgb(30, 30, 34), 2.0)),
+    });
+    list.push(rect(
+        108.0,
+        14.0,
+        88.0,
+        76.0,
+        Paint::Textured(Texture::Ribbed {
+            base: alu,
+            pitch: 7.0,
+        }),
+    ));
+    list.push(rect(
+        212.0,
+        14.0,
+        88.0,
+        76.0,
+        Paint::Textured(Texture::Brushed { base: alu }),
+    ));
+    // Papel dentro de clip redondeado; la diagonal roja no debe salir.
+    list.push(Shape::Clip {
+        rect: Rect::new(14.0, 112.0, 180.0, 74.0),
+        radius: 18.0,
+        shapes: vec![
+            rect(
+                0.0,
+                100.0,
+                220.0,
+                100.0,
+                Paint::Textured(Texture::Paper {
+                    base: Color::rgb(243, 232, 204),
+                }),
+            ),
+            Shape::Line {
+                from: Point::new(0.0, 200.0),
+                to: Point::new(220.0, 100.0),
+                stroke: Stroke::new(Color::rgb(200, 40, 30), 3.0),
+            },
+        ],
+    });
+    // Glow LED: radial con alfa sobre el fondo.
+    list.push(Shape::Circle {
+        center: Point::new(252.0, 148.0),
+        radius: 42.0,
+        fill: Some(Paint::Radial {
+            center: Point::new(252.0, 148.0),
+            radius: 42.0,
+            stops: vec![
+                Stop::new(0.0, Color::rgba(255, 70, 40, 170)),
+                Stop::new(0.45, Color::rgba(255, 70, 40, 60)),
+                Stop::new(1.0, Color::rgba(255, 70, 40, 0)),
+            ],
+        }),
+        stroke: None,
+    });
+    list.push(Shape::Circle {
+        center: Point::new(252.0, 148.0),
+        radius: 9.0,
+        fill: Some(Paint::solid(Color::rgb(255, 90, 55))),
+        stroke: None,
+    });
+    list
+}
+
 fn main() {
     let out = std::env::args()
         .nth(1)
@@ -57,7 +161,7 @@ fn main() {
     let mut hd = Framebuffer::new(16 * 12, 2 * 20, PixelFormat::Rgb888);
     hd.clear(Color::rgb(30, 90, 60));
     draw_text(
-        &mut hd,
+        &mut |x, y, c| hd.set_pixel(x, y, c),
         6,
         4,
         "SINTER KIT  P.03",
@@ -65,7 +169,7 @@ fn main() {
         Color::rgb(220, 255, 230),
     );
     draw_text(
-        &mut hd,
+        &mut |x, y, c| hd.set_pixel(x, y, c),
         6,
         24,
         "132BPM CUT 2.4K",
@@ -73,21 +177,73 @@ fn main() {
         Color::rgb(220, 255, 230),
     );
 
+    // Panel real de la display list y muestrario, a 320 de ancho.
+    let mut panel = Framebuffer::new(320, 240, PixelFormat::Rgb565);
+    render_display_list(&mut panel, &shared::bench_panel());
+    let mut sw = Framebuffer::new(320, 200, PixelFormat::Rgb565);
+    render_display_list(&mut sw, &swatches());
+
     // Composición con marcos y etiquetas.
-    let (cw, ch) = (680u32, 680u32);
+    let (cw, ch) = (1000u32, 680u32);
     let label = Color::rgb(200, 205, 215);
     let mut canvas = Framebuffer::new(cw, ch, PixelFormat::Rgb888);
     canvas.clear(Color::rgb(24, 26, 30));
-    draw_text(&mut canvas, 16, 8, "ST7789 240X240 SPI", 2, label);
+    draw_text(
+        &mut |x, y, c| canvas.set_pixel(x, y, c),
+        16,
+        8,
+        "ST7789 240X240 SPI",
+        2,
+        label,
+    );
     blit(&mut canvas, &st, 16, 26, 1);
-    draw_text(&mut canvas, 280, 8, "ILI9341 320X240 SPI", 2, label);
+    draw_text(
+        &mut |x, y, c| canvas.set_pixel(x, y, c),
+        280,
+        8,
+        "ILI9341 320X240 SPI",
+        2,
+        label,
+    );
     blit(&mut canvas, &ili, 280, 26, 1);
-    draw_text(&mut canvas, 16, 286, "SSD1306 128X64 I2C OLED", 2, label);
+    draw_text(
+        &mut |x, y, c| canvas.set_pixel(x, y, c),
+        16,
+        286,
+        "SSD1306 128X64 I2C OLED",
+        2,
+        label,
+    );
     blit(&mut canvas, &oled, 16, 304, 3);
-    draw_text(&mut canvas, 16, 516, "HD44780 16X2 I2C", 2, label);
+    draw_text(
+        &mut |x, y, c| canvas.set_pixel(x, y, c),
+        16,
+        516,
+        "HD44780 16X2 I2C",
+        2,
+        label,
+    );
     blit(&mut canvas, &hd, 16, 534, 2);
     draw_text(
-        &mut canvas,
+        &mut |x, y, c| canvas.set_pixel(x, y, c),
+        640,
+        8,
+        "PANEL DISPLAY LIST 320X240",
+        2,
+        label,
+    );
+    blit(&mut canvas, &panel, 640, 26, 1);
+    draw_text(
+        &mut |x, y, c| canvas.set_pixel(x, y, c),
+        640,
+        286,
+        "TEXTURAS CLIP GLOW SOMBRA",
+        2,
+        label,
+    );
+    blit(&mut canvas, &sw, 640, 304, 1);
+    draw_text(
+        &mut |x, y, c| canvas.set_pixel(x, y, c),
         16,
         640,
         "SINTER KIT LCD - SIMULADOR SIN HARDWARE",
@@ -98,95 +254,4 @@ fn main() {
     let png = encode_png(&canvas);
     std::fs::write(&out, png).expect("escribir PNG");
     println!("{out}");
-}
-
-fn blit(dst: &mut Framebuffer, src: &Framebuffer, ox: u32, oy: u32, scale: u32) {
-    let (w, h) = src.phys_size();
-    // Marco.
-    dst.fill_rect(
-        ox as i32 - 2,
-        oy as i32 - 2,
-        (w * scale) as i32 + 4,
-        (h * scale) as i32 + 4,
-        Color::rgb(70, 76, 88),
-    );
-    for y in 0..h {
-        for x in 0..w {
-            let c = src.get_phys(x, y);
-            dst.fill_rect(
-                (ox + x * scale) as i32,
-                (oy + y * scale) as i32,
-                scale as i32,
-                scale as i32,
-                c,
-            );
-        }
-    }
-}
-
-fn encode_png(fb: &Framebuffer) -> Vec<u8> {
-    let (w, h) = fb.phys_size();
-    let mut raw = Vec::new();
-    for y in 0..h {
-        raw.push(0u8);
-        for x in 0..w {
-            let c = fb.get_phys(x, y);
-            raw.extend_from_slice(&[c.r, c.g, c.b]);
-        }
-    }
-    let mut png = vec![137, 80, 78, 71, 13, 10, 26, 10];
-    let mut ihdr = Vec::new();
-    ihdr.extend_from_slice(&w.to_be_bytes());
-    ihdr.extend_from_slice(&h.to_be_bytes());
-    ihdr.extend_from_slice(&[8, 2, 0, 0, 0]);
-    chunk(&mut png, b"IHDR", &ihdr);
-    chunk(&mut png, b"IDAT", &zlib_stored(&raw));
-    chunk(&mut png, b"IEND", &[]);
-    png
-}
-
-fn chunk(png: &mut Vec<u8>, name: &[u8; 4], data: &[u8]) {
-    png.extend_from_slice(&(data.len() as u32).to_be_bytes());
-    png.extend_from_slice(name);
-    png.extend_from_slice(data);
-    let mut crc_data = name.to_vec();
-    crc_data.extend_from_slice(data);
-    png.extend_from_slice(&crc32(&crc_data).to_be_bytes());
-}
-
-fn zlib_stored(data: &[u8]) -> Vec<u8> {
-    let mut out = vec![0x78, 0x01];
-    for (i, block) in data.chunks(65535).enumerate() {
-        let last = (i + 1) * 65535 >= data.len();
-        out.push(u8::from(last));
-        out.extend_from_slice(&(block.len() as u16).to_le_bytes());
-        out.extend_from_slice(&(!(block.len() as u16)).to_le_bytes());
-        out.extend_from_slice(block);
-    }
-    out.extend_from_slice(&adler32(data).to_be_bytes());
-    out
-}
-
-fn crc32(data: &[u8]) -> u32 {
-    let mut crc = 0xffff_ffffu32;
-    for &b in data {
-        crc ^= u32::from(b);
-        for _ in 0..8 {
-            crc = if crc & 1 == 1 {
-                (crc >> 1) ^ 0xedb8_8320
-            } else {
-                crc >> 1
-            };
-        }
-    }
-    !crc
-}
-
-fn adler32(data: &[u8]) -> u32 {
-    let (mut a, mut b) = (1u32, 0u32);
-    for &byte in data {
-        a = (a + u32::from(byte)) % 65521;
-        b = (b + a) % 65521;
-    }
-    (b << 16) | a
 }

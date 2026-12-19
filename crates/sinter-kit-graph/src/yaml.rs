@@ -28,6 +28,11 @@ struct NodeDoc {
 struct ConnectionDoc {
     from: String,
     to: String,
+    /// Realimentación declarada (un bloque de retardo).
+    #[serde(default)]
+    feedback: bool,
+    #[serde(default)]
+    gain: Option<f32>,
 }
 
 /// Parsea graph.yaml a modelo; la validación semántica es `Graph::compile`.
@@ -56,9 +61,10 @@ pub fn load_graph(text: &str) -> Result<Graph, String> {
         });
     }
     for c in doc.connections {
-        graph.connections.push(Connection {
-            from: c.from,
-            to: c.to,
+        graph.connections.push(if c.feedback {
+            Connection::feedback(&c.from, &c.to, c.gain.unwrap_or(0.5))
+        } else {
+            Connection::new(&c.from, &c.to)
         });
     }
     Ok(graph)
@@ -76,16 +82,22 @@ nodes:
   - id: synth
     kind: instrument
     engine: basic_synth
-    params: { cutoff: 0.72 }
+    params: { cutoff: 1800.0 }
   - id: out
     kind: output
 connections:
   - from: synth
     to: out
+  - from: out
+    to: synth
+    feedback: true
+    gain: 0.3
 ",
         )
         .unwrap();
-        assert_eq!(graph.compile().unwrap().order, ["synth", "out"]);
+        let plan = graph.compile().unwrap();
+        assert_eq!(plan.order, ["synth", "out"]);
+        assert_eq!(plan.feedback_edges.len(), 1);
         assert!(load_graph("schema: 2\nnodes: []\n").is_err());
     }
 }

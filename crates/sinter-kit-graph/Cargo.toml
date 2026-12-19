@@ -4,14 +4,17 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "Grafo de audio declarativo: modelo, validación y plan de ejecución"
+description = "Grafo de audio declarativo: modelo, validación, plan y runtime RT de bloques DSP"
 
 [dependencies]
 serde = { workspace = true }
 serde_yaml = "0.9"
+# Bloques DSP y contrato SynthEngine/atómicos del runtime.
+sinter-kit-dsp = { path = "../sinter-kit-dsp" }
+sinter-kit-synth-api = { path = "../sinter-kit-synth-api" }
 
 [dev-dependencies]
-# Solo para el ejemplo graph_offline: ejecutar el plan con el engine fino.
+# Solo ejemplo/tests: motor fino donde se enchufa el runtime y NAM como
+# nodo externo (el grafo no depende de NAM en runtime).
 sinter-kit-engine = { path = "../sinter-kit-engine" }
-sinter-kit-synth-api = { path = "../sinter-kit-synth-api" }
-sinter-kit-dsp = { path = "../sinter-kit-dsp" }
+sinter-kit-nam = { path = "../sinter-kit-nam" }
