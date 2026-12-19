@@ -1,0 +1,10 @@
+schema: 1
+title: TRANSPORT
+theme: classic_synth
+wood_cheeks: true
+sections: [DAW TRANSPORT]
+rows:
+  - - id: transport
+      kind: transport_bar
+      label: TRANSPORT
+      transport: {bpm: 124, state: playing, position_beats: 18.5, record_armed: true, blink_on: true, quantize: "1/16", metronome: true, signature: [4, 4]}

@@ -1,0 +1,29 @@
+schema: 1
+title: MICRO GRAPHITE
+theme: micro_graphite
+sections: [PROGRAM SELECT, PROGRAM NUMBER, null]
+rows:
+  - - {id: volume, kind: knob, model: mini_color, color: "#c8c4d4", label: VOLUME, bind: master.volume, value: 0.7}
+    - {id: prog, kind: program_dial, positions: 8, label: PROGRAM SELECT, bind: program.category, value: 0.43, text: "HOUSE/DISCO|HIPHOP/SOUL|FUNK/SOUL|POP/ROCK|AMBIENT/ELECTRONICA|TECHNO/TRANCE|DNB/DUBSTEP|GAME/SFX"}
+    - {id: lcd, kind: mini_lcd, label: EDIT, text: "A.11 SYNTH", value: 0.18, value_r: 0.45, aux: 0.62}
+    - {id: edit1, kind: knob, model: smooth_matte, label: "1", bind: edit.1, value: 0.62}
+    - {id: edit2, kind: knob, model: smooth_matte, label: "2", bind: edit.2, value: 0.44}
+    - {id: edit3, kind: knob, model: smooth_matte, label: "3", bind: edit.3, value: 0.78}
+    - {id: edit4, kind: knob, model: smooth_matte, label: "4", bind: edit.4, value: 0.35}
+    - {id: edit5, kind: knob, model: smooth_matte, label: "5", bind: edit.5, value: 0.55}
+  - - {id: oct_down, kind: backlit_button, color: "#8f86b8", label: OCTAVE DOWN, bind: octave.down, value: 0.0}
+    - {id: oct_up, kind: backlit_button, color: "#8f86b8", label: OCTAVE UP, bind: octave.up, value: 0.0}
+    - {id: num1, kind: backlit_button, color: "#b2a4e8", label: "1", bind: program.1, value: 0.0}
+    - {id: num2, kind: backlit_button, color: "#b2a4e8", label: "2", bind: program.2, value: 0.0}
+    - {id: num3, kind: backlit_button, color: "#b2a4e8", label: "3", bind: program.3, value: 1.0}
+    - {id: num4, kind: backlit_button, color: "#b2a4e8", label: "4", bind: program.4, value: 0.0}
+    - {id: num5, kind: backlit_button, color: "#b2a4e8", label: "5", bind: program.5, value: 0.0}
+    - {id: num6, kind: backlit_button, color: "#b2a4e8", label: "6", bind: program.6, value: 0.0}
+    - {id: num7, kind: backlit_button, color: "#b2a4e8", label: "7", bind: program.7, value: 0.0}
+    - {id: num8, kind: backlit_button, color: "#b2a4e8", label: "8", bind: program.8, value: 0.0}
+    - {id: vocoder, kind: backlit_button, color: "#5cdc78", label: VOCODER, bind: vocal.vocoder, value: 1.0}
+    - {id: harmonizer, kind: backlit_button, color: "#5cdc78", label: HARMONIZER, bind: vocal.harmonizer, value: 0.0}
+    - {id: arp, kind: backlit_button, color: "#b2a4e8", label: ARPEGGIATOR, bind: arp.on, value: 1.0}
+  - - {id: pitch, kind: pitch_bend, label: PITCH, bind: pitch.bend, value: 0.5}
+    - {id: mod, kind: mod_wheel, label: MOD, bind: mod.wheel, value: 0.3}
+    - {id: keys, kind: piano, label: KEYS, value: 0.5}

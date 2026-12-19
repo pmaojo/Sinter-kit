@@ -1,0 +1,49 @@
+schema: 1
+title: PATCHBAY
+theme: classic_synth
+wood_cheeks: true
+sections: [MODULAR PATCHBAY]
+rows:
+  - - id: patch
+      kind: patchbay
+      label: PATCHBAY
+      patchbay:
+        modules:
+          - {id: seq, label: SEQ, x: 0.015, y: 0.05, w: 0.15, h: 0.86}
+          - {id: osc, label: OSC, x: 0.19, y: 0.05, w: 0.17, h: 0.52}
+          - {id: filter, label: FILTER, x: 0.385, y: 0.05, w: 0.17, h: 0.52}
+          - {id: vca, label: VCA, x: 0.58, y: 0.05, w: 0.16, h: 0.52}
+          - {id: out, label: OUT, x: 0.765, y: 0.05, w: 0.16, h: 0.52}
+          - {id: lfo, label: LFO, x: 0.19, y: 0.65, w: 0.17, h: 0.30}
+          - {id: env, label: ENV, x: 0.385, y: 0.65, w: 0.17, h: 0.30}
+          - {id: delay, label: DELAY, x: 0.58, y: 0.65, w: 0.16, h: 0.30}
+          - {id: mix, label: MIX, x: 0.765, y: 0.65, w: 0.16, h: 0.30}
+        ports:
+          - {id: seq.gate, module: seq, label: GATE, dir: out, signal: gate, x: 0.09, y: 0.22}
+          - {id: seq.pitch, module: seq, label: PITCH, dir: out, signal: cv, x: 0.09, y: 0.42}
+          - {id: seq.midi, module: seq, label: MIDI, dir: out, signal: midi, x: 0.09, y: 0.62}
+          - {id: osc.pitch, module: osc, label: PITCH, dir: in, signal: cv, x: 0.235, y: 0.24}
+          - {id: osc.midi, module: osc, label: MIDI, dir: in, signal: midi, x: 0.32, y: 0.24}
+          - {id: osc.out, module: osc, label: OUT, dir: out, signal: audio, x: 0.275, y: 0.46}
+          - {id: filter.in, module: filter, label: IN, dir: in, signal: audio, x: 0.43, y: 0.24}
+          - {id: filter.cutoff, module: filter, label: CUTOFF, dir: in, signal: cv, x: 0.515, y: 0.24}
+          - {id: filter.out, module: filter, label: OUT, dir: out, signal: audio, x: 0.47, y: 0.46}
+          - {id: vca.in, module: vca, label: IN, dir: in, signal: audio, x: 0.625, y: 0.24}
+          - {id: vca.cv, module: vca, label: CV, dir: in, signal: cv, x: 0.70, y: 0.24}
+          - {id: vca.out, module: vca, label: OUT, dir: out, signal: audio, x: 0.66, y: 0.46}
+          - {id: out.in, module: out, label: IN, dir: in, signal: audio, x: 0.845, y: 0.30}
+          - {id: lfo.out, module: lfo, label: OUT, dir: out, signal: cv, x: 0.275, y: 0.80}
+          - {id: env.gate, module: env, label: GATE, dir: in, signal: gate, x: 0.43, y: 0.80}
+          - {id: env.out, module: env, label: OUT, dir: out, signal: cv, x: 0.515, y: 0.80}
+          - {id: delay.in, module: delay, label: IN, dir: in, signal: audio, x: 0.625, y: 0.80}
+          - {id: delay.time, module: delay, label: TIME, dir: in, signal: cv, x: 0.70, y: 0.80}
+          - {id: mix.in, module: mix, label: IN, dir: in, signal: audio, x: 0.845, y: 0.80}
+        cables:
+          - {from: osc.out, to: filter.in}
+          - {from: filter.out, to: vca.in}
+          - {from: vca.out, to: out.in}
+          - {from: lfo.out, to: filter.cutoff}
+          - {from: env.out, to: vca.cv}
+          - {from: seq.gate, to: env.gate}
+          - {from: seq.pitch, to: osc.pitch}
+          - {from: seq.midi, to: osc.midi}

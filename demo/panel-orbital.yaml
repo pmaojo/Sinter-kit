@@ -1,0 +1,50 @@
+schema: 1
+title: ORBITAL POLY
+theme: orbital_poly
+sections: [LFO, VCO, VCF, VCA, PRESETS, null]
+rows:
+  - - {id: lfo_rate, kind: fader, model: slim_color, color: "#f2f2f0", label: RATE, bind: lfo.rate, value: 0.42}
+    - {id: lfo_depth, kind: fader, model: slim_color, color: "#f46e1c", label: DEPTH, bind: lfo.depth, value: 0.58}
+    - {id: lfo_fade, kind: fader, model: slim_color, color: "#f2f2f0", label: FADE, bind: lfo.fade, value: 0.25}
+    - {id: lfo_pwm, kind: fader, model: slim_color, color: "#f46e1c", label: PWM, bind: lfo.pwm, value: 0.66}
+    - {id: lfo_wave, kind: fader, model: slim_color, color: "#f2f2f0", label: WAVE, bind: lfo.wave, value: 0.33}
+    - {id: lfo_trig, kind: fader, model: slim_color, color: "#f46e1c", label: TRIG, bind: lfo.trig, value: 0.5}
+    - {id: lfo_range, kind: fader, model: slim_color, color: "#f2f2f0", label: RANGE, bind: lfo.range, value: 0.75}
+  - - {id: tune, kind: fader, model: slim_color, color: "#f2f2f0", label: TUNE, bind: vco.tune, value: 0.5}
+    - {id: detune, kind: fader, model: slim_color, color: "#f46e1c", label: DETUNE, bind: vco.detune, value: 0.56}
+    - {id: pulse, kind: fader, model: slim_color, color: "#f2f2f0", label: PULSE, bind: vco.pulse, value: 0.38}
+    - {id: sub, kind: fader, model: slim_color, color: "#f46e1c", label: SUB, bind: vco.sub, value: 0.44}
+    - {id: noise, kind: fader, model: slim_color, color: "#f2f2f0", label: NOISE, bind: vco.noise, value: 0.12}
+    - {id: mix, kind: fader, model: slim_color, color: "#f46e1c", label: MIX, bind: vco.mix, value: 0.62}
+    - {id: octave, kind: fader, model: slim_color, color: "#f2f2f0", label: OCTAVE, bind: vco.octave, value: 0.5}
+    - {id: wave1, kind: fader, model: slim_color, color: "#f46e1c", label: WAVE 1, bind: vco.wave1, value: 0.28}
+    - {id: wave2, kind: fader, model: slim_color, color: "#f2f2f0", label: WAVE 2, bind: vco.wave2, value: 0.64}
+    - {id: glide, kind: fader, model: slim_color, color: "#f46e1c", label: GLIDE, bind: vco.glide, value: 0.2}
+  - - {id: cutoff, kind: fader, model: slim_color, color: "#f46e1c", label: CUTOFF, bind: vcf.cutoff, value: 0.72}
+    - {id: resonance, kind: fader, model: slim_color, color: "#de3028", label: RESO, bind: vcf.resonance, value: 0.48}
+    - {id: env_amt, kind: fader, model: slim_color, color: "#f2f2f0", label: ENV, bind: vcf.env, value: 0.55}
+    - {id: lfo_amt, kind: fader, model: slim_color, color: "#f46e1c", label: LFO, bind: vcf.lfo, value: 0.3}
+    - {id: key_amt, kind: fader, model: slim_color, color: "#f2f2f0", label: KEY, bind: vcf.key, value: 0.65}
+    - {id: slope, kind: fader, model: slim_color, color: "#f46e1c", label: SLOPE, bind: vcf.slope, value: 0.5}
+    - {id: drive, kind: fader, model: slim_color, color: "#f2f2f0", label: DRIVE, bind: vcf.drive, value: 0.34}
+    - {id: track, kind: fader, model: slim_color, color: "#f46e1c", label: TRACK, bind: vcf.track, value: 0.58}
+    - {id: mod_amt, kind: fader, model: slim_color, color: "#f2f2f0", label: MOD, bind: vcf.mod, value: 0.46}
+  - - {id: attack, kind: fader, model: slim_color, color: "#f2f2f0", label: ATTACK, bind: vca.attack, value: 0.18}
+    - {id: decay, kind: fader, model: slim_color, color: "#f46e1c", label: DECAY, bind: vca.decay, value: 0.52}
+    - {id: sustain, kind: fader, model: slim_color, color: "#f2f2f0", label: SUSTAIN, bind: vca.sustain, value: 0.7}
+    - {id: release, kind: fader, model: slim_color, color: "#f46e1c", label: RELEASE, bind: vca.release, value: 0.36}
+    - {id: level, kind: fader, model: slim_color, color: "#f2f2f0", label: LEVEL, bind: vca.level, value: 0.8}
+    - {id: velocity, kind: fader, model: slim_color, color: "#f46e1c", label: VEL, bind: vca.velocity, value: 0.62}
+    - {id: gate, kind: fader, model: slim_color, color: "#f2f2f0", label: GATE, bind: vca.gate, value: 0.5}
+    - {id: pan, kind: fader, model: slim_color, color: "#f46e1c", label: PAN, bind: vca.pan, value: 0.5}
+    - {id: tone, kind: fader, model: slim_color, color: "#f2f2f0", label: TONE, bind: vca.tone, value: 0.68}
+  - - {id: preset_1, kind: preset_button, color: "#de3028", label: "1", bind: preset.1, value: 0.0}
+    - {id: preset_2, kind: preset_button, color: "#f47c1c", label: "2", bind: preset.2, value: 0.0}
+    - {id: preset_3, kind: preset_button, color: "#f6c424", label: "3", bind: preset.3, value: 1.0}
+    - {id: preset_4, kind: preset_button, color: "#40ba54", label: "4", bind: preset.4, value: 0.0}
+    - {id: preset_5, kind: preset_button, color: "#24b8ce", label: "5", bind: preset.5, value: 0.0}
+    - {id: preset_6, kind: preset_button, color: "#3060dc", label: "6", bind: preset.6, value: 0.0}
+    - {id: preset_7, kind: preset_button, color: "#de3028", label: "7", bind: preset.7, value: 0.0}
+    - {id: preset_8, kind: preset_button, color: "#f47c1c", label: "8", bind: preset.8, value: 0.0}
+    - {id: patch, kind: led_display, label: PATCH, text: "P.03"}
+  - - {id: keys, kind: piano, label: KEYS, value: 0.5}
