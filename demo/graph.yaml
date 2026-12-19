@@ -3,15 +3,15 @@ nodes:
   - id: synth
     kind: instrument
     engine: basic_synth
-    params: { cutoff: 0.72, resonance: 0.45 }
+    params: { cutoff: 1800.0, resonance: 0.45 }
   - id: drive
     kind: effect
     engine: saturator
-    params: { drive: 0.35 }
+    params: { drive: 2.4 }
   - id: verb
     kind: effect
     engine: reverb
-    params: { mix: 0.6 }
+    params: { mix: 0.35 }
   - id: master
     kind: mixer
     params: { level: 0.68 }

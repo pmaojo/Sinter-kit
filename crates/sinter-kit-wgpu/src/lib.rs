@@ -6,7 +6,10 @@
 
 #![forbid(unsafe_code)]
 
-pub mod font;
+/// Fuente de trazos compartida: vive en `sinter-kit-ui` (dueño de la
+/// display list) para que el raster software del editor la use sin
+/// arrastrar wgpu; se reexporta para no romper la API.
+pub use sinter_kit_ui::font;
 pub mod geometry;
 pub mod pipeline;
 pub mod renderer;
