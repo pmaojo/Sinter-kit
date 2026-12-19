@@ -1,7 +1,7 @@
 //! Modelo de componentes y panel: lo que el DSL declara y el dibujo consume.
 
 use crate::color::Color;
-use crate::display::Rect;
+use crate::editors::EditorDoc;
 use crate::param::ParamSpec;
 
 /// Modelos de knob pedidos por Pelayo (referencias 2026-12-18).
@@ -95,6 +95,50 @@ pub enum ComponentKind {
     Button(Color),
     /// Interruptor balancín on/off; valor 0 o 1.
     Rocker(RockerModel),
+    /// LED indicador con glow; valor = brillo 0..=1. No interactivo.
+    Led(Color),
+    /// Botón pulsador con LED integrado; valor 0 o 1.
+    LedButton(Color),
+    /// Palanca metálica (bat toggle) on/off; valor 0 o 1.
+    BatToggle,
+    /// Membrana táctil sellada con LED; momentáneo, valor 0 o 1.
+    MembraneButton(Color),
+    /// Selector con enclavamiento: enclavado queda hundido; valor 0 o 1.
+    LatchingButton(Color),
+    /// Selector rotativo de N posiciones; valor cuantizado 0..=1.
+    RotarySwitch(u8),
+    /// Jack hembra con tuerca hexagonal. No interactivo (conexión).
+    Jack,
+    /// Display LCD retroiluminado; texto en `Component::text`.
+    Lcd,
+    /// Pad de batería; valor = velocidad del golpe, 0 en reposo.
+    Pad(Color),
+    /// Fila de 16 pasos; patrón en `Component::steps`, playhead en `aux`.
+    StepRow,
+    /// Pad XY; valor = X, `value_r` = Y.
+    XyPad,
+    /// Slider horizontal; valor 0..=1.
+    HSlider,
+    /// Medidor LED de barra; valor = nivel, `aux` = peak hold.
+    LedMeter,
+    /// Teclado de piano de 2 octavas; valor = nota 0..=1 (24 semitonos).
+    Piano,
+    /// Rueda de pitch bend con retorno a centro (0.5) al soltar.
+    PitchBend,
+    /// Rueda de modulación; valor 0..=1 sin retorno.
+    ModWheel,
+    /// Editor piano roll; documento en `Component::editor`.
+    PianoRoll,
+    /// Editor timeline/arranger; documento en `Component::editor`.
+    Timeline,
+    /// Editor de forma de onda; documento en `Component::editor`.
+    Waveform,
+    /// Canal de mezclador compuesto; documento en `Component::editor`.
+    MixerStrip,
+    /// Editor de envolvente AHDSR; documento en `Component::editor`.
+    Envelope,
+    /// Curva EQ paramétrica; documento en `Component::editor`.
+    EqCurve,
 }
 
 /// Un componente declarado: identidad, etiqueta, binding y valor.
@@ -111,20 +155,57 @@ pub struct Component {
     pub value_r: f32,
     pub default: f32,
     pub param: ParamSpec,
+    /// Texto del LCD (o vacío en el resto).
+    pub text: String,
+    /// Patrón de pasos de StepRow: bit i = paso i activo.
+    pub steps: u32,
+    /// Auxiliar: playhead (StepRow) o peak hold (LedMeter), 0..=1.
+    pub aux: f32,
+    /// Documento si es un editor (piano roll/timeline/onda).
+    pub editor: Option<EditorDoc>,
 }
 
 impl Component {
     #[must_use]
     pub fn new(id: &str, kind: ComponentKind) -> Component {
+        let editor = match kind {
+            ComponentKind::PianoRoll => Some(EditorDoc::PianoRoll(Default::default())),
+            ComponentKind::Timeline => Some(EditorDoc::Timeline(Default::default())),
+            ComponentKind::Waveform => Some(EditorDoc::Waveform(
+                crate::waveform::WaveformDoc::new(Vec::new(), 44_100),
+            )),
+            ComponentKind::MixerStrip => Some(EditorDoc::Mixer(Default::default())),
+            ComponentKind::Envelope => Some(EditorDoc::Envelope(Default::default())),
+            ComponentKind::EqCurve => Some(EditorDoc::Eq(Default::default())),
+            _ => None,
+        };
+        let rest = match kind {
+            ComponentKind::PitchBend => 0.5,
+            ComponentKind::Led(_)
+            | ComponentKind::LedButton(_)
+            | ComponentKind::MembraneButton(_)
+            | ComponentKind::LatchingButton(_)
+            | ComponentKind::BatToggle
+            | ComponentKind::Rocker(_)
+            | ComponentKind::Button(_)
+            | ComponentKind::Pad(_)
+            | ComponentKind::ModWheel
+            | ComponentKind::LedMeter => 0.0,
+            _ => 0.5,
+        };
         Component {
             id: id.into(),
             label: id.to_uppercase(),
             binding: None,
             kind,
-            value: 0.5,
+            value: rest,
             value_r: 0.5,
-            default: 0.5,
+            default: rest,
             param: ParamSpec::default(),
+            text: String::new(),
+            steps: 0,
+            aux: 0.0,
+            editor,
         }
     }
     /// Tamaño de celda de layout según el tipo.
@@ -138,135 +219,31 @@ impl Component {
             ComponentKind::Fader(_) => (84.0, 196.0),
             ComponentKind::VuTwin => (300.0, 150.0),
             ComponentKind::Button(_) | ComponentKind::Rocker(_) => (84.0, 104.0),
+            ComponentKind::Led(_) => (64.0, 92.0),
+            ComponentKind::LedButton(_) | ComponentKind::BatToggle => (84.0, 104.0),
+            ComponentKind::MembraneButton(_) => (104.0, 104.0),
+            ComponentKind::LatchingButton(_) => (84.0, 104.0),
+            ComponentKind::RotarySwitch(_) => (112.0, 134.0),
+            ComponentKind::Jack => (84.0, 104.0),
+            ComponentKind::Lcd => (280.0, 104.0),
+            ComponentKind::Pad(_) => (104.0, 116.0),
+            ComponentKind::StepRow => (560.0, 96.0),
+            ComponentKind::XyPad => (196.0, 196.0),
+            ComponentKind::HSlider => (280.0, 84.0),
+            ComponentKind::LedMeter => (84.0, 196.0),
+            ComponentKind::Piano => (560.0, 150.0),
+            ComponentKind::PitchBend | ComponentKind::ModWheel => (72.0, 196.0),
+            ComponentKind::PianoRoll => (880.0, 320.0),
+            ComponentKind::Timeline => (880.0, 280.0),
+            ComponentKind::Waveform => (880.0, 240.0),
+            ComponentKind::MixerStrip => (205.0, 600.0),
+            ComponentKind::Envelope => (430.0, 300.0),
+            ComponentKind::EqCurve => (430.0, 300.0),
         }
     }
     /// Ángulo del indicador de knob: -135°..=+135°.
     #[must_use]
     pub fn knob_angle(&self) -> f32 {
         -135.0 + self.value.clamp(0.0, 1.0) * 270.0
-    }
-}
-
-/// Panel: título, tema por nombre y filas de componentes.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Panel {
-    pub title: String,
-    pub theme_name: String,
-    pub rows: Vec<Vec<Component>>,
-    /// Laterales de madera (cheeks) a ambos lados del panel.
-    pub wood_cheeks: bool,
-    /// Etiqueta de sección por fila (`None` = fila sin sección).
-    pub row_sections: Vec<Option<String>>,
-}
-
-/// Separación entre celdas y margen del panel.
-pub const GAP: f32 = 14.0;
-pub const MARGIN: f32 = 26.0;
-pub const TITLE_H: f32 = 44.0;
-pub const CHEEK_W: f32 = 36.0;
-pub const SECTION_H: f32 = 30.0;
-
-impl Panel {
-    #[must_use]
-    pub fn new(title: &str) -> Panel {
-        Panel {
-            title: title.into(),
-            theme_name: "classic".into(),
-            rows: Vec::new(),
-            wood_cheeks: false,
-            row_sections: Vec::new(),
-        }
-    }
-    /// Etiqueta de sección de una fila, si la tiene.
-    #[must_use]
-    pub fn section(&self, row: usize) -> Option<&str> {
-        self.row_sections.get(row).and_then(|s| s.as_deref())
-    }
-    fn cheek_w(&self) -> f32 {
-        if self.wood_cheeks {
-            CHEEK_W
-        } else {
-            0.0
-        }
-    }
-    /// Tamaño total del panel según el layout por filas.
-    #[must_use]
-    pub fn size(&self) -> (f32, f32) {
-        let mut w = 0.0f32;
-        let mut h = TITLE_H;
-        for (i, row) in self.rows.iter().enumerate() {
-            if self.section(i).is_some() {
-                h += SECTION_H;
-            }
-            let row_w: f32 = row.iter().map(|c| c.cell_size().0).sum::<f32>()
-                + GAP * (row.len().saturating_sub(1)) as f32;
-            let row_h = row.iter().map(|c| c.cell_size().1).fold(0.0, f32::max);
-            w = w.max(row_w);
-            h += row_h + GAP;
-        }
-        (w + MARGIN * 2.0 + self.cheek_w() * 2.0, h + MARGIN)
-    }
-    /// Rectángulo de cada componente, en orden de filas.
-    #[must_use]
-    pub fn layout(&self) -> Vec<Rect> {
-        let mut rects = Vec::new();
-        let mut y = TITLE_H;
-        for (i, row) in self.rows.iter().enumerate() {
-            if self.section(i).is_some() {
-                y += SECTION_H;
-            }
-            let row_h = row.iter().map(|c| c.cell_size().1).fold(0.0, f32::max);
-            let mut x = MARGIN + self.cheek_w();
-            for c in row {
-                let (w, h) = c.cell_size();
-                rects.push(Rect::new(x, y + (row_h - h) / 2.0, w, h));
-                x += w + GAP;
-            }
-            y += row_h + GAP;
-        }
-        rects
-    }
-    /// Busca un componente por id.
-    pub fn get_mut(&mut self, id: &str) -> Option<&mut Component> {
-        self.rows.iter_mut().flatten().find(|c| c.id == id)
-    }
-    /// Valida ids únicos y valores en rango; error legible si no.
-    pub fn validate(&self) -> Result<(), String> {
-        if self.row_sections.len() > self.rows.len() {
-            return Err("más secciones que filas en el panel".into());
-        }
-        let mut seen = std::collections::HashSet::new();
-        for c in self.rows.iter().flatten() {
-            if c.id.is_empty() {
-                return Err("componente sin id".into());
-            }
-            if !seen.insert(c.id.clone()) {
-                return Err(format!("id de componente duplicado: '{}'", c.id));
-            }
-            if !(0.0..=1.0).contains(&c.value) || !c.value.is_finite() {
-                return Err(format!("valor fuera de 0..=1 en '{}': {}", c.id, c.value));
-            }
-        }
-        Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn layout_and_validation() {
-        let mut p = Panel::new("T");
-        p.rows.push(vec![
-            Component::new("a", ComponentKind::Knob(KnobModel::ChickenHead)),
-            Component::new("b", ComponentKind::VuTwin),
-        ]);
-        assert_eq!(p.layout().len(), 2);
-        assert!(p.validate().is_ok());
-        p.rows[0].push(Component::new(
-            "a",
-            ComponentKind::Button(Color::rgb(0, 0, 0)),
-        ));
-        assert!(p.validate().is_err());
     }
 }

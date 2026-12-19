@@ -1,0 +1,91 @@
+schema: 1
+title: SINTER SYNTH
+theme: classic_synth
+wood_cheeks: true
+sections: [FILTER, MODIFIERS, OUTPUT]
+rows:
+  - - id: modulation
+      kind: rocker
+      model: orange
+      label: MODULATION
+      bind: filter.modulation
+      value: 1.0
+    - id: cutoff
+      kind: knob
+      model: chicken_head
+      label: CUTOFF
+      bind: filter.cutoff
+      value: 0.25
+    - id: resonance
+      kind: knob
+      model: skirted
+      label: RESONANCE
+      bind: filter.resonance
+      value: 0.3
+    - id: env_amount
+      kind: knob
+      model: skirted
+      label: ENV AMOUNT
+      bind: filter.env_amount
+      value: 0.55
+    - id: glide
+      kind: rocker
+      model: teal
+      label: GLIDE
+      bind: osc.glide
+      value: 0.0
+  - - id: attack
+      kind: knob
+      model: skirted
+      label: ATTACK
+      bind: env.attack
+      value: 0.22
+    - id: decay
+      kind: knob
+      model: skirted
+      label: DECAY
+      bind: env.decay
+      value: 0.48
+    - id: sustain
+      kind: knob
+      model: skirted
+      label: SUSTAIN
+      bind: env.sustain
+      value: 0.64
+    - id: retrigger
+      kind: rocker
+      model: orange
+      label: RETRIGGER
+      bind: env.retrigger
+      value: 1.0
+    - id: volume
+      kind: knob
+      model: knurled_alu
+      label: VOLUME
+      bind: output.volume
+      value: 0.72
+  - - id: level
+      kind: fader
+      model: mixer_concave
+      label: LEVEL
+      bind: amp.level
+      value: 0.55
+    - id: send
+      kind: fader
+      model: chunky_color
+      color: "#e88c30"
+      label: SEND
+      bind: fx.send
+      value: 0.4
+    - id: master
+      kind: vu_twin
+      label: MASTER
+      bind: master.level
+      value: 0.0
+      value_r: 0.0
+    - id: output_on
+      kind: rocker
+      model: teal
+      label: OUTPUT
+      bind: output.on
+      value: 1.0

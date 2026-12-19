@@ -1,0 +1,81 @@
+schema: 1
+title: ELEMENTS
+theme: classic_synth
+wood_cheeks: true
+sections: [DISPLAY, SWITCHES, PERFORMANCE, SEQUENCER]
+rows:
+  - - id: lcd
+      kind: lcd
+      label: PROGRAM
+      text: "A-01 SAW LEAD"
+    - id: meter
+      kind: led_meter
+      label: LEVEL
+      value: 0.78
+      aux: 0.92
+    - id: power_led
+      kind: led
+      label: POWER
+      color: "#e83026"
+      value: 1.0
+    - id: midi_led
+      kind: led
+      label: MIDI
+      color: "#3ecc5c"
+      value: 0.85
+  - - id: sync
+      kind: led_button
+      label: SYNC
+      color: "#3ecc5c"
+      value: 1.0
+    - id: glide_sw
+      kind: bat_toggle
+      label: GLIDE
+      value: 1.0
+    - id: wave
+      kind: rotary_switch
+      label: WAVEFORM
+      positions: 5
+      value: 0.5
+    - id: out_l
+      kind: jack
+      label: OUT L
+    - id: out_r
+      kind: jack
+      label: OUT R
+    - id: amount
+      kind: hslider
+      label: AMOUNT
+      value: 0.64
+  - - id: pitch
+      kind: pitch_bend
+      label: PITCH
+      value: 0.62
+    - id: modw
+      kind: mod_wheel
+      label: MOD
+      value: 0.45
+    - id: pad1
+      kind: pad
+      label: KICK
+      color: "#ee6a20"
+      value: 0.9
+    - id: pad2
+      kind: pad
+      label: SNARE
+      color: "#3e8f8a"
+    - id: xy
+      kind: xy_pad
+      label: FILTER XY
+      value: 0.68
+      value_r: 0.74
+  - - id: steps
+      kind: step_row
+      label: STEPS
+      steps: "x..x..x.x..x..x."
+      aux: 0.31
+  - - id: keys
+      kind: piano
+      label: KEYBOARD
+      value: 0.5217
+      aux: 1.0

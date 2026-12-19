@@ -1,0 +1,35 @@
+schema: 1
+title: MIXER
+theme: classic_synth
+wood_cheeks: true
+sections: [CHANNELS, ENVELOPE / EQ]
+rows:
+  - - id: kick
+      kind: mixer_strip
+      label: KICK
+      channel: {color: "#e86a20", gain: 0.58, eq: [0.46, 0.42, 0.62], sends: [0.1, 0.0], pan: 0.5, fader: 0.8, level: 0.82, peak: 0.9}
+    - id: bass
+      kind: mixer_strip
+      label: BASS
+      channel: {color: "#3e8f8a", gain: 0.54, eq: [0.4, 0.55, 0.66], sends: [0.0, 0.15], pan: 0.46, fader: 0.74, level: 0.68, peak: 0.78}
+    - id: keys
+      kind: mixer_strip
+      label: KEYS
+      channel: {color: "#d8a03c", gain: 0.5, eq: [0.6, 0.48, 0.44], sends: [0.45, 0.2], pan: 0.38, solo: true, fader: 0.7, level: 0.55, peak: 0.66}
+    - id: vox
+      kind: mixer_strip
+      label: VOX
+      channel: {color: "#c84a5a", gain: 0.62, eq: [0.64, 0.58, 0.4], sends: [0.35, 0.3], pan: 0.54, mute: true, fader: 0.77, level: 0.0, peak: 0.4}
+  - - id: env
+      kind: envelope
+      label: AMP ENVELOPE
+      envelope: {attack: 0.06, hold: 0.12, decay: 0.42, sustain: 0.58, release: 0.7}
+    - id: eq
+      kind: eq_curve
+      label: MASTER EQ
+      bands:
+        - {kind: highpass, freq: 55, q: 0.7}
+        - {kind: lowshelf, freq: 140, gain: 2.5, q: 0.8}
+        - {kind: peak, freq: 420, gain: -3.5, q: 1.4}
+        - {kind: peak, freq: 2800, gain: 2.0, q: 1.0}
+        - {kind: highshelf, freq: 9000, gain: 3.5, q: 0.8}

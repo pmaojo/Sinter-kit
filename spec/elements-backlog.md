@@ -1,0 +1,27 @@
+# Elementos: inventario y backlog (2026-12-19)
+
+Hechos: knob x5, fader x3, VU doble, botón, rocker, LED, botón con LED,
+palanca metálica, selector rotativo, jack, LCD, pad, fila de 16 pasos,
+XY pad, slider horizontal, medidor LED, piano 2 octavas, pitch bend,
+mod wheel, piano roll, timeline/arranger, forma de onda (editores con
+documento y gesto, 2026-12-19), membrana táctil sellada con LED y
+selector con enclavamiento (botones clásicos completos, 2026-12-19),
+mixer strip completa, envolvente AHDSR y curva EQ paramétrica con
+respuesta biquad real (2026-12-19, demo/panel-mixer.png).
+
+Backlog por prioridad (superficies de Sinter Studio y SDK de DAW):
+1. Matriz de modulación (fuente x destino).
+2. Browser de presets con lista y búsqueda.
+3. Teclado de pads 4x4 con bancos (MPC).
+4. Crossfader, joystick, ribbon controller.
+5. Display 7 segmentos y OLED gráfico.
+6. Encoder endless con anillo LED.
+7. Selector de onda dibujada (wavetable mini).
+8. Cable de patchbay arrastrable entre jacks.
+
+## Botones clásicos (referencia de Pelayo, 2026-12-19)
+
+Taxonomía a cubrir con estados fieles: pulsador con LED integrado (reposo/activo), rocker basculante ON/OFF, toggle de palanca bat con tuerca hexagonal, tecla de paso rectangular tipo secuenciador (inactivo/seleccionado/paso activo con LED), botón de membrana táctil sellado con LED, y selector con enclavamiento (desbloqueado/enclavado hundido). Completada 2026-12-19: membrana y enclavamiento añadidos y estados de pulsador/rocker/toggle/paso revisados contra la referencia (demo/panel-buttons.png).
+
+Pendiente fino de editores: fades de clip/onda, selección múltiple,
+cuantizar, duplicar, scroll con arrastre y edición de velocidad.

@@ -1,0 +1,64 @@
+schema: 1
+title: BOTONES CLASICOS
+theme: classic_synth
+wood_cheeks: true
+sections: [PULSADOR CON LED, ROCKER, TOGGLE DE PALANCA, TECLA DE PASO, MEMBRANA TACTIL, ENCLAVAMIENTO]
+rows:
+  - - id: led_off
+      kind: led_button
+      label: REPOSO
+      color: "#e83026"
+      value: 0.0
+    - id: led_on
+      kind: led_button
+      label: ACTIVO
+      color: "#e83026"
+      value: 1.0
+    - id: led_green
+      kind: led_button
+      label: ACTIVO
+      color: "#3ecc5c"
+      value: 1.0
+  - - id: rocker_off
+      kind: rocker
+      model: orange
+      label: OFF
+      value: 0.0
+    - id: rocker_on
+      kind: rocker
+      model: teal
+      label: ON
+      value: 1.0
+  - - id: toggle_off
+      kind: bat_toggle
+      label: ABAJO
+      value: 0.0
+    - id: toggle_on
+      kind: bat_toggle
+      label: ARRIBA
+      value: 1.0
+  - - id: steps
+      kind: step_row
+      label: INACTIVO SELECCIONADO PASO ACTIVO
+      steps: "x..x..x.x..x..x."
+      aux: 0.53
+  - - id: membrane_off
+      kind: membrane_button
+      label: SIN PULSAR
+      color: "#e83026"
+      value: 0.0
+    - id: membrane_on
+      kind: membrane_button
+      label: PULSADO
+      color: "#e83026"
+      value: 1.0
+  - - id: latch_off
+      kind: latching_button
+      label: LIBRE
+      color: "#ee6a20"
+      value: 0.0
+    - id: latch_on
+      kind: latching_button
+      label: ENCLAVADO
+      color: "#ee6a20"
+      value: 1.0

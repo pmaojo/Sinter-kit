@@ -203,9 +203,10 @@ pub fn drawable_count(commands: &[Command]) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sinter_kit_ui::component::{Component, ComponentKind, KnobModel, Panel};
+    use sinter_kit_ui::component::{Component, ComponentKind, KnobModel};
     use sinter_kit_ui::draw_panel::draw_panel;
     use sinter_kit_ui::fingerprint::census;
+    use sinter_kit_ui::panel::Panel;
     use sinter_kit_ui::svg::render_svg;
     use sinter_kit_ui::theme::Theme;
 

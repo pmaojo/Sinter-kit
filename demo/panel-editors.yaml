@@ -1,0 +1,74 @@
+schema: 1
+title: EDITORS
+theme: classic_synth
+wood_cheeks: true
+sections: [PIANO ROLL, TIMELINE, WAVEFORM]
+rows:
+  - - id: roll
+      kind: piano_roll
+      label: KEYS - Am F C G
+      low_midi: 41
+      high_midi: 79
+      playhead: 6.0
+      px_per_beat: 48.0
+      notes:
+        - {start: 0.00, len: 4.00, midi: 45, velocity: 0.8}
+        - {start: 0.00, len: 4.00, midi: 69, velocity: 0.55}
+        - {start: 0.00, len: 4.00, midi: 72, velocity: 0.55}
+        - {start: 0.00, len: 4.00, midi: 76, velocity: 0.55}
+        - {start: 0.00, len: 1.5, midi: 69, velocity: 0.9}
+        - {start: 1.50, len: 0.5, midi: 72, velocity: 0.8}
+        - {start: 2.00, len: 2.00, midi: 76, velocity: 0.95}
+        - {start: 4.00, len: 4.00, midi: 41, velocity: 0.8}
+        - {start: 4.00, len: 4.00, midi: 65, velocity: 0.55}
+        - {start: 4.00, len: 4.00, midi: 69, velocity: 0.55}
+        - {start: 4.00, len: 4.00, midi: 72, velocity: 0.55}
+        - {start: 4.00, len: 1.5, midi: 77, velocity: 0.9}
+        - {start: 5.50, len: 0.5, midi: 76, velocity: 0.75}
+        - {start: 6.00, len: 2.00, midi: 72, velocity: 0.85}
+        - {start: 8.00, len: 4.00, midi: 48, velocity: 0.8}
+        - {start: 8.00, len: 4.00, midi: 60, velocity: 0.55}
+        - {start: 8.00, len: 4.00, midi: 64, velocity: 0.55}
+        - {start: 8.00, len: 4.00, midi: 67, velocity: 0.55}
+        - {start: 8.00, len: 1.00, midi: 72, velocity: 0.85}
+        - {start: 9.00, len: 1.00, midi: 76, velocity: 0.9}
+        - {start: 10.00, len: 2.00, midi: 79, velocity: 0.95}
+        - {start: 12.00, len: 4.00, midi: 43, velocity: 0.8}
+        - {start: 12.00, len: 4.00, midi: 67, velocity: 0.55}
+        - {start: 12.00, len: 4.00, midi: 71, velocity: 0.55}
+        - {start: 12.00, len: 4.00, midi: 74, velocity: 0.55}
+        - {start: 12.00, len: 1.5, midi: 74, velocity: 0.9}
+        - {start: 13.50, len: 0.5, midi: 71, velocity: 0.8}
+        - {start: 14.00, len: 2.00, midi: 67, velocity: 0.85}
+  - - id: arr
+      kind: timeline
+      label: ARRANGER
+      playhead: 6.0
+      px_per_beat: 48.0
+      loop_region: [0.0, 16.0]
+      tracks:
+        - name: Drums
+          color: "#ee6a20"
+          clips:
+            - {start: 0.0, len: 4.0, name: Intro}
+            - {start: 4.0, len: 8.0, name: Groove}
+            - {start: 12.0, len: 4.0, name: Fill}
+        - name: Bass
+          color: "#3e8f8a"
+          clips:
+            - {start: 0.0, len: 8.0, name: Am - F}
+            - {start: 8.0, len: 8.0, name: C - G}
+        - name: Keys
+          color: "#7a5fd0"
+          clips:
+            - {start: 0.0, len: 16.0, name: Chords}
+        - name: Vox
+          color: "#d04a7a"
+          muted: true
+          clips:
+            - {start: 8.0, len: 4.0, name: Hook}
+            - {start: 12.0, len: 4.0, name: Hook 2}
+  - - id: wave
+      kind: waveform
+      label: LOOP 120 BPM
+      wave: {bars: 2, bpm: 120.0, px_per_sec: 205.0, playhead: 1.5, selection: [1.0, 2.5], markers: [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5], trim: [0.0, 4.0]}

@@ -2,10 +2,14 @@
 //! cualquier carcasa (winit, React/Tauri) al gesto del núcleo. Una sola
 //! implementación; las carcasas solo reenvían eventos y pintan.
 use crate::ballistics::VuMeter;
-use crate::component::{ComponentKind, Panel};
+use crate::component::ComponentKind;
 use crate::display::DisplayList;
+use crate::draw_displays::step_rect;
+use crate::draw_keys::piano_note_at;
+use crate::draw_pads::xy_rect;
 use crate::draw_panel::draw_panel;
-use crate::gesture::{key, wheel, AdjustKey, DragGesture, GesturePhase};
+use crate::gesture::{DragGesture, GesturePhase};
+use crate::panel::Panel;
 use crate::theme::Theme;
 use std::collections::HashMap;
 /// Ventana de doble clic/toque para reset (probada en Guitar Studio).
@@ -21,12 +25,13 @@ pub struct PanelEvent {
 pub struct PanelController {
     pub panel: Panel,
     pub theme: Theme,
-    drag: DragGesture,
-    drag_id: Option<String>,
-    focus_id: Option<String>,
-    last_click: Option<(String, u64)>,
-    meters: HashMap<String, (VuMeter, VuMeter)>,
-    dirty: bool,
+    pub(crate) drag: DragGesture,
+    pub(crate) drag_id: Option<String>,
+    pub(crate) editor_drag: Option<crate::editor_input::EditorDrag>,
+    pub(crate) focus_id: Option<String>,
+    pub(crate) last_click: Option<(String, u64)>,
+    pub(crate) meters: HashMap<String, (VuMeter, VuMeter)>,
+    pub(crate) dirty: bool,
 }
 impl PanelController {
     #[must_use]
@@ -36,6 +41,7 @@ impl PanelController {
             theme,
             drag: DragGesture::new(),
             drag_id: None,
+            editor_drag: None,
             focus_id: None,
             last_click: None,
             meters: HashMap::new(),
@@ -59,7 +65,7 @@ impl PanelController {
         self.theme = theme;
         self.dirty = true;
     }
-    fn hit(&self, x: f32, y: f32) -> Option<String> {
+    pub(crate) fn hit(&self, x: f32, y: f32) -> Option<String> {
         let rects = self.panel.layout();
         self.panel
             .rows
@@ -69,7 +75,22 @@ impl PanelController {
             .find(|(_, r)| x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h)
             .map(|(c, _)| c.id.clone())
     }
-    fn set_value(&mut self, id: &str, value: f32, phase: GesturePhase) -> Option<PanelEvent> {
+    pub(crate) fn rect_of_pub(&self, id: &str) -> Option<crate::display::Rect> {
+        let rects = self.panel.layout();
+        self.panel
+            .rows
+            .iter()
+            .flatten()
+            .zip(rects.iter())
+            .find(|(c, _)| c.id == id)
+            .map(|(_, r)| *r)
+    }
+    pub(crate) fn set_value(
+        &mut self,
+        id: &str,
+        value: f32,
+        phase: GesturePhase,
+    ) -> Option<PanelEvent> {
         let comp = self.panel.get_mut(id)?;
         let value = value.clamp(0.0, 1.0);
         if (comp.value - value).abs() > f32::EPSILON || phase != GesturePhase::Change {
@@ -89,9 +110,20 @@ impl PanelController {
             return Vec::new();
         };
         self.focus_id = Some(id.clone());
+        if let Some(cell) = self.rect_of_pub(&id) {
+            if let Some(events) = self.editor_pointer_down(&id, cell, x, y) {
+                return events;
+            }
+        }
         let kind = self.panel.get_mut(&id).map(|c| c.kind);
         match kind {
-            Some(ComponentKind::Button(_)) | Some(ComponentKind::Rocker(_)) => {
+            Some(
+                ComponentKind::Button(_)
+                | ComponentKind::Rocker(_)
+                | ComponentKind::LedButton(_)
+                | ComponentKind::LatchingButton(_)
+                | ComponentKind::BatToggle,
+            ) => {
                 let current = self.panel.get_mut(&id).map_or(0.0, |c| c.value);
                 let next = if current > 0.5 { 0.0 } else { 1.0 };
                 return self
@@ -99,7 +131,88 @@ impl PanelController {
                     .into_iter()
                     .collect();
             }
-            Some(ComponentKind::VuTwin) | None => return Vec::new(),
+            Some(
+                ComponentKind::VuTwin
+                | ComponentKind::Led(_)
+                | ComponentKind::Jack
+                | ComponentKind::Lcd
+                | ComponentKind::LedMeter,
+            )
+            | None => return Vec::new(),
+            Some(ComponentKind::RotarySwitch(n)) => {
+                let steps = f32::from(n.clamp(2, 12) - 1);
+                let current = self.panel.get_mut(&id).map_or(0.0, |c| c.value);
+                let next = ((current * steps).round() + 1.0) % (steps + 1.0) / steps;
+                return self
+                    .set_value(&id, next, GesturePhase::Change)
+                    .into_iter()
+                    .collect();
+            }
+            Some(ComponentKind::StepRow) => {
+                let rect = self.rect_of_pub(&id).unwrap();
+                for i in 0..16usize {
+                    let r = step_rect(rect, i);
+                    if x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h {
+                        if let Some(comp) = self.panel.get_mut(&id) {
+                            comp.steps ^= 1 << i;
+                            comp.value = f32::from(comp.steps.count_ones() as u16) / 16.0;
+                            self.dirty = true;
+                            let value = comp.value;
+                            return vec![PanelEvent {
+                                id,
+                                value,
+                                phase: GesturePhase::Change,
+                            }];
+                        }
+                    }
+                }
+                return Vec::new();
+            }
+            Some(ComponentKind::MembraneButton(_)) => {
+                // Momentáneo: pulsado mientras dura el contacto.
+                self.drag_id = Some(id.clone());
+                return self
+                    .set_value(&id, 1.0, GesturePhase::Begin)
+                    .into_iter()
+                    .collect();
+            }
+            Some(ComponentKind::Pad(_)) => {
+                let rect = self.rect_of_pub(&id).unwrap();
+                let velocity = (1.0 - (y - rect.y) / rect.h).clamp(0.25, 1.0);
+                self.drag_id = Some(id.clone());
+                return self
+                    .set_value(&id, velocity, GesturePhase::Begin)
+                    .into_iter()
+                    .collect();
+            }
+            Some(ComponentKind::Piano) => {
+                let rect = self.rect_of_pub(&id).unwrap();
+                let Some(note) = piano_note_at(rect, x, y) else {
+                    return Vec::new();
+                };
+                if let Some(comp) = self.panel.get_mut(&id) {
+                    comp.aux = 1.0;
+                }
+                self.drag_id = Some(id.clone());
+                return self
+                    .set_value(&id, note as f32 / 23.0, GesturePhase::Begin)
+                    .into_iter()
+                    .collect();
+            }
+            Some(ComponentKind::XyPad) => {
+                let rect = xy_rect(self.rect_of_pub(&id).unwrap());
+                let vx = ((x - rect.x) / rect.w).clamp(0.0, 1.0);
+                let vy = (1.0 - (y - rect.y) / rect.h).clamp(0.0, 1.0);
+                if let Some(comp) = self.panel.get_mut(&id) {
+                    comp.value_r = vy;
+                }
+                self.drag_id = Some(id.clone());
+                self.drag.begin(y, vx);
+                return self
+                    .set_value(&id, vx, GesturePhase::Begin)
+                    .into_iter()
+                    .collect();
+            }
             _ => {}
         }
         // Doble clic: reset al default, sin empezar drag.
@@ -123,136 +236,61 @@ impl PanelController {
             phase: GesturePhase::Begin,
         }]
     }
-    pub fn pointer_move(&mut self, _x: f32, y: f32, fine: bool) -> Vec<PanelEvent> {
-        let (Some(id), Some(value)) = (self.drag_id.clone(), self.drag.drag(y, fine)) else {
+    pub fn pointer_move(&mut self, x: f32, y: f32, fine: bool) -> Vec<PanelEvent> {
+        let Some(id) = self.drag_id.clone() else {
+            return Vec::new();
+        };
+        if self.editor_drag.is_some() {
+            if let Some(cell) = self.rect_of_pub(&id) {
+                if let Some(events) = self.editor_pointer_move(&id, cell, x, y) {
+                    return events;
+                }
+            }
+        }
+        let kind = self.panel.get_mut(&id).map(|c| c.kind);
+        match kind {
+            Some(ComponentKind::XyPad) => {
+                let rect = xy_rect(self.rect_of_pub(&id).unwrap());
+                let vx = ((x - rect.x) / rect.w).clamp(0.0, 1.0);
+                let vy = (1.0 - (y - rect.y) / rect.h).clamp(0.0, 1.0);
+                if let Some(comp) = self.panel.get_mut(&id) {
+                    comp.value_r = vy;
+                }
+                return self
+                    .set_value(&id, vx, GesturePhase::Change)
+                    .into_iter()
+                    .collect();
+            }
+            Some(ComponentKind::Piano) => {
+                let rect = self.rect_of_pub(&id).unwrap();
+                if let Some(note) = piano_note_at(rect, x, y) {
+                    return self
+                        .set_value(&id, note as f32 / 23.0, GesturePhase::Change)
+                        .into_iter()
+                        .collect();
+                }
+                return Vec::new();
+            }
+            Some(ComponentKind::Pad(_) | ComponentKind::MembraneButton(_)) => return Vec::new(),
+            _ => {}
+        }
+        let Some(value) = self.drag.drag(y, fine) else {
             return Vec::new();
         };
         self.set_value(&id, value, GesturePhase::Change)
             .into_iter()
             .collect()
     }
-    pub fn pointer_up(&mut self) -> Vec<PanelEvent> {
-        let Some(id) = self.drag_id.take() else {
-            return Vec::new();
-        };
-        self.drag.end();
-        let value = self.panel.get_mut(&id).map_or(0.5, |c| c.value);
-        vec![PanelEvent {
-            id,
-            value,
-            phase: GesturePhase::End,
-        }]
-    }
     /// Esc durante el drag: restaura el valor de partida.
     pub fn cancel(&mut self) -> Vec<PanelEvent> {
         let Some(id) = self.drag_id.take() else {
             return Vec::new();
         };
+        self.editor_drag = None;
         let (_, start) = self.drag.cancel();
         self.set_value(&id, start, GesturePhase::Cancel)
             .into_iter()
             .collect()
-    }
-    pub fn wheel(&mut self, x: f32, y: f32, notches: f32, fine: bool) -> Vec<PanelEvent> {
-        let Some(id) = self.hit(x, y) else {
-            return Vec::new();
-        };
-        self.focus_id = Some(id.clone());
-        let kind = self.panel.get_mut(&id).map(|c| c.kind);
-        if matches!(
-            kind,
-            Some(ComponentKind::Button(_))
-                | Some(ComponentKind::Rocker(_))
-                | Some(ComponentKind::VuTwin)
-        ) {
-            return Vec::new();
-        }
-        let current = self.panel.get_mut(&id).map_or(0.5, |c| c.value);
-        self.set_value(&id, wheel(current, notches, fine), GesturePhase::Change)
-            .into_iter()
-            .collect()
-    }
-    pub fn key(&mut self, key_name: &str, fine: bool) -> Vec<PanelEvent> {
-        let Some(id) = self.focus_id.clone() else {
-            return Vec::new();
-        };
-        if key_name == "Escape" {
-            return self.cancel();
-        }
-        // Balancín/botón con foco: Espacio o Enter bascula on/off.
-        let kind = self.panel.get_mut(&id).map(|c| c.kind);
-        if matches!(
-            kind,
-            Some(ComponentKind::Rocker(_)) | Some(ComponentKind::Button(_))
-        ) && matches!(key_name, " " | "Space" | "Enter")
-        {
-            let current = self.panel.get_mut(&id).map_or(0.0, |c| c.value);
-            let next = if current > 0.5 { 0.0 } else { 1.0 };
-            return self
-                .set_value(&id, next, GesturePhase::Change)
-                .into_iter()
-                .collect();
-        }
-        let adjust = match key_name {
-            "ArrowUp" | "ArrowRight" => AdjustKey::Up,
-            "ArrowDown" | "ArrowLeft" => AdjustKey::Down,
-            "PageUp" => AdjustKey::PageUp,
-            "PageDown" => AdjustKey::PageDown,
-            "Home" => AdjustKey::Home,
-            "End" => AdjustKey::End,
-            _ => return Vec::new(),
-        };
-        let current = self.panel.get_mut(&id).map_or(0.5, |c| c.value);
-        match key(current, adjust, fine) {
-            Some(value) => self
-                .set_value(&id, value, GesturePhase::Change)
-                .into_iter()
-                .collect(),
-            None => Vec::new(),
-        }
-    }
-    /// Valor externo (host/automatización/preset): snap sin rampa.
-    pub fn set_external(&mut self, id: &str, value: f32) {
-        if self.drag_id.as_deref() == Some(id) {
-            return; // el gesto manda hasta End
-        }
-        let _ = self.set_value(id, value, GesturePhase::Change);
-    }
-    /// Alimenta todos los VU del panel con RMS lineal L/R y avanza agujas.
-    /// Devuelve true si alguna aguja se movió lo bastante para repintar.
-    pub fn tick_vu(&mut self, dt: f32, rms_l: f32, rms_r: f32) -> bool {
-        let ids: Vec<String> = self
-            .panel
-            .rows
-            .iter()
-            .flatten()
-            .filter(|c| matches!(c.kind, ComponentKind::VuTwin))
-            .map(|c| c.id.clone())
-            .collect();
-        let mut moved = false;
-        for id in ids {
-            let (ml, mr) = self
-                .meters
-                .entry(id.clone())
-                .or_insert_with(|| (VuMeter::new(), VuMeter::new()));
-            ml.update(dt, rms_l);
-            mr.update(dt, rms_r);
-            let (l, r) = (
-                ml.needle.position.clamp(0.0, 1.0),
-                mr.needle.position.clamp(0.0, 1.0),
-            );
-            if let Some(comp) = self.panel.get_mut(&id) {
-                if (comp.value - l).abs() > 0.0005 || (comp.value_r - r).abs() > 0.0005 {
-                    comp.value = l;
-                    comp.value_r = r;
-                    moved = true;
-                }
-            }
-        }
-        if moved {
-            self.dirty = true;
-        }
-        moved
     }
 }
 #[cfg(test)]

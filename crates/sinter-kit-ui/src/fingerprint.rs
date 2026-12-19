@@ -272,8 +272,9 @@ pub fn census(dl: &DisplayList) -> Census {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::component::{Component, ComponentKind, KnobModel, Panel};
+    use crate::component::{Component, ComponentKind, KnobModel};
     use crate::draw_panel::draw_panel;
+    use crate::panel::Panel;
     use crate::theme::Theme;
     #[test]
     fn fingerprint_changes_only_with_value() {

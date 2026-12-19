@@ -2,7 +2,8 @@
 //! modelo que el cargador YAML. El DSL declara; no programa.
 
 use crate::color::Color;
-use crate::component::{Component, ComponentKind, FaderModel, KnobModel, Panel, RockerModel};
+use crate::component::{Component, ComponentKind, FaderModel, KnobModel, RockerModel};
+use crate::panel::Panel;
 
 /// Builder de un componente dentro de una fila.
 pub struct ComponentBuilder {
@@ -70,6 +71,93 @@ impl RowBuilder {
     pub fn rocker(&mut self, id: &str, model: RockerModel) -> &mut Self {
         self.add(id, ComponentKind::Rocker(model))
     }
+    pub fn led(&mut self, id: &str, color: Color) -> &mut Self {
+        self.add(id, ComponentKind::Led(color))
+    }
+    pub fn led_button(&mut self, id: &str, color: Color) -> &mut Self {
+        self.add(id, ComponentKind::LedButton(color))
+    }
+    pub fn bat_toggle(&mut self, id: &str) -> &mut Self {
+        self.add(id, ComponentKind::BatToggle)
+    }
+    pub fn membrane_button(&mut self, id: &str, color: Color) -> &mut Self {
+        self.add(id, ComponentKind::MembraneButton(color))
+    }
+    pub fn latching_button(&mut self, id: &str, color: Color) -> &mut Self {
+        self.add(id, ComponentKind::LatchingButton(color))
+    }
+    pub fn rotary_switch(&mut self, id: &str, positions: u8) -> &mut Self {
+        self.add(id, ComponentKind::RotarySwitch(positions))
+    }
+    pub fn jack(&mut self, id: &str) -> &mut Self {
+        self.add(id, ComponentKind::Jack)
+    }
+    pub fn lcd(&mut self, id: &str, text: &str) -> &mut Self {
+        self.add(id, ComponentKind::Lcd);
+        self.last().text = text.into();
+        self
+    }
+    pub fn pad(&mut self, id: &str, color: Color) -> &mut Self {
+        self.add(id, ComponentKind::Pad(color))
+    }
+    pub fn step_row(&mut self, id: &str, pattern: &str) -> &mut Self {
+        self.add(id, ComponentKind::StepRow);
+        self.last().steps = parse_steps(pattern);
+        self
+    }
+    pub fn xy_pad(&mut self, id: &str) -> &mut Self {
+        self.add(id, ComponentKind::XyPad)
+    }
+    pub fn hslider(&mut self, id: &str) -> &mut Self {
+        self.add(id, ComponentKind::HSlider)
+    }
+    pub fn led_meter(&mut self, id: &str) -> &mut Self {
+        self.add(id, ComponentKind::LedMeter)
+    }
+    pub fn piano(&mut self, id: &str) -> &mut Self {
+        self.add(id, ComponentKind::Piano)
+    }
+    pub fn pitch_bend(&mut self, id: &str) -> &mut Self {
+        self.add(id, ComponentKind::PitchBend)
+    }
+    pub fn mod_wheel(&mut self, id: &str) -> &mut Self {
+        self.add(id, ComponentKind::ModWheel)
+    }
+    pub fn piano_roll(&mut self, id: &str, doc: crate::piano_roll::PianoRollDoc) -> &mut Self {
+        self.add(id, ComponentKind::PianoRoll);
+        self.last().editor = Some(crate::editors::EditorDoc::PianoRoll(doc));
+        self
+    }
+    pub fn timeline(&mut self, id: &str, doc: crate::timeline::TimelineDoc) -> &mut Self {
+        self.add(id, ComponentKind::Timeline);
+        self.last().editor = Some(crate::editors::EditorDoc::Timeline(doc));
+        self
+    }
+    pub fn waveform(&mut self, id: &str, doc: crate::waveform::WaveformDoc) -> &mut Self {
+        self.add(id, ComponentKind::Waveform);
+        self.last().editor = Some(crate::editors::EditorDoc::Waveform(doc));
+        self
+    }
+    pub fn mixer_strip(&mut self, id: &str, ch: crate::mixer::ChannelStrip) -> &mut Self {
+        self.add(id, ComponentKind::MixerStrip);
+        self.last().editor = Some(crate::editors::EditorDoc::Mixer(ch));
+        self
+    }
+    pub fn envelope(&mut self, id: &str, doc: crate::envelope::EnvelopeDoc) -> &mut Self {
+        self.add(id, ComponentKind::Envelope);
+        self.last().editor = Some(crate::editors::EditorDoc::Envelope(doc));
+        self
+    }
+    pub fn eq_curve(&mut self, id: &str, doc: crate::eq::EqDoc) -> &mut Self {
+        self.add(id, ComponentKind::EqCurve);
+        self.last().editor = Some(crate::editors::EditorDoc::Eq(doc));
+        self
+    }
+    /// Playhead/peak del último componente (StepRow/LedMeter).
+    pub fn aux(&mut self, aux: f32) -> &mut Self {
+        self.last().aux = aux.clamp(0.0, 1.0);
+        self
+    }
     /// Etiqueta del último componente añadido.
     pub fn label(&mut self, label: &str) -> &mut Self {
         self.last().label = label.into();
@@ -90,6 +178,17 @@ impl RowBuilder {
         self.last().value_r = value.clamp(0.0, 1.0);
         self
     }
+}
+
+/// Patrón de pasos `x...x...` a bitmask (16 pasos).
+#[must_use]
+pub fn parse_steps(pattern: &str) -> u32 {
+    pattern
+        .chars()
+        .take(16)
+        .enumerate()
+        .filter(|(_, c)| matches!(c, 'x' | 'X' | '1'))
+        .fold(0u32, |acc, (i, _)| acc | (1 << i))
 }
 
 /// Builder de panel.
@@ -136,72 +235,6 @@ impl PanelBuilder {
         self.panel.validate()?;
         Ok(self.panel)
     }
-}
-
-/// DSL declarativo de panel. Ejemplo:
-///
-/// ```ignore
-/// let panel = panel! {
-///     title: "SINTER KIT",
-///     theme: "classic",
-///     row {
-///         knob cutoff ChickenHead label "CUTOFF" bind "filter.cutoff" value 0.72;
-///         vu master label "MASTER" value 0.8 value_r 0.74;
-///     }
-/// };
-/// ```
-#[macro_export]
-macro_rules! panel {
-    (title: $title:expr, theme: $theme:expr, $(row { $($body:tt)* })+) => {{
-        let mut builder = $crate::dsl::PanelBuilder::new($title).theme($theme);
-        $(builder = builder.row(|r| { $crate::panel_row!(r, $($body)*); });)+
-        builder.build()
-    }};
-}
-
-/// Interno de `panel!`: una fila de declaraciones terminadas en `;`.
-#[macro_export]
-macro_rules! panel_row {
-    ($r:expr,) => {};
-    ($r:expr, knob $id:ident $model:ident $($rest:tt)*) => {
-        $r.knob(stringify!($id), $crate::component::KnobModel::$model);
-        $crate::panel_attrs!($r, $($rest)*);
-    };
-    ($r:expr, knob_color $id:ident ($color:expr) $($rest:tt)*) => {
-        $r.knob(stringify!($id), $crate::component::KnobModel::MiniColor($color));
-        $crate::panel_attrs!($r, $($rest)*);
-    };
-    ($r:expr, fader $id:ident $model:ident $($rest:tt)*) => {
-        $r.fader(stringify!($id), $crate::component::FaderModel::$model);
-        $crate::panel_attrs!($r, $($rest)*);
-    };
-    ($r:expr, fader_color $id:ident ($color:expr) $($rest:tt)*) => {
-        $r.fader(stringify!($id), $crate::component::FaderModel::ChunkyColor($color));
-        $crate::panel_attrs!($r, $($rest)*);
-    };
-    ($r:expr, vu $id:ident $($rest:tt)*) => {
-        $r.vu_twin(stringify!($id));
-        $crate::panel_attrs!($r, $($rest)*);
-    };
-    ($r:expr, rocker $id:ident $model:ident $($rest:tt)*) => {
-        $r.rocker(stringify!($id), $crate::component::RockerModel::$model);
-        $crate::panel_attrs!($r, $($rest)*);
-    };
-    ($r:expr, button $id:ident ($color:expr) $($rest:tt)*) => {
-        $r.button(stringify!($id), $color);
-        $crate::panel_attrs!($r, $($rest)*);
-    };
-}
-
-/// Interno: atributos `label/bind/value/value_r` hasta el `;`.
-#[macro_export]
-macro_rules! panel_attrs {
-    ($r:expr, label $v:literal $($rest:tt)*) => { $r.label($v); $crate::panel_attrs!($r, $($rest)*); };
-    ($r:expr, bind $v:literal $($rest:tt)*) => { $r.bind($v); $crate::panel_attrs!($r, $($rest)*); };
-    ($r:expr, value $v:literal $($rest:tt)*) => { $r.value($v); $crate::panel_attrs!($r, $($rest)*); };
-    ($r:expr, value_r $v:literal $($rest:tt)*) => { $r.value_r($v); $crate::panel_attrs!($r, $($rest)*); };
-    ($r:expr, ; $($rest:tt)*) => { $crate::panel_row!($r, $($rest)*); };
-    ($r:expr,) => {};
 }
 
 #[cfg(test)]

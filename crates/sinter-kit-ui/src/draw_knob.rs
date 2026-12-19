@@ -1,16 +1,20 @@
 //! Modelos de knob dibujados desde cero como vector, luz fija del tema.
+//! Moleteado y cepillado se dibujan con geometría fina de bajo contraste
+//! (dientes radiales, cuñas cónicas, anillos), no con textura punteada.
 
 use crate::color::Color;
 use crate::component::{Component, KnobModel};
-use crate::display::{Paint, PathCmd, Point, Rect, Shape, Stroke, Texture};
+use crate::display::{arc_path, Anchor, Paint, PathCmd, Point, Rect, Shape, Stop, Stroke};
 use crate::draw_chicken::chicken_head;
-use crate::draw_util::{brushed_disc, contact_shadow, cylinder, label, specular_arc, tick_ring};
+use crate::draw_knob_star::{mini, star};
+use crate::draw_util::{contact_shadow, label, tick_ring};
 use crate::theme::Theme;
 
-pub(crate) const BLACK: Color = Color::rgb(28, 27, 29);
-const BAKELITE: Color = Color::rgb(36, 30, 28);
-const ALU: Color = Color::rgb(196, 198, 202);
+pub(crate) const BLACK: Color = Color::rgb(30, 29, 31);
+pub(crate) const BAKELITE: Color = Color::rgb(38, 32, 30);
+const ALU: Color = Color::rgb(172, 175, 180);
 pub(crate) const WHITE_LINE: Color = Color::rgb(245, 242, 235);
+pub(crate) const INK: Color = Color::rgb(34, 34, 38);
 
 /// Dibuja un knob en su celda según el modelo.
 #[must_use]
@@ -47,152 +51,199 @@ pub(crate) fn indicator(
     }
 }
 
+/// Arco especular contenido (el de draw_util es demasiado ancho/brillante).
+pub(crate) fn sheen(theme: &Theme, c: Point, r: f32, alpha: u8, width: f32) -> Shape {
+    let mid = theme.light.angle_deg + 90.0;
+    Shape::Path {
+        cmds: arc_path(c, r, mid - 48.0, mid + 48.0),
+        fill: None,
+        stroke: Some(Stroke::new(Color::rgba(255, 255, 255, alpha), width)),
+    }
+}
+
+/// Disco de aluminio torneado: reflejo cónico en dos lóbulos opuestos
+/// orientados por la luz (fijos en el panel) + anillos de cepillado.
+fn alu_disc(theme: &Theme, c: Point, r: f32, base: Color) -> Vec<Shape> {
+    let mut out = vec![
+        Shape::Circle {
+            center: Point::new(c.x, c.y + 1.6),
+            radius: r,
+            fill: Some(Paint::solid(base.darken(0.52))),
+            stroke: None,
+        },
+        Shape::Circle {
+            center: c,
+            radius: r,
+            fill: Some(Paint::Radial {
+                center: c,
+                radius: r,
+                stops: vec![
+                    Stop::new(0.0, base.darken(0.03)),
+                    Stop::new(0.72, base),
+                    Stop::new(1.0, base.darken(0.20)),
+                ],
+            }),
+            stroke: None,
+        },
+    ];
+    let mid = theme.light.angle_deg + 90.0;
+    for i in 0..36 {
+        let a0 = i as f32 * 10.0;
+        let d = ((a0 + 5.0 - mid).to_radians()).cos().abs();
+        let color = if d > 0.45 {
+            Color::rgba(255, 255, 255, (88.0 * d.powi(3)) as u8)
+        } else {
+            Color::rgba(18, 20, 26, (54.0 * (1.0 - d * 2.0).max(0.0)) as u8)
+        };
+        let mut cmds = vec![PathCmd::Move(c)];
+        cmds.extend(arc_path(c, r - 0.8, a0, a0 + 10.5));
+        cmds.push(PathCmd::Close);
+        out.push(Shape::Path {
+            cmds,
+            fill: Some(Paint::solid(color)),
+            stroke: None,
+        });
+    }
+    let mut ring = r - 2.2;
+    while ring > 3.0 {
+        out.push(Shape::Circle {
+            center: c,
+            radius: ring,
+            fill: None,
+            stroke: Some(Stroke::new(Color::rgba(30, 32, 38, 13), 0.6)),
+        });
+        ring -= 2.3;
+    }
+    out.push(Shape::Circle {
+        center: c,
+        radius: r - 0.8,
+        fill: None,
+        stroke: Some(Stroke::new(Color::rgba(255, 255, 255, 52), 0.9)),
+    });
+    out.push(Shape::Circle {
+        center: c,
+        radius: r,
+        fill: None,
+        stroke: Some(Stroke::new(base.darken(0.55), 1.1)),
+    });
+    out
+}
+
+/// Cuerpo con moleteado fino: dientes radiales de bajo contraste cuya
+/// luz sigue al tema, cara superior mate y pared inferior.
+pub(crate) fn knurled_body(theme: &Theme, c: Point, r: f32, base: Color) -> Vec<Shape> {
+    let (lx, ly) = theme.light.direction();
+    let mut out = vec![
+        Shape::Circle {
+            center: Point::new(c.x, c.y + 2.2),
+            radius: r,
+            fill: Some(Paint::solid(base.darken(0.58))),
+            stroke: None,
+        },
+        Shape::Circle {
+            center: c,
+            radius: r,
+            fill: Some(Paint::lit(
+                c,
+                r,
+                (lx, ly),
+                base.lighten(0.20),
+                base.darken(0.42),
+            )),
+            stroke: Some(Stroke::new(base.darken(0.62), 1.1)),
+        },
+    ];
+    let mid = theme.light.angle_deg + 90.0;
+    let teeth = (r * 3.1) as usize;
+    for i in 0..teeth {
+        let a = i as f32 * 360.0 / teeth as f32;
+        let facing = 0.5 + 0.5 * (a - mid).to_radians().cos();
+        let color = if i % 2 == 0 {
+            Color::rgba(255, 255, 255, (6.0 + 17.0 * facing) as u8)
+        } else {
+            Color::rgba(0, 0, 0, (15.0 + 22.0 * (1.0 - facing)) as u8)
+        };
+        out.push(Shape::Line {
+            from: Point::polar(c, r - 5.0, a),
+            to: Point::polar(c, r - 0.7, a),
+            stroke: Stroke::new(color, 1.15),
+        });
+    }
+    out.push(Shape::Circle {
+        center: c,
+        radius: r - 5.2,
+        fill: Some(Paint::lit(
+            c,
+            r,
+            (lx, ly),
+            base.lighten(0.13),
+            base.darken(0.34),
+        )),
+        stroke: Some(Stroke::new(base.darken(0.5), 0.8)),
+    });
+    out.push(sheen(theme, c, r - 1.6, 58, 1.5));
+    out
+}
+
 fn knurled_alu(theme: &Theme, cell: Rect, angle: f32, out: &mut Vec<Shape>) {
     let c = center_of(cell, 56.0);
     out.extend(tick_ring(theme, c, 44.0, 5));
     out.push(contact_shadow(theme, c, 40.0, 36.0));
-    // Anillo moleteado oscuro.
+    out.extend(knurled_body(theme, c, 36.0, ALU.darken(0.34)));
+    out.extend(alu_disc(theme, c, 25.5, ALU.darken(0.13)));
+    out.push(indicator(c, 5.0, 21.5, angle, INK, 2.2));
     out.push(Shape::Circle {
         center: c,
-        radius: 36.0,
-        fill: Some(Paint::Textured(Texture::Knurl {
-            base: BLACK.lighten(0.06),
-            pitch: 3.4,
-        })),
-        stroke: Some(Stroke::new(BLACK.darken(0.6), 1.4)),
-    });
-    out.push(specular_arc(theme, c, 34.5, 3.2));
-    // Tapa de aluminio cepillado con marca fina.
-    out.extend(brushed_disc(theme, c, 26.0, ALU));
-    out.push(indicator(c, 6.0, 23.0, angle, Color::rgb(30, 30, 34), 2.6));
-    out.push(Shape::Circle {
-        center: c,
-        radius: 3.2,
-        fill: Some(Paint::solid(ALU.darken(0.35))),
-        stroke: None,
+        radius: 2.6,
+        fill: Some(Paint::solid(ALU.darken(0.38))),
+        stroke: Some(Stroke::new(ALU.darken(0.55), 0.7)),
     });
 }
 
 fn skirted(theme: &Theme, cell: Rect, angle: f32, out: &mut Vec<Shape>) {
     let c = center_of(cell, 58.0);
     out.push(contact_shadow(theme, c, 46.0, 42.0));
-    // Falda de aluminio que gira con el knob; índice fijo arriba.
-    out.extend(brushed_disc(theme, c, 46.0, ALU.darken(0.06)));
-    for n in 0..=10 {
-        // La falda gira con el knob: bajo el índice fijo se lee el valor.
-        let a = angle + 135.0 - n as f32 * 27.0;
-        let p = Point::polar(c, 38.5, a);
-        out.push(Shape::Text {
-            pos: Point::new(p.x, p.y + 4.0),
-            content: n.to_string(),
-            size: 11.0,
-            color: Color::rgb(38, 38, 42),
-            anchor: crate::display::Anchor::Middle,
-            bold: true,
-            letter_spacing: 0.0,
-        });
+    // Falda de aluminio cepillado que gira; números siempre derechos
+    // (solo se mueve su posición), grabados con luz inferior.
+    out.extend(alu_disc(theme, c, 46.0, ALU.darken(0.10)));
+    for n in 0..=20 {
+        let a = angle + 135.0 - n as f32 * 13.5;
+        let major = n % 2 == 0;
         out.push(Shape::Line {
-            from: Point::polar(c, 43.5, a),
-            to: Point::polar(c, 45.5, a),
-            stroke: Stroke::new(Color::rgb(38, 38, 42), 1.6),
+            from: Point::polar(c, if major { 42.0 } else { 43.4 }, a),
+            to: Point::polar(c, 45.2, a),
+            stroke: Stroke::new(
+                INK.with_alpha(if major { 220 } else { 130 }),
+                if major { 1.5 } else { 1.0 },
+            ),
         });
+        if major {
+            let p = Point::polar(c, 37.0, a);
+            for (dy, color) in [(4.3, Color::rgba(255, 255, 255, 105)), (3.6, INK)] {
+                out.push(Shape::Text {
+                    pos: Point::new(p.x, p.y + dy),
+                    content: (n / 2).to_string(),
+                    size: 10.0,
+                    color,
+                    anchor: Anchor::Middle,
+                    bold: true,
+                    letter_spacing: 0.0,
+                });
+            }
+        }
     }
-    // Índice fijo del panel.
+    // Índice fijo del panel: triángulo con contorno y línea de lectura.
     out.push(Shape::Path {
         cmds: vec![
-            PathCmd::Move(Point::new(c.x - 5.0, c.y - 52.0)),
-            PathCmd::Line(Point::new(c.x + 5.0, c.y - 52.0)),
-            PathCmd::Line(Point::new(c.x, c.y - 45.0)),
+            PathCmd::Move(Point::new(c.x - 5.5, c.y - 54.0)),
+            PathCmd::Line(Point::new(c.x + 5.5, c.y - 54.0)),
+            PathCmd::Line(Point::new(c.x, c.y - 45.5)),
             PathCmd::Close,
         ],
         fill: Some(Paint::solid(theme.accent)),
-        stroke: None,
+        stroke: Some(Stroke::new(theme.accent.darken(0.55), 1.0)),
     });
-    // Cuerpo moleteado y tapa.
-    out.push(Shape::Circle {
-        center: c,
-        radius: 29.0,
-        fill: Some(Paint::Textured(Texture::Knurl {
-            base: BLACK.lighten(0.1),
-            pitch: 2.8,
-        })),
-        stroke: Some(Stroke::new(BLACK.darken(0.6), 1.3)),
-    });
-    out.push(specular_arc(theme, c, 27.5, 2.8));
-    out.extend(brushed_disc(theme, c, 19.0, ALU));
-    out.push(indicator(c, 4.0, 16.5, angle, Color::rgb(30, 30, 34), 2.2));
-}
-
-fn star(theme: &Theme, cell: Rect, angle: f32, out: &mut Vec<Shape>) {
-    let c = center_of(cell, 64.0);
-    out.extend(tick_ring(theme, c, 56.0, 5));
-    out.push(contact_shadow(theme, c, 52.0, 47.0));
-    // Base circular con punto de índice.
-    out.extend(cylinder(theme, c, 47.0, BAKELITE.darken(0.15)));
-    let dot = Point::polar(c, 41.0, angle);
-    out.push(Shape::Circle {
-        center: dot,
-        radius: 3.0,
-        fill: Some(Paint::solid(WHITE_LINE)),
-        stroke: None,
-    });
-    // Cuerpo estrellado de 7 lóbulos que gira con el valor.
-    let mut cmds = Vec::new();
-    for i in 0..=140 {
-        let t = i as f32 / 140.0 * 360.0;
-        let r = 40.0 + 6.5 * (7.0 * t.to_radians()).cos();
-        let p = Point::polar(c, r, angle + t);
-        cmds.push(if i == 0 {
-            PathCmd::Move(p)
-        } else {
-            PathCmd::Line(p)
-        });
-    }
-    cmds.push(PathCmd::Close);
-    let (lx, ly) = theme.light.direction();
-    out.push(Shape::Path {
-        cmds,
-        fill: Some(Paint::lit(
-            c,
-            46.0,
-            (lx, ly),
-            BAKELITE.lighten(0.45),
-            BAKELITE.darken(0.45),
-        )),
-        stroke: Some(Stroke::new(BAKELITE.darken(0.65), 1.4)),
-    });
-    out.extend(cylinder(theme, c, 17.0, BAKELITE.lighten(0.1)));
-    out.push(indicator(c, 10.0, 42.0, angle, WHITE_LINE, 4.0));
-    out.push(specular_arc(theme, c, 43.0, 3.4));
-}
-
-fn mini(theme: &Theme, cell: Rect, angle: f32, color: Color, out: &mut Vec<Shape>) {
-    let c = center_of(cell, 42.0);
-    out.extend(tick_ring(theme, c, 30.0, 10));
-    out.push(contact_shadow(theme, c, 27.0, 24.0));
-    out.push(Shape::Circle {
-        center: c,
-        radius: 24.0,
-        fill: Some(Paint::Textured(Texture::Knurl {
-            base: BLACK.lighten(0.14),
-            pitch: 3.0,
-        })),
-        stroke: Some(Stroke::new(BLACK.darken(0.6), 1.2)),
-    });
-    out.push(specular_arc(theme, c, 22.5, 2.4));
-    // Cap de color con luz del tema.
-    let (lx, ly) = theme.light.direction();
-    out.push(Shape::Circle {
-        center: c,
-        radius: 15.0,
-        fill: Some(Paint::lit(
-            c,
-            15.0,
-            (lx, ly),
-            color.lighten(0.4),
-            color.darken(0.35),
-        )),
-        stroke: Some(Stroke::new(color.darken(0.55), 1.0)),
-    });
-    out.push(indicator(c, 3.0, 13.0, angle, WHITE_LINE, 2.6));
+    out.extend(knurled_body(theme, c, 29.0, BLACK));
+    out.extend(alu_disc(theme, c, 18.5, ALU.darken(0.11)));
+    out.push(indicator(c, 3.5, 15.5, angle, INK, 2.0));
 }

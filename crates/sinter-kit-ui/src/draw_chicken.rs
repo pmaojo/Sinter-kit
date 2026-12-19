@@ -39,7 +39,7 @@ pub(crate) fn chicken_head(theme: &Theme, cell: Rect, angle: f32, out: &mut Vec<
         )),
         stroke: Some(Stroke::new(BLACK.darken(0.7), 1.2)),
     });
-    out.push(specular_arc(theme, c, 32.5, 2.0));
+    out.push(specular_arc(theme, c, 32.8, 1.3));
     // Bisel interior donde nace la cresta.
     out.push(Shape::Circle {
         center: c,

@@ -2,7 +2,8 @@
 //! modelo que el DSL Rust. serde_yaml queda aislado tras este módulo.
 
 use crate::color::Color;
-use crate::component::{Component, ComponentKind, FaderModel, KnobModel, Panel, RockerModel};
+use crate::component::{Component, ComponentKind, FaderModel, KnobModel, RockerModel};
+use crate::panel::Panel;
 use crate::theme::Theme;
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -45,6 +46,16 @@ struct ComponentDoc {
     value_r: Option<f32>,
     #[serde(default)]
     default: Option<f32>,
+    #[serde(default)]
+    text: Option<String>,
+    #[serde(default)]
+    steps: Option<String>,
+    #[serde(default)]
+    positions: Option<u8>,
+    #[serde(default)]
+    aux: Option<f32>,
+    #[serde(flatten)]
+    editor: crate::yaml_editors::EditorFields,
 }
 
 #[derive(Debug, Deserialize)]
@@ -141,9 +152,37 @@ fn convert(doc: &ComponentDoc) -> Result<Component, String> {
                     )
                 })?,
         ),
+        "led" => ComponentKind::Led(color.unwrap_or(Color::rgb(232, 48, 38))),
+        "led_button" => ComponentKind::LedButton(color.unwrap_or(Color::rgb(62, 204, 92))),
+        "bat_toggle" => ComponentKind::BatToggle,
+        "membrane_button" => {
+            ComponentKind::MembraneButton(color.unwrap_or(Color::rgb(232, 48, 38)))
+        }
+        "latching_button" => {
+            ComponentKind::LatchingButton(color.unwrap_or(Color::rgb(238, 106, 32)))
+        }
+        "rotary_switch" => ComponentKind::RotarySwitch(doc.positions.unwrap_or(4)),
+        "jack" => ComponentKind::Jack,
+        "lcd" => ComponentKind::Lcd,
+        "pad" => ComponentKind::Pad(color.unwrap_or(Color::rgb(238, 106, 32))),
+        "step_row" => ComponentKind::StepRow,
+        "xy_pad" => ComponentKind::XyPad,
+        "hslider" => ComponentKind::HSlider,
+        "led_meter" => ComponentKind::LedMeter,
+        "piano" => ComponentKind::Piano,
+        "pitch_bend" => ComponentKind::PitchBend,
+        "mod_wheel" => ComponentKind::ModWheel,
+        "piano_roll" => ComponentKind::PianoRoll,
+        "timeline" => ComponentKind::Timeline,
+        "waveform" => ComponentKind::Waveform,
+        "mixer_strip" => ComponentKind::MixerStrip,
+        "envelope" => ComponentKind::Envelope,
+        "eq_curve" => ComponentKind::EqCurve,
         other => {
             return Err(format!(
-                "'{}': tipo desconocido '{other}' (knob|fader|vu_twin|button|rocker)",
+                "'{}': tipo desconocido '{other}' (knob|fader|vu_twin|button|rocker|led|\
+                 led_button|bat_toggle|membrane_button|latching_button|rotary_switch|jack|lcd|pad|step_row|xy_pad|\
+                 hslider|led_meter|piano|pitch_bend|mod_wheel|piano_roll|timeline|waveform|mixer_strip|envelope|eq_curve)",
                 doc.id
             ))
         }
@@ -161,6 +200,18 @@ fn convert(doc: &ComponentDoc) -> Result<Component, String> {
     }
     if let Some(d) = doc.default {
         comp.default = d;
+    }
+    if let Some(t) = &doc.text {
+        comp.text = t.clone();
+    }
+    if let Some(steps) = &doc.steps {
+        comp.steps = crate::dsl::parse_steps(steps);
+    }
+    if let Some(aux) = doc.aux {
+        comp.aux = aux.clamp(0.0, 1.0);
+    }
+    if let Some(editor) = crate::yaml_editors::build_editor(&doc.kind, &doc.editor) {
+        comp.editor = Some(editor);
     }
     Ok(comp)
 }
