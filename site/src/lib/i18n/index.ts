@@ -8,10 +8,11 @@ const catalogs: Record<Lang, Messages> = { es, en };
 
 function detect(): Lang {
   if (typeof window === 'undefined') return 'es';
-  const saved = window.localStorage.getItem('sinter-kit-lang');
-  if (saved === 'es' || saved === 'en') return saved;
+  // An explicit ?lang= in a shared link wins over the saved preference.
   const param = new URLSearchParams(window.location.search).get('lang');
   if (param === 'es' || param === 'en') return param;
+  const saved = window.localStorage.getItem('sinter-kit-lang');
+  if (saved === 'es' || saved === 'en') return saved;
   const nav = window.navigator.language?.toLowerCase() ?? '';
   if (nav.startsWith('en')) return 'en';
   return 'es'; // Spanish by default, including any other browser language.
