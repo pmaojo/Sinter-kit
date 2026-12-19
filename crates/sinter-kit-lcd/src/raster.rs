@@ -1,177 +1,96 @@
-//! Rasterizador de un subconjunto declarado de la display list: rects,
-//! círculos, líneas, paths (Bézier aplanadas), texto 3x5, capas. Gradientes
-//! por píxel; texturas a su color base; sombras con mezcla alfa.
+//! Rasterizador framebuffer de la display list completa: rects
+//! redondeados, círculos, elipses, líneas, paths (Bézier aplanadas),
+//! texto 3x5, sombras, recorte redondeado anidable y capas.
+//!
+//! Todo píxel pasa por `Ctx::put`: cobertura del recorte (SDF de rect
+//! redondeado, con antialiasing de borde de 1 px) y mezcla alfa sobre
+//! lo ya pintado. Eso es lo que hace el glow: los gradientes radiales
+//! con alfa de LED/pads se mezclan, sin pasada de blur. La sombra es
+//! una elipse con caída suave de ancho ~10 % de rx (el `stdDeviation`
+//! del renderer SVG), no una convolución gaussiana.
+//!
+//! Aproximaciones declaradas: sin antialiasing en paths/líneas/texto
+//! (solo en bordes SDF: rect, círculo, elipse y recorte); trazo de
+//! rect/círculo hacia dentro, no centrado; capas sin caché (se repinta
+//! todo; la región sucia del framebuffer limita el flush, no el
+//! raster); texto 3x5 sin negrita ni letter-spacing; en monocromo la
+//! mezcla alfa se cuantiza a 1 bit por luminancia, así que el glow
+//! aparece o no aparece, sin grises.
 
+use crate::canvas::{Clip, Ctx};
 use crate::font;
 use crate::framebuffer::Framebuffer;
+use crate::paint::Prepared;
 pub use crate::prims::{draw_circle, draw_line, draw_text};
+use crate::raster_fill::{ellipse, fill_poly, flatten_into, shadow};
 use alloc::vec::Vec;
-use sinter_kit_ui::color::Color;
-use sinter_kit_ui::display::{Anchor, DisplayList, Paint, PathCmd, Point, Shape, Texture};
+use sinter_kit_ui::display::{Anchor, DisplayList, Point, Shape, Stroke};
 
 /// Pinta la display list escalada para caber en el framebuffer.
 pub fn render_display_list(fb: &mut Framebuffer, list: &DisplayList) {
-    let sx = fb.width() as f32 / list.width.max(1.0);
-    let sy = fb.height() as f32 / list.height.max(1.0);
-    let s = sx.min(sy);
-    let ox = (fb.width() as f32 - list.width * s) / 2.0;
-    let oy = (fb.height() as f32 - list.height * s) / 2.0;
+    let s =
+        (fb.width() as f32 / list.width.max(1.0)).min(fb.height() as f32 / list.height.max(1.0));
+    let mut ctx = Ctx {
+        s,
+        inv_s: 1.0 / s,
+        ox: (fb.width() as f32 - list.width * s) / 2.0,
+        oy: (fb.height() as f32 - list.height * s) / 2.0,
+        clips: Vec::new(),
+        scratch_pts: Vec::new(),
+        scratch_ranges: Vec::new(),
+        scratch_nodes: Vec::new(),
+    };
     for shape in &list.shapes {
-        draw_shape(fb, shape, s, ox, oy);
+        draw_shape(fb, &mut ctx, shape);
     }
+    // Dirty una vez por frame (bbox de la lista), no por píxel: el
+    // raster de display list es repintado completo; los retoques
+    // parciales van por prims/UI, que sí marcan por píxel.
+    fb.mark_dirty_rect(
+        ctx.ox.floor() as i32,
+        ctx.oy.floor() as i32,
+        (list.width * s).ceil() as i32,
+        (list.height * s).ceil() as i32,
+    );
 }
 
-fn px(p: Point, s: f32, ox: f32, oy: f32) -> (i32, i32) {
-    ((p.x * s + ox) as i32, (p.y * s + oy) as i32)
+pub(crate) fn lw(stroke: &Stroke, s: f32) -> f32 {
+    (stroke.width * s).max(0.8)
 }
 
-fn paint_at(paint: &Paint, x: i32, y: i32, s: f32, ox: f32, oy: f32) -> Color {
-    match paint {
-        Paint::Solid(c) => *c,
-        Paint::Textured(t) => match t {
-            Texture::Knurl { base, .. }
-            | Texture::Ribbed { base, .. }
-            | Texture::Brushed { base }
-            | Texture::Paper { base } => *base,
-        },
-        Paint::Linear { from, to, stops } => {
-            let (fx, fy) = ((x as f32 - ox) / s, (y as f32 - oy) / s);
-            let (dx, dy) = (to.x - from.x, to.y - from.y);
-            let len2 = dx * dx + dy * dy;
-            let t = if len2 > 0.0 {
-                (((fx - from.x) * dx + (fy - from.y) * dy) / len2).clamp(0.0, 1.0)
-            } else {
-                0.0
-            };
-            sample_stops(stops, t)
-        }
-        Paint::Radial {
-            center,
-            radius,
-            stops,
-        } => {
-            let (fx, fy) = ((x as f32 - ox) / s, (y as f32 - oy) / s);
-            let d = ((fx - center.x).powi(2) + (fy - center.y).powi(2)).sqrt();
-            sample_stops(stops, (d / radius.max(1.0)).clamp(0.0, 1.0))
-        }
-    }
-}
-
-fn sample_stops(stops: &[sinter_kit_ui::display::Stop], t: f32) -> Color {
-    if stops.is_empty() {
-        return Color::rgb(0, 0, 0);
-    }
-    for w in stops.windows(2) {
-        if t <= w[1].at {
-            let span = (w[1].at - w[0].at).max(f32::EPSILON);
-            return w[0].color.mix(w[1].color, (t - w[0].at) / span);
-        }
-    }
-    stops[stops.len() - 1].color
-}
-
-fn flatten(cmds: &[PathCmd]) -> Vec<Vec<Point>> {
-    let mut polys: Vec<Vec<Point>> = Vec::new();
-    let mut cur: Vec<Point> = Vec::new();
-    let mut pos = Point::new(0.0, 0.0);
-    for cmd in cmds {
-        match *cmd {
-            PathCmd::Move(p) => {
-                if cur.len() > 1 {
-                    polys.push(core::mem::take(&mut cur));
-                }
-                cur.push(p);
-                pos = p;
-            }
-            PathCmd::Line(p) => {
-                cur.push(p);
-                pos = p;
-            }
-            PathCmd::Quad(c, p) => {
-                for i in 1..=8 {
-                    let t = i as f32 / 8.0;
-                    let u = 1.0 - t;
-                    cur.push(Point::new(
-                        u * u * pos.x + 2.0 * u * t * c.x + t * t * p.x,
-                        u * u * pos.y + 2.0 * u * t * c.y + t * t * p.y,
-                    ));
-                }
-                pos = p;
-            }
-            PathCmd::Cubic(c1, c2, p) => {
-                for i in 1..=12 {
-                    let t = i as f32 / 12.0;
-                    let u = 1.0 - t;
-                    cur.push(Point::new(
-                        u * u * u * pos.x
-                            + 3.0 * u * u * t * c1.x
-                            + 3.0 * u * t * t * c2.x
-                            + t * t * t * p.x,
-                        u * u * u * pos.y
-                            + 3.0 * u * u * t * c1.y
-                            + 3.0 * u * t * t * c2.y
-                            + t * t * t * p.y,
-                    ));
-                }
-                pos = p;
-            }
-            PathCmd::Close => {
-                if cur.len() > 1 {
-                    polys.push(core::mem::take(&mut cur));
-                }
-            }
-        }
-    }
-    if cur.len() > 1 {
-        polys.push(cur);
-    }
-    polys
-}
-
-fn fill_poly(fb: &mut Framebuffer, poly: &[Point], paint: &Paint, s: f32, ox: f32, oy: f32) {
-    let pts: Vec<(f32, f32)> = poly.iter().map(|p| (p.x * s + ox, p.y * s + oy)).collect();
-    let min_y = pts.iter().map(|p| p.1).fold(f32::MAX, f32::min) as i32;
-    let max_y = pts.iter().map(|p| p.1).fold(f32::MIN, f32::max) as i32;
-    for y in min_y..=max_y {
-        let mut nodes: Vec<f32> = Vec::new();
-        for i in 0..pts.len() {
-            let (x0, y0) = pts[i];
-            let (x1, y1) = pts[(i + 1) % pts.len()];
-            if (y0 <= y as f32 && y1 > y as f32) || (y1 <= y as f32 && y0 > y as f32) {
-                nodes.push(x0 + (y as f32 - y0) / (y1 - y0) * (x1 - x0));
-            }
-        }
-        nodes.sort_by(|a, b| a.partial_cmp(b).unwrap_or(core::cmp::Ordering::Equal));
-        for pair in nodes.as_chunks::<2>().0 {
-            for x in pair[0] as i32..=pair[1] as i32 {
-                let c = paint_at(paint, x, y, s, ox, oy);
-                fb.set_pixel(x, y, c);
-            }
-        }
-    }
-}
-
-fn draw_shape(fb: &mut Framebuffer, shape: &Shape, s: f32, ox: f32, oy: f32) {
+fn draw_shape(fb: &mut Framebuffer, ctx: &mut Ctx, shape: &Shape) {
     match shape {
         Shape::Rect {
-            rect, fill, stroke, ..
+            rect,
+            radius,
+            fill,
+            stroke,
         } => {
-            let (x, y) = px(Point::new(rect.x, rect.y), s, ox, oy);
-            let (w, h) = ((rect.w * s) as i32, (rect.h * s) as i32);
-            if let Some(p) = fill {
-                for yy in y..y + h {
-                    for xx in x..x + w {
-                        let c = paint_at(p, xx, yy, s, ox, oy);
-                        fb.set_pixel(xx, yy, c);
+            let (x, y) = ctx.dev(Point::new(rect.x, rect.y));
+            let clip = Clip {
+                x,
+                y,
+                w: rect.w * ctx.s,
+                h: rect.h * ctx.s,
+                r: radius * ctx.s,
+            };
+            let prepared = fill.as_ref().map(Prepared::new);
+            let (x0, y0, x1, y1) = ctx.range(fb, x, y, x + clip.w, y + clip.h);
+            for yy in y0..y1 {
+                for xx in x0..x1 {
+                    let d = clip.sdf(xx as f32 + 0.5, yy as f32 + 0.5);
+                    if d > 0.5 {
+                        continue;
+                    }
+                    let cov = (0.5 - d).clamp(0.0, 1.0);
+                    match (stroke, &prepared) {
+                        (Some(st), _) if d >= -lw(st, ctx.s) => {
+                            ctx.put_cov(fb, xx, yy, st.color, cov);
+                        }
+                        (_, Some(p)) => ctx.paint(fb, xx, yy, p, cov),
+                        _ => {}
                     }
                 }
-            }
-            if let Some(st) = stroke {
-                let lw = (st.width * s).max(1.0) as i32;
-                draw_line(fb, x, y, x + w, y, lw, st.color);
-                draw_line(fb, x, y + h, x + w, y + h, lw, st.color);
-                draw_line(fb, x, y, x, y + h, lw, st.color);
-                draw_line(fb, x + w, y, x + w, y + h, lw, st.color);
             }
         }
         Shape::Circle {
@@ -180,10 +99,9 @@ fn draw_shape(fb: &mut Framebuffer, shape: &Shape, s: f32, ox: f32, oy: f32) {
             fill,
             stroke,
         } => {
-            let (cx, cy) = px(*center, s, ox, oy);
-            let r = (radius * s) as i32;
-            let fc = fill.as_ref().map(|p| paint_at(p, cx, cy, s, ox, oy));
-            draw_circle(fb, cx, cy, r, fc, stroke.map(|st| st.color));
+            let (cx, cy) = ctx.dev(*center);
+            let r = (radius * ctx.s).max(0.5);
+            ellipse(fb, ctx, cx, cy, r, r, fill, *stroke);
         }
         Shape::Ellipse {
             center,
@@ -192,53 +110,62 @@ fn draw_shape(fb: &mut Framebuffer, shape: &Shape, s: f32, ox: f32, oy: f32) {
             fill,
             stroke,
         } => {
-            let (cx, cy) = px(*center, s, ox, oy);
-            let (rx, ry) = ((rx * s) as i32, (ry * s) as i32);
-            for y in cy - ry..=cy + ry {
-                for x in cx - rx..=cx + rx {
-                    let d = ((x - cx) as f32 / rx.max(1) as f32).powi(2)
-                        + ((y - cy) as f32 / ry.max(1) as f32).powi(2);
-                    if d <= 1.0 {
-                        if d > 0.85 {
-                            if let Some(c) = stroke.map(|st| st.color) {
-                                fb.set_pixel(x, y, c);
-                                continue;
-                            }
-                        }
-                        if let Some(p) = fill {
-                            let c = paint_at(p, x, y, s, ox, oy);
-                            fb.set_pixel(x, y, c);
-                        }
-                    }
-                }
-            }
+            let (cx, cy) = ctx.dev(*center);
+            ellipse(
+                fb,
+                ctx,
+                cx,
+                cy,
+                (rx * ctx.s).max(0.5),
+                (ry * ctx.s).max(0.5),
+                fill,
+                *stroke,
+            );
         }
         Shape::Line { from, to, stroke } => {
-            let (x0, y0) = px(*from, s, ox, oy);
-            let (x1, y1) = px(*to, s, ox, oy);
+            let (x0, y0) = ctx.dev(*from);
+            let (x1, y1) = ctx.dev(*to);
+            let w = lw(stroke, ctx.s).round() as i32;
             draw_line(
-                fb,
-                x0,
-                y0,
-                x1,
-                y1,
-                (stroke.width * s).max(1.0) as i32,
+                &mut |x, y, c| ctx.put(fb, x, y, c),
+                x0 as i32,
+                y0 as i32,
+                x1 as i32,
+                y1 as i32,
+                w,
                 stroke.color,
             );
         }
         Shape::Path { cmds, fill, stroke } => {
-            for poly in flatten(cmds) {
+            let mut pts = core::mem::take(&mut ctx.scratch_pts);
+            let mut ranges = core::mem::take(&mut ctx.scratch_ranges);
+            flatten_into(cmds, &mut pts, &mut ranges);
+            for &(start, end, closed) in &ranges {
+                let poly = &pts[start..end];
                 if let Some(p) = fill {
-                    fill_poly(fb, &poly, p, s, ox, oy);
+                    fill_poly(fb, ctx, poly, p);
                 }
                 if let Some(st) = stroke {
-                    for w in poly.windows(2) {
-                        let (x0, y0) = px(w[0], s, ox, oy);
-                        let (x1, y1) = px(w[1], s, ox, oy);
-                        draw_line(fb, x0, y0, x1, y1, (st.width * s).max(1.0) as i32, st.color);
+                    let w = lw(st, ctx.s).round() as i32;
+                    let n = poly.len();
+                    let segs = if closed { n } else { n.saturating_sub(1) };
+                    for i in 0..segs {
+                        let (x0, y0) = ctx.dev(poly[i]);
+                        let (x1, y1) = ctx.dev(poly[(i + 1) % n]);
+                        draw_line(
+                            &mut |x, y, c| ctx.put(fb, x, y, c),
+                            x0 as i32,
+                            y0 as i32,
+                            x1 as i32,
+                            y1 as i32,
+                            w,
+                            st.color,
+                        );
                     }
                 }
             }
+            ctx.scratch_pts = pts;
+            ctx.scratch_ranges = ranges;
         }
         Shape::Text {
             pos,
@@ -248,53 +175,51 @@ fn draw_shape(fb: &mut Framebuffer, shape: &Shape, s: f32, ox: f32, oy: f32) {
             anchor,
             ..
         } => {
-            let scale = ((size * s) / 5.0).round().max(1.0) as u32;
+            let scale = ((size * ctx.s) / 5.0).round().max(1.0) as u32;
             let w = font::text_width(content, scale) as i32;
-            let (mut x, y) = px(*pos, s, ox, oy);
+            let (mut x, y) = ctx.dev(*pos);
             match anchor {
-                Anchor::Middle => x -= w / 2,
-                Anchor::End => x -= w,
+                Anchor::Middle => x -= w as f32 / 2.0,
+                Anchor::End => x -= w as f32,
                 Anchor::Start => {}
             }
-            draw_text(fb, x, y - (5 * scale as i32) / 2, content, scale, *color);
+            draw_text(
+                &mut |px, py, c| ctx.put(fb, px, py, c),
+                x as i32,
+                y as i32 - (5 * scale as i32) / 2,
+                content,
+                scale,
+                *color,
+            );
         }
         Shape::Shadow {
             center,
             rx,
             ry,
             alpha,
+        } => shadow(fb, ctx, *center, *rx, *ry, *alpha),
+        Shape::Clip {
+            rect,
+            radius,
+            shapes,
         } => {
-            let (cx, cy) = px(*center, s, ox, oy);
-            let (rx, ry) = ((rx * s) as i32, (ry * s) as i32);
-            for y in cy - ry..=cy + ry {
-                for x in cx - rx..=cx + rx {
-                    let d = ((x - cx) as f32 / rx.max(1) as f32).powi(2)
-                        + ((y - cy) as f32 / ry.max(1) as f32).powi(2);
-                    if d <= 1.0 {
-                        let a = (alpha * (1.0 - d) * 255.0) as u8;
-                        blend_pixel(fb, x, y, Color::rgba(0, 0, 0, a));
-                    }
-                }
-            }
-        }
-        Shape::Clip { shapes, .. } | Shape::Layer { shapes, .. } => {
-            // Sin recorte redondeado en LCD: se pinta el contenido.
+            let (x, y) = ctx.dev(Point::new(rect.x, rect.y));
+            ctx.clips.push(Clip {
+                x,
+                y,
+                w: rect.w * ctx.s,
+                h: rect.h * ctx.s,
+                r: radius * ctx.s,
+            });
             for inner in shapes {
-                draw_shape(fb, inner, s, ox, oy);
+                draw_shape(fb, ctx, inner);
+            }
+            ctx.clips.pop();
+        }
+        Shape::Layer { shapes, .. } => {
+            for inner in shapes {
+                draw_shape(fb, ctx, inner);
             }
         }
     }
-}
-
-fn blend_pixel(fb: &mut Framebuffer, x: i32, y: i32, color: Color) {
-    if x < 0 || y < 0 || x >= fb.width() as i32 || y >= fb.height() as i32 {
-        return;
-    }
-    // Con rotación la mezcla se aproxima escribiendo el color.
-    if fb.rotation() != crate::framebuffer::Rotation::Deg0 {
-        fb.set_pixel(x, y, color);
-        return;
-    }
-    let bg = fb.get_phys(x as u32, y as u32);
-    fb.set_pixel(x, y, bg.mix(color, f32::from(color.a) / 255.0));
 }

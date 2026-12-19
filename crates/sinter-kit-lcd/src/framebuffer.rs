@@ -154,6 +154,26 @@ impl Framebuffer {
         self.touch(px, py);
     }
 
+    /// Como `set_pixel` sin tocar la región sucia: para rasterizar un
+    /// frame entero marcando el dirty una vez con `mark_dirty_rect`.
+    pub fn set_pixel_raw(&mut self, x: i32, y: i32, color: Color) {
+        if let Some((px, py)) = self.to_phys(x, y) {
+            self.set_phys(px, py, color);
+        }
+    }
+
+    /// Marca sucio un rectángulo en coordenadas lógicas.
+    pub fn mark_dirty_rect(&mut self, x: i32, y: i32, w: i32, h: i32) {
+        if w <= 0 || h <= 0 {
+            return;
+        }
+        for (cx, cy) in [(x, y), (x + w - 1, y + h - 1)] {
+            if let Some((px, py)) = self.to_phys(cx, cy) {
+                self.touch(px, py);
+            }
+        }
+    }
+
     /// Escribe en coordenadas físicas (drivers y conversores).
     pub fn set_phys(&mut self, px: u32, py: u32, color: Color) {
         if px >= self.phys_w || py >= self.phys_h {
@@ -180,6 +200,16 @@ impl Framebuffer {
                     self.data[bit / 8] &= !(1 << (bit % 8));
                 }
             }
+        }
+    }
+
+    /// Lee en coordenadas lógicas (tras rotación): para mezclar alfa
+    /// sobre lo ya pintado sea cual sea la rotación.
+    #[must_use]
+    pub fn get_pixel(&self, x: i32, y: i32) -> Color {
+        match self.to_phys(x, y) {
+            Some((px, py)) => self.get_phys(px, py),
+            None => Color::rgb(0, 0, 0),
         }
     }
 

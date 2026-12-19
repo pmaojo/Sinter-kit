@@ -126,8 +126,23 @@ impl LcdUi {
         };
         let row_h = 5 * scale as i32 + 6;
         fb.clear(theme.bg);
-        draw_text(fb, 4, 3, &self.title, scale, theme.accent);
-        draw_line(fb, 0, row_h, w, row_h, 1, theme.dim);
+        draw_text(
+            &mut |x, y, c| fb.set_pixel(x, y, c),
+            4,
+            3,
+            &self.title,
+            scale,
+            theme.accent,
+        );
+        draw_line(
+            &mut |x, y, c| fb.set_pixel(x, y, c),
+            0,
+            row_h,
+            w,
+            row_h,
+            1,
+            theme.dim,
+        );
         let visible = ((h - row_h - row_h) / row_h).max(1) as usize;
         let start = self
             .selected
@@ -140,10 +155,24 @@ impl LcdUi {
                 fb.fill_rect(0, y - 2, w, row_h - 2, theme.accent);
             }
             let fg = if sel { theme.bg } else { theme.fg };
-            draw_text(fb, 6, y, &p.name, scale, fg);
+            draw_text(
+                &mut |x, y, c| fb.set_pixel(x, y, c),
+                6,
+                y,
+                &p.name,
+                scale,
+                fg,
+            );
             let val = p.display();
             let vw = font::text_width(&val, scale) as i32;
-            draw_text(fb, w - vw - 6, y, &val, scale, fg);
+            draw_text(
+                &mut |x, y, c| fb.set_pixel(x, y, c),
+                w - vw - 6,
+                y,
+                &val,
+                scale,
+                fg,
+            );
         }
         // Barra de valor del seleccionado abajo.
         if let Some(p) = self.params.get(self.selected) {
@@ -152,7 +181,14 @@ impl LcdUi {
             let filled = ((w - 8) as f32 * p.normalized()) as i32;
             fb.fill_rect(4, y, filled, 4, theme.accent);
             if self.editing {
-                draw_text(fb, w - 22, 3, "EDIT", 1, theme.accent);
+                draw_text(
+                    &mut |x, y, c| fb.set_pixel(x, y, c),
+                    w - 22,
+                    3,
+                    "EDIT",
+                    1,
+                    theme.accent,
+                );
             }
         }
     }
@@ -190,7 +226,15 @@ pub fn draw_waveform(
     samples: &[f32],
     theme: LcdTheme,
 ) {
-    draw_line(fb, x, y + h / 2, x + w, y + h / 2, 1, theme.dim);
+    draw_line(
+        &mut |x, y, c| fb.set_pixel(x, y, c),
+        x,
+        y + h / 2,
+        x + w,
+        y + h / 2,
+        1,
+        theme.dim,
+    );
     if samples.is_empty() || w <= 0 {
         return;
     }
@@ -202,6 +246,14 @@ pub fn draw_waveform(
         let min = slice.iter().fold(f32::MAX, |a, &b| a.min(b));
         let y0 = y + ((1.0 - max.clamp(-1.0, 1.0)) * h as f32 / 2.0) as i32;
         let y1 = y + ((1.0 - min.clamp(-1.0, 1.0)) * h as f32 / 2.0) as i32;
-        draw_line(fb, x + col, y0, x + col, y1.max(y0), 1, theme.fg);
+        draw_line(
+            &mut |x, y, c| fb.set_pixel(x, y, c),
+            x + col,
+            y0,
+            x + col,
+            y1.max(y0),
+            1,
+            theme.fg,
+        );
     }
 }
