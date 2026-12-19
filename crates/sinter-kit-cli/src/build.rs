@@ -38,7 +38,10 @@ pub fn build(options: &Options) -> Result<Artifact, String> {
     }
     if options.target == "android" {
         let profile = if options.debug { "debug" } else { "release" };
-        let artifact = android::build_android(options, &project, &package, &snake, &shim, profile)?;
+        let app_name = app_name(&project, &package);
+        let artifact = android::build_android(
+            options, &project, &package, &app_name, &snake, &shim, profile,
+        )?;
         let size = artifact_size(&artifact);
         println!(
             "android listo: {} ({:.1} KiB)",
@@ -203,21 +206,29 @@ fn build_web(project: &Path, shim: &Path, profile: &str, dist: &Path) -> Result<
     Ok(out)
 }
 
-pub fn package_name(project: &Path) -> Result<String, String> {
-    let toml = std::fs::read_to_string(project.join("Cargo.toml"))
-        .map_err(|e| format!("leer Cargo.toml del proyecto: {e}"))?;
-    let mut in_package = false;
-    for line in toml.lines() {
-        let line = line.trim();
+fn toml_name(project: &Path, section: &str) -> Option<String> {
+    let toml = std::fs::read_to_string(project.join("Cargo.toml")).ok()?;
+    let mut inside = false;
+    for line in toml.lines().map(str::trim) {
         if line.starts_with('[') {
-            in_package = line == "[package]";
-        } else if in_package && line.starts_with("name") {
-            if let Some(name) = line.split('"').nth(1) {
-                return Ok(name.to_string());
+            inside = line == section;
+        } else if inside && line.starts_with("name") {
+            if let Some(name) = line.split('"').nth(1).filter(|n| !n.trim().is_empty()) {
+                return Some(name.to_string());
             }
         }
     }
-    Err("sin package.name en el Cargo.toml del proyecto".to_string())
+    None
+}
+
+pub fn package_name(project: &Path) -> Result<String, String> {
+    toml_name(project, "[package]")
+        .ok_or_else(|| "sin package.name en el Cargo.toml del proyecto".to_string())
+}
+
+/// Nombre visible: `[package.metadata.sinter-kit] name` o el paquete legible.
+pub fn app_name(project: &Path, package: &str) -> String {
+    toml_name(project, "[package.metadata.sinter-kit]").unwrap_or_else(|| package.replace('-', " "))
 }
 
 pub(super) fn run(command: &mut Command, what: &str) -> Result<(), String> {
@@ -269,7 +280,6 @@ fn binary_name(stem: &str) -> String {
         stem.to_string()
     }
 }
-
 fn library_name(stem: &str) -> String {
     if cfg!(windows) {
         format!("{stem}.dll")
@@ -279,7 +289,6 @@ fn library_name(stem: &str) -> String {
         format!("lib{stem}.so")
     }
 }
-
 fn vst3_arch_dir() -> &'static str {
     if cfg!(windows) {
         "x86_64-win"

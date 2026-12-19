@@ -31,6 +31,7 @@ pub(super) fn build_android(
     options: &Options,
     project: &Path,
     package: &str,
+    app_name: &str,
     snake: &str,
     shim: &Path,
     profile: &str,
@@ -38,7 +39,7 @@ pub(super) fn build_android(
     let android_jar = check_tools()?;
     write_shim(options, project, package, snake, shim)?;
     let app = shim.join("android");
-    write_app_sources(&app, package)?;
+    write_app_sources(&app, app_name)?;
     let out = shim.join("apk");
     let _ = std::fs::remove_dir_all(&out);
     for dir in ["classes", "lib/arm64-v8a", "lib/x86_64"] {
@@ -202,7 +203,7 @@ fn package_apk(app: &Path, android_jar: &Path, out: &Path) -> Result<PathBuf, St
     Ok(signed)
 }
 
-fn write_app_sources(app: &Path, package: &str) -> Result<(), String> {
+fn write_app_sources(app: &Path, app_name: &str) -> Result<(), String> {
     let java = app.join("src/com/sinterkit/app");
     let toolchain = app.join("toolchain");
     std::fs::create_dir_all(&java).map_err(|e| e.to_string())?;
@@ -237,7 +238,7 @@ fn write_app_sources(app: &Path, package: &str) -> Result<(), String> {
             std::fs::set_permissions(&path, permissions).map_err(|e| e.to_string())?;
         }
     }
-    std::fs::write(app.join("AndroidManifest.xml"), manifest(package))
+    std::fs::write(app.join("AndroidManifest.xml"), manifest(app_name))
         .map_err(|e| e.to_string())?;
     std::fs::write(
         app.join("res/values/strings.xml"),
@@ -249,8 +250,12 @@ fn write_app_sources(app: &Path, package: &str) -> Result<(), String> {
 /// Paquete fijo `com.sinterkit.app`: los símbolos JNI dependen de
 /// él. Dos instrumentos del SDK no conviven en el mismo móvil
 /// hasta que el paquete sea configurable (declarado en docs).
-fn manifest(package: &str) -> String {
-    let label = package.replace('-', " ");
+fn manifest(app_name: &str) -> String {
+    let label = app_name
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;");
     format!(
         r#"<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"

@@ -5,6 +5,10 @@ edition = "2021"
 license = "MIT OR Apache-2.0"
 description = "Plantilla de instrumento Sinter Kit: sinte mono + panel YAML + render offline"
 
+# Nombre visible de la app (label Android); sin esto se usa package.name.
+[package.metadata.sinter-kit]
+name = "Sinter Kit"
+
 # Dependencias por path para trabajar dentro del repo del SDK.
 # Al copiar la plantilla fuera, sustituye cada `path = "..."` por la
 # versión publicada, p. ej. `sinter-kit-dsp = "0.1"`, y borra esta
