@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to Sinter Kit. The format follows
+[Keep a Changelog](https://keepachangelog.com/); versions follow SemVer
+once the API stabilises — 0.x may still break.
+
+## [Unreleased]
+
+## [0.1.0] — 2026-12-19
+
+First public cut of the SDK. Early code; APIs are not stable yet.
+
+### Added
+
+- **Audio**: `sinter-kit-dsp`, `sinter-kit-synth-api` (generic engine
+  events, segregated engine capabilities), `sinter-kit-module-sdk`,
+  `sinter-kit-protocol`, thin `sinter-kit-engine` with an open registry,
+  and `sinter-kit-graph` — a declared audio graph validated before it
+  sounds.
+- **Logic**: `sinter-kit-logic` — musical time, transport, serializable
+  project document, MIDI routing and learn, undo/redo with gesture
+  coalescing, versioned JSON/YAML persistence.
+- **UI**: `sinter-kit-ui` — parameter model, gesture, themes as data,
+  one vector display list; 18 knob models, faders, needle VU with real
+  ballistics, classic buttons, LED/toggle/rotary/jack/LCD/pad/step row/
+  XY/slider/LED meter/piano/pitch/mod, banana jacks, editors (piano
+  roll, timeline, waveform), mixer strip, AHDSR and parametric EQ.
+  Themes: classic hardware, modern flat, `classic_synth`, `west_coast`.
+- **Renderers and hosts**: SVG reference renderer, `sinter-kit-wgpu`
+  native renderer with winit example, `sinter-kit-web` WASM + Canvas2D
+  with a thin React wrapper (`packages/react`).
+- **Declarative format**: typed Rust DSL and multi-file YAML for panels
+  and graphs, compiling to the same model as the API.
+- **Template and examples**: `templates/instrument-app` (a sounding
+  monosynth with a YAML panel) and compilable examples for every area.
+- **Landing page**: Vite + Svelte site in `site/`, ready for Vercel.
+
+189 passing tests across ten crates. Dual licensed MIT OR Apache-2.0.

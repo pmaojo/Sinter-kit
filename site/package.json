@@ -1,0 +1,1 @@
+{"devDependencies":{"@sveltejs/ts-content-mapper":"^0.2.1","@sveltejs/vite-plugin-svelte":"^7.3.3","svelte":"^5.61.1","svelte-check":"^4.8.1","typescript":"^7.1.2","vite":"^8.4.4"},"name":"sinter-kit-site","private":true,"scripts":{"build":"vite build","check":"svelte-check --tsconfig ./tsconfig.json","dev":"vite","preview":"vite preview"},"type":"module","version":"0.1.0"}

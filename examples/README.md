@@ -8,7 +8,15 @@ headless: sin GPU, sin tarjeta de sonido, salida medible por consola.
 | `panel_dsl` | Panel solo UI con el DSL Rust tipado `panel!` → display list → SVG | `cargo run -p sinter-kit-ui --example panel_dsl` | Primitivas y `panel-dsl.svg` |
 | `panel_yaml` | Panel YAML multi-fichero (`demo/panel.yaml` + `theme.yaml`) al mismo modelo | `cargo run -p sinter-kit-ui --example panel_yaml` | Bindings y `panel-yaml.svg` |
 | `custom_component` | Componente propio por escape hatch Rust registrado por nombre, dibujando en la display list del SDK | `cargo run -p sinter-kit-ui --example custom_component` | `custom-component.svg` |
+| `knob_catalog` | Hoja de contactos con los 18 modelos de knob en `classic_synth` | `cargo run -p sinter-kit-ui --example knob_catalog` | `demo/knob-catalog.svg` |
+| `buttons` | Botones clásicos y sus estados: membrana, enclavado, rocker, toggle, tecla de paso | `cargo run -p sinter-kit-ui --example buttons` | `demo/panel-buttons.svg` |
+| `elements` | Catálogo de elementos: LED, jack, LCD, pads, pasos, XY, piano, ruedas | `cargo run -p sinter-kit-ui --example elements` | `demo/panel-elements.svg` |
+| `editors` | Piano roll, timeline y forma de onda con documento editable | `cargo run -p sinter-kit-ui --example editors` | `demo/panel-editors.svg` |
+| `mixer` | 4 mixer strips, envolvente AHDSR y curva EQ desde biquads reales | `cargo run -p sinter-kit-ui --example mixer` | `demo/panel-mixer.svg` |
+| `classic_synth` | Tema `classic_synth`: negro mate, rockers de color, laterales de madera | `cargo run -p sinter-kit-ui --example classic_synth` | `demo/panel-classic-synth.svg` |
+| `west_coast` | Tema `west_coast`: aluminio claro, knobs azules, banana jacks | `cargo run -p sinter-kit-ui --example west_coast` | `demo/panel-west-coast.svg` |
 | `graph_offline` | Grafo de audio declarado (`demo/graph.yaml`) compilado a plan y ejecutado offline con el engine fino | `cargo run -p sinter-kit-graph --example graph_offline` | Orden del plan, pico/RMS |
+| `project_roundtrip` | Capa de lógica: proyecto, edición con undo, transporte con loop, MIDI learn, guardar/cargar YAML | `cargo run -p sinter-kit-logic --example project_roundtrip` | Round-trip verificado por consola |
 | `panel_winit` | Ventana nativa interactiva wgpu (drag, rueda, VU) | `cargo run -p sinter-kit-wgpu --example panel_winit` | Ventana; necesita GPU/display |
 | Plantilla | Instrumento completo que suena + panel YAML | `cargo run -p instrument-app` | `render.wav` + `panel.svg` |
 
