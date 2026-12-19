@@ -1,10 +1,11 @@
-//! Capa host de Sinter Kit: un instrumento, cuatro salidas.
+//! Capa host de Sinter Kit: un instrumento, cinco salidas.
 //!
 //! El instrumento implementa [`ExportableInstrument`] una vez; los
 //! adaptadores lo exportan a standalone (cpal + midir + ventana
-//! wgpu), CLAP y VST3 (nice-plug) y web/WASM (wasm-bindgen + panel
-//! Canvas2D). Sin features solo vive el contrato: el instrumento no
-//! paga dependencias de host que no usa.
+//! wgpu), CLAP y VST3 (nice-plug), web/WASM (wasm-bindgen + panel
+//! Canvas2D) y Android (Activity Java + AudioTrack + Canvas vía
+//! JNI, sin NDK). Sin features solo vive el contrato: el
+//! instrumento no paga dependencias de host que no usa.
 //!
 //! Convención de proyecto exportable: la librería del instrumento
 //! expone `pub type Instrument = ...`, `PANEL_YAML` y `THEME_YAML`;
@@ -13,9 +14,13 @@
 // Sin unsafe salvo la impl de `Params` de nice-plug (trait unsafe por
 // diseño: punteros a parámetros dentro de un Arc), acotada en plugin.rs.
 
+#[cfg(feature = "android")]
+pub mod android;
 pub mod midi;
 #[cfg(feature = "plugin")]
 pub mod plugin;
+#[cfg(any(feature = "standalone", feature = "android"))]
+pub(crate) mod ring;
 #[cfg(feature = "standalone")]
 pub mod standalone;
 #[cfg(all(feature = "web", target_arch = "wasm32"))]

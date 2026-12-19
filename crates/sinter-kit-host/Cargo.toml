@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "Capa host de Sinter Kit: instrumento exportable a standalone, CLAP, VST3 y web"
+description = "Capa host de Sinter Kit: instrumento exportable a standalone, CLAP, VST3, web y Android"
 
 # Sin features solo vive el contrato (trait, eventos, MIDI, estado): el
 # instrumento no paga dependencias de host que no usa.
@@ -29,6 +29,10 @@ standalone = [
 ]
 # Web/WASM: bindings wasm-bindgen 0.2.130 (MIT/Apache) + panel Canvas2D.
 web = ["dep:wasm-bindgen", "dep:sinter-kit-web"]
+# Android: Activity Java + AudioTrack + Canvas (patrón probado en
+# rackai android/, sin NDK ni Oboe: el hilo de audio de Java tira
+# bloques por JNI). jni 0.22.5 (MIT/Apache), ya en el árbol.
+android = ["dep:sinter-kit-ui", "dep:jni"]
 
 [dependencies]
 nice-plug = { version = "0.4", optional = true }
@@ -38,6 +42,7 @@ winit = { version = "0.30", optional = true }
 wgpu = { version = "31", optional = true, default-features = false, features = ["std", "wgsl", "vulkan", "metal", "dx12", "gles"] }
 sinter-kit-ui = { path = "../sinter-kit-ui", optional = true }
 sinter-kit-wgpu = { path = "../sinter-kit-wgpu", optional = true }
+jni = { version = "0.22", optional = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = { version = "0.2", optional = true }

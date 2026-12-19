@@ -3,13 +3,12 @@
 //! audio; UI y MIDI le hablan por atómicos y un anillo SPSC sin
 //! bloqueos. Nada asigna ni bloquea en el callback.
 
-mod ring;
 mod window;
 
 use crate::midi::parse_midi;
+use crate::ring::EventRing;
 use crate::{ExportableInstrument, HostEvent};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-use ring::EventRing;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 
