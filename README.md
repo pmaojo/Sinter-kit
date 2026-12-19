@@ -98,8 +98,8 @@ rather than designed in a vacuum.
 Decisions still to make, listed in the requirements: MVP hosts
 (standalone first, or plugin/web/Android from day one) and Rust-only vs.
 a C ABI. Known limits are stated plainly in the
-[SDK overview](docs/sdk-overview.md): the audio graph runs offline in
-the example but has no real-time runtime yet, there is no public
+[SDK overview](docs/sdk-overview.md): the audio graph has a real-time
+runtime (monophonic, no CV modulation routing yet), there is no public
 component/node registry, and the full editor↔project adapter is
 migration work, not done.
 

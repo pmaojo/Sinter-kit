@@ -8,6 +8,21 @@ once the API stabilises — 0.x may still break.
 
 ### Added
 
+- **Real-time graph runtime**: `sinter-kit-graph` now executes its
+  declared graph — DSP block nodes (osc, synth, filter, VCA, env, LFO,
+  delay, reverb, drive, noise, gain, chorus, compressor, output),
+  preallocated buffers, atomic parameters from the control thread,
+  explicitly declared one-block feedback (|gain| ≤ 0.95; any other
+  cycle is rejected), external nodes registered by the app (NAM adapter
+  in tests, no graph→NAM dependency) and `SynthEngine` so it plugs into
+  the thin engine. Modular patch from patchbay-style edges renders
+  offline to WAV (`graph_offline` example, peak/RMS printed); measured
+  ≈90 µs per 128-sample block at 48 kHz on the shared VM (≈3.4 % of
+  the 2,667 µs budget, release). Zero-allocation `process` and a golden
+  render fingerprint are tested. Monophonic; events apply at block
+  start; no CV modulation routing yet (env/LFO act on audio or emit
+  control signal).
+
 - **LCD firmware support**: `sinter-kit-lcd` framebuffer
   (RGB565/RGB888/mono, rotation, dirty-region flush) rasterising a
   declared subset of the display list; ST7789/ILI9341 SPI, SSD1306 I2C
