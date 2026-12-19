@@ -46,5 +46,5 @@ export const es: Messages = {
   declareNote2:
     'Empieza por la plantilla de instrumento (cargo run -p instrument-app): un monosinte real cuyo panel YAML alimenta sus parámetros, con render de audio y panel sin ventana. Los ejemplos cubren DSL, YAML, catálogo de knobs, botones, editores, mixer, temas, componentes personalizados, grafo offline y round-trip de proyecto.',
   footer:
-    'Código temprano, versión 0.1.0: las API aún no son estables. 193 tests en verde en once crates. Licencia dual MIT OR Apache-2.0.',
+    'Código temprano, versión 0.1.0: las API aún no son estables. 233 tests en verde en trece crates. Licencia dual MIT OR Apache-2.0.',
 };

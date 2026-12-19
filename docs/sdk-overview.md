@@ -25,7 +25,7 @@ lo reproduce.
 | Lógica | `sinter-kit-logic` | Proyecto serializable, transporte, tiempo musical, MIDI/learn, undo con coalescencia, persistencia JSON/YAML versionada, secuenciador/euclídeo/arpegiador/escalas/divisor de reloj |
 | Componentes | `sinter-kit-ui` | Knobs, faders, VU con balística, temas, gesto, display list, DSL/YAML, SVG |
 | Renderers | `sinter-kit-wgpu`, `sinter-kit-web` + `packages/react` | wgpu nativo; WASM+Canvas2D con carcasa React fina |
-| Host/toolset | `sinter-kit-host`, CLI `sinter-kit`, plantilla `templates/instrument-app` | `ExportableInstrument` → standalone (cpal+midir+wgpu), CLAP/VST3 (nice-plug), web/WASM; ver `docs/exporting.md` |
+| Host/toolset | `sinter-kit-host`, CLI `sinter-kit`, plantilla `templates/instrument-app` | `ExportableInstrument` → standalone (cpal+midir+wgpu), CLAP/VST3 (nice-plug), web/WASM, Android APK (Java+AudioTrack+Canvas+MIDI USB, sin NDK); iOS/AUv3 solo estructura documentada; ver `docs/exporting.md` |
 
 El núcleo no conoce renderer ni host: la display list es el contrato de
 dibujo y `SynthEngine` el de audio. wgpu es un renderer más, no la app;

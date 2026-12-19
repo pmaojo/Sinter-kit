@@ -44,7 +44,7 @@ export const en = {
   declareNote2:
     'Start from the instrument template (cargo run -p instrument-app): a real monosynth whose YAML panel feeds its parameters, rendering audio and panel headless. Examples cover the DSL, YAML, knob catalogue, buttons, editors, mixer, themes, custom components, the offline audio graph, and project round-trips.',
   footer:
-    'Early code, version 0.1.0 — APIs are not stable yet. 193 passing tests across eleven crates. Dual licensed under MIT OR Apache-2.0.',
+    'Early code, version 0.1.0 — APIs are not stable yet. 233 passing tests across thirteen crates. Dual licensed under MIT OR Apache-2.0.',
 };
 
 export type Messages = typeof en;
