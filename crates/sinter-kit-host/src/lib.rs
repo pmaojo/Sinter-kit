@@ -198,6 +198,15 @@ pub trait ExportableInstrument: Default + Send + 'static {
     /// Silencia voces y limpia estado de render.
     fn reset(&mut self) {}
 
+    /// Feedback instrumento → panel por binding: `(valor, aux)`
+    /// normalizados, p. ej. playhead de un secuenciador en `aux` o
+    /// LED resincronizados tras cargar un patrón. `None` = el panel
+    /// manda. Lo consultan las carcasas con panel (Android) al
+    /// repintar; nunca en el hilo de audio.
+    fn panel_feedback(&self, _binding: &str) -> Option<(f32, f32)> {
+        None
+    }
+
     /// Latencia que introduce, en muestras.
     fn latency_samples(&self) -> u32 {
         0

@@ -185,6 +185,21 @@ impl<I: ExportableInstrument> AndroidRuntime<I> {
         let rms_l = f32::from_bits(self.meter_l.load(Ordering::Relaxed));
         let rms_r = f32::from_bits(self.meter_r.load(Ordering::Relaxed));
         controller.tick_vu(dt, rms_l, rms_r);
+        // Feedback del instrumento: playhead y LED resincronizados.
+        if let Ok(instrument) = self.instrument.try_lock() {
+            let bound: Vec<(String, String)> = controller
+                .panel
+                .rows
+                .iter()
+                .flatten()
+                .filter_map(|c| c.binding.clone().map(|b| (c.id.clone(), b)))
+                .collect();
+            for (id, binding) in bound {
+                if let Some((value, aux)) = instrument.panel_feedback(&binding) {
+                    controller.set_feedback(&id, value, aux);
+                }
+            }
+        }
         if !controller.is_dirty() {
             return None;
         }

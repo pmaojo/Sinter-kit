@@ -1,0 +1,24 @@
+[package]
+name = "sinter-kit-lcd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "LCD típicas para firmware custom: framebuffer, drivers SPI/I2C, fbdev/DRM y UI de encoder"
+
+[features]
+default = ["std"]
+std = []
+# Framebuffer Linux /dev/fb0 y DRM/KMS dumb buffer (Raspberry Pi).
+linux = ["std", "dep:libc"]
+# Adaptadores rppal (SPI/GPIO/I2C) para Raspberry Pi.
+pi = ["std", "dep:rppal"]
+
+[dependencies]
+sinter-kit-ui = { path = "../sinter-kit-ui" }
+libc = { version = "0.2", optional = true }
+rppal = { version = "0.22", optional = true }
+
+[[example]]
+name = "pi_st7789"
+required-features = ["pi"]
