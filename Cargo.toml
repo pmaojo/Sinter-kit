@@ -12,6 +12,8 @@ members = [
     "crates/sinter-kit-nam",
     "crates/sinter-kit-wgpu",
     "crates/sinter-kit-web",
+    "crates/sinter-kit-host",
+    "crates/sinter-kit-cli",
     "templates/instrument-app",
 ]
 

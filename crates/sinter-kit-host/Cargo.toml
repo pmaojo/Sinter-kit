@@ -1,0 +1,44 @@
+[package]
+name = "sinter-kit-host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Capa host de Sinter Kit: instrumento exportable a standalone, CLAP, VST3 y web"
+
+# Sin features solo vive el contrato (trait, eventos, MIDI, estado): el
+# instrumento no paga dependencias de host que no usa.
+[features]
+default = []
+# CLAP + VST3 vía nice-plug 0.4.2 (fork mantenido de NIH-plug, ISC;
+# verificado en crates.io 2026-12-19). NIH-plug está en modo
+# mantenimiento y clack 0.2 solo cubre CLAP: nice-plug da ambos formatos
+# y standalone de respaldo con un solo adaptador. Coste: árbol grande
+# (~120 crates con editor/baseview) solo en el artefacto plugin.
+plugin = ["dep:nice-plug"]
+# Standalone propio: cpal 0.18.2 (Apache-2.0) audio, midir 0.11.2
+# (MIT) MIDI, winit 0.30 + renderer wgpu del SDK para la ventana.
+# En Linux cpal enlaza ALSA (libasound del sistema).
+standalone = [
+    "dep:cpal",
+    "dep:midir",
+    "dep:winit",
+    "dep:sinter-kit-ui",
+    "dep:sinter-kit-wgpu",
+    "dep:wgpu",
+]
+# Web/WASM: bindings wasm-bindgen 0.2.130 (MIT/Apache) + panel Canvas2D.
+web = ["dep:wasm-bindgen", "dep:sinter-kit-web"]
+
+[dependencies]
+nice-plug = { version = "0.4", optional = true }
+cpal = { version = "0.18", optional = true }
+midir = { version = "0.11", optional = true }
+winit = { version = "0.30", optional = true }
+wgpu = { version = "31", optional = true, default-features = false, features = ["std", "wgsl", "vulkan", "metal", "dx12", "gles"] }
+sinter-kit-ui = { path = "../sinter-kit-ui", optional = true }
+sinter-kit-wgpu = { path = "../sinter-kit-wgpu", optional = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = { version = "0.2", optional = true }
+sinter-kit-web = { path = "../sinter-kit-web", optional = true }

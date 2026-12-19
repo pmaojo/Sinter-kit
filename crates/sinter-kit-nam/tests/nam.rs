@@ -43,11 +43,19 @@ fn modelos_locales_renderizan_si_existen() {
     // Modelos reales opcionales: SINTER_KIT_NAM_DIR apunta a una carpeta
     // con egipt_output.nam y 6505/Boosted-6505+-A2-Chugs-FullRig.nam.
     // Sin la variable (CI, clon público) el test se salta.
-    let Ok(dir) = std::env::var("SINTER_KIT_NAM_DIR") else { return };
+    let Ok(dir) = std::env::var("SINTER_KIT_NAM_DIR") else {
+        return;
+    };
     for (path, quality) in [
         (format!("{dir}/egipt_output.nam"), 1.0),
-        (format!("{dir}/6505/Boosted-6505+-A2-Chugs-FullRig.nam"), 0.0),
-        (format!("{dir}/6505/Boosted-6505+-A2-Chugs-FullRig.nam"), 1.0),
+        (
+            format!("{dir}/6505/Boosted-6505+-A2-Chugs-FullRig.nam"),
+            0.0,
+        ),
+        (
+            format!("{dir}/6505/Boosted-6505+-A2-Chugs-FullRig.nam"),
+            1.0,
+        ),
     ] {
         if !std::path::Path::new(&path).exists() {
             continue;
@@ -69,7 +77,9 @@ fn modelos_locales_renderizan_si_existen() {
 
 #[test]
 fn referencia_egipt_correlaciona() {
-    let Ok(dir) = std::env::var("SINTER_KIT_NAM_DIR") else { return };
+    let Ok(dir) = std::env::var("SINTER_KIT_NAM_DIR") else {
+        return;
+    };
     let read = |name: &str| -> Vec<f32> {
         let bytes = std::fs::read(format!("{dir}/{name}")).unwrap();
         bytes[44..]

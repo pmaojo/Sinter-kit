@@ -1,0 +1,16 @@
+[package]
+name = "sinter-kit-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Toolset de compilación de Sinter Kit: new, build y package a standalone/CLAP/VST3/web"
+
+[[bin]]
+name = "sinter-kit"
+path = "src/main.rs"
+
+[dependencies]
+# zip 4.6.1 (MIT), solo deflate: empaquetar artefactos sin depender
+# de un `zip` del sistema.
+zip = { version = "4", default-features = false, features = ["deflate"] }

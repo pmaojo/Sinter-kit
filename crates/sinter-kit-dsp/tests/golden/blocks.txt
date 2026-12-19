@@ -1,0 +1,19 @@
+f2801aecc905c06f	oscillator saw
+8ca7fa838cfc7f9e	subtractive
+7b32d8a8633acc9c	subtractive drift
+8dcd454ec46cf518	fm
+c403d41d994f1a3b	fm oversampled 4x
+6ce1730e338f7be2	wavetable
+9a938a912df4d61f	wavetable oversampled 4x
+430fee8e7d418260	phase distortion
+56ac9a91851811be	phase distortion oversampled 4x
+343c764937012894	additive
+d2db8a717193f048	granular
+c02082bf8a3e9b1b	karplus
+7a468fadcf6d22cf	tube
+a60494eb5acf0400	membrane
+c5cb6f73053808cb	drums
+9154aa21bc044e4b	drive off
+526a79cf7153d41a	drive 2x
+402911ba7930071c	drive 4x
+36704015d850eb11	drive 8x

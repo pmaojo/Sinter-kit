@@ -8,12 +8,13 @@ description = "Shared zero-allocation DSP primitives: ZDF/TPT filters, ADAA wave
 
 [features]
 default = ["std"]
-std = []
+std = ["dep:sinter-kit-synth-api"]
 
 [dependencies]
 libm.workspace = true
+# Solo para `ParamSmoother` en los bloques (feature std); el núcleo no_std no lo arrastra.
+sinter-kit-synth-api = { path = "../sinter-kit-synth-api", optional = true }
 
 
 [dev-dependencies]
-sinter-kit-synth-api = { path = "../sinter-kit-synth-api" }
 sinter-kit-logic = { path = "../sinter-kit-logic" }

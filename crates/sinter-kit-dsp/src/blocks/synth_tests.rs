@@ -169,3 +169,73 @@ fn phase_distortion_amount_changes_timbre() {
     let diff: f32 = pure.iter().zip(&warped).map(|(a, b)| (a - b).abs()).sum();
     assert!(diff > 20.0, "amount debe deformar: {diff}");
 }
+
+#[test]
+fn drift_detunes_only_when_amount_raised() {
+    let render = |amount: f32, voice_id: usize| {
+        let mut v = SynthVoice::new(Wave::Saw);
+        v.set_voice_id(voice_id);
+        v.drift_amount = amount;
+        v.osc.freq = 440.0;
+        v.snap_params();
+        (0..24_000).map(|_| v.process(SR)).collect::<Vec<_>>()
+    };
+    // Sin drift, la identidad de voz no cambia ni una muestra.
+    assert_eq!(render(0.0, 1), render(0.0, 7));
+    // Con drift, cada voz desafina a su manera pero sigue sonando acotada.
+    let a = render(1.0, 1);
+    let b = render(1.0, 7);
+    assert_sounds(&a);
+    let diff: f32 = a.iter().zip(&b).map(|(x, y)| (x - y).abs()).sum();
+    assert!(diff > 1.0, "drift por voz debe diferir: {diff}");
+}
+
+#[test]
+fn parameter_moves_smooth_and_snap_is_immediate() {
+    // Salto de gain con la nota sonando: suavizado = sin escalón brusco.
+    let max_delta = |snap: bool| {
+        let mut v = FmVoice::new();
+        v.gain = 0.0;
+        v.note_on(440.0);
+        for _ in 0..4_800 {
+            v.process(SR);
+        }
+        v.gain = 1.0;
+        if snap {
+            v.snap_params();
+        }
+        let mut prev = v.process(SR);
+        let mut worst = 0.0f32;
+        for _ in 0..4_800 {
+            let y = v.process(SR);
+            worst = worst.max((y - prev).abs());
+            prev = y;
+        }
+        worst
+    };
+    let smoothed = max_delta(false);
+    let snapped = max_delta(true);
+    assert!(
+        smoothed < snapped * 0.7,
+        "suavizado {smoothed} debe recortar el escalón de snap {snapped}"
+    );
+}
+
+#[test]
+fn oversampled_voices_sound_and_declare_latency() {
+    for factor in [
+        crate::OversampleFactor::X2,
+        crate::OversampleFactor::X4,
+        crate::OversampleFactor::X8,
+    ] {
+        let mut v = FmVoice::new();
+        v.set_oversample(factor);
+        assert_eq!(v.latency_samples(), factor.latency_samples());
+        v.note_on(880.0);
+        let out: Vec<f32> = (0..24_000).map(|_| v.process(SR)).collect();
+        assert_sounds(&out);
+    }
+    let drive = Drive::new();
+    assert_eq!(drive.oversample(), crate::OversampleFactor::X2);
+    assert_eq!(drive.latency_samples(), 31);
+}

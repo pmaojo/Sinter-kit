@@ -2,23 +2,26 @@
 //! chorus, compresor y reproductor de muestra. Sin asignar en `process`:
 //! los buffers se reservan en `new`/`prepare`.
 
-use crate::{poly_blep, ZdfLadder};
-
 mod additive;
+mod common;
+mod drive;
 mod drums;
 mod env;
 mod fm;
 mod fx;
 mod granular;
+mod osc;
 mod pd;
 mod physical;
 mod wavetable;
 pub use additive::{AdditiveVoice, PARTIALS};
+pub use drive::Drive;
 pub use drums::DrumSynth;
 pub use env::Adsr;
 pub use fm::{FmAlgorithm, FmOperator, FmVoice};
 pub use fx::{Chorus, Compressor, Delay, Reverb};
 pub use granular::GranularVoice;
+pub use osc::{Oscillator, SynthVoice, Wave};
 pub use pd::PhaseDistortionVoice;
 pub use physical::{KarplusString, Membrane, Tube};
 pub use wavetable::{Wavetable, WavetableVoice, WT_FRAMES, WT_LEN};
@@ -26,58 +29,6 @@ pub use wavetable::{Wavetable, WavetableVoice, WT_FRAMES, WT_LEN};
 #[cfg(test)]
 #[path = "synth_tests.rs"]
 mod synth_tests;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Wave {
-    Sine,
-    Saw,
-    Square,
-    Triangle,
-}
-
-/// Oscilador con PolyBLEP en sierra/cuadrada.
-#[derive(Debug, Clone)]
-pub struct Oscillator {
-    pub wave: Wave,
-    phase: f32,
-    pub freq: f32,
-    pub pulse_width: f32,
-}
-impl Oscillator {
-    #[must_use]
-    pub fn new(wave: Wave) -> Self {
-        Self {
-            wave,
-            phase: 0.0,
-            freq: 440.0,
-            pulse_width: 0.5,
-        }
-    }
-    pub fn reset(&mut self) {
-        self.phase = 0.0;
-    }
-    pub fn process(&mut self, sample_rate: f32) -> f32 {
-        let dt = (self.freq / sample_rate).clamp(0.0, 0.49);
-        let p = self.phase;
-        let mut out = match self.wave {
-            Wave::Sine => libm::sinf(2.0 * core::f32::consts::PI * p),
-            Wave::Saw => 2.0 * p - 1.0 - poly_blep(p, dt),
-            Wave::Square => {
-                let pw = self.pulse_width.clamp(0.05, 0.95);
-                let mut v = if p < pw { 1.0 } else { -1.0 };
-                v += poly_blep(p, dt);
-                v -= poly_blep((p - pw).rem_euclid(1.0), dt);
-                v
-            }
-            Wave::Triangle => 1.0 - 4.0 * (p - 0.5).abs(),
-        };
-        if !out.is_finite() {
-            out = 0.0;
-        }
-        self.phase = (p + dt).rem_euclid(1.0);
-        out
-    }
-}
 
 /// Ruido blanco/rosa determinista (xorshift, sin asignar).
 #[derive(Debug, Clone)]
@@ -182,34 +133,5 @@ impl SamplePlayer {
         let b = self.data[(i + 1).min(self.data.len() - 1)];
         self.pos += ratio.max(0.01);
         (a + (b - a) * frac) * self.gain
-    }
-}
-
-/// Voz de sinte lista para componer: oscilador → ladder → VCA.
-#[derive(Debug, Clone)]
-pub struct SynthVoice {
-    pub osc: Oscillator,
-    pub filter: ZdfLadder,
-    pub vca: Vca,
-    pub cutoff: f32,
-    pub resonance: f32,
-}
-impl SynthVoice {
-    #[must_use]
-    pub fn new(wave: Wave) -> Self {
-        Self {
-            osc: Oscillator::new(wave),
-            filter: ZdfLadder::new(),
-            vca: Vca::new(),
-            cutoff: 2_000.0,
-            resonance: 0.3,
-        }
-    }
-    pub fn process(&mut self, sample_rate: f32) -> f32 {
-        let raw = self.osc.process(sample_rate);
-        let filtered = self
-            .filter
-            .process_lp24(raw, self.cutoff, self.resonance, sample_rate);
-        self.vca.process(filtered)
     }
 }

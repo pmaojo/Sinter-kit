@@ -8,6 +8,27 @@ once the API stabilises — 0.x may still break.
 
 ### Added
 
+- **Host layer and compilation toolset**: `sinter-kit-host` with the
+  `ExportableInstrument` contract (audio in/out, MIDI, named parameters,
+  state save/load) and adapters for standalone (cpal + midir + wgpu
+  panel), CLAP/VST3 (nice-plug, dynamic parameters) and web/WASM
+  (wasm-bindgen + Canvas2D panel); `sinter-kit` CLI with `new`,
+  `build --target standalone|clap|vst3|web` and `package` (zip).
+  Template instrument is exportable. Honest verification matrix in
+  `docs/exporting.md` (no real DAW/GPU/browser tested yet).
+
+- **Oversampling, golden renders, drift**: polyphase 2×/4×/8× oversampler
+  (half-band Kaiser ~90 dB, declared latency, no allocation) as a quality
+  option on the new `Drive` block (2× default) and FM/wavetable/
+  phase-distortion voices (off default); golden render fingerprints in
+  `sinter-kit-synth-api` (`UPDATE_GOLDEN=1` to regenerate) with reference
+  hashes for every synthesis block; analog drift (`drift_amount`, exact
+  tuning at 0) and parameter smoothing with preset snap on oscillator,
+  `SynthVoice`, FM, wavetable, phase-distortion and additive voices;
+  deterministic factory-preset generation (`presetgen`). Measured alias:
+  hard drive −25.7 dB → −47.9 dB at 2×, FM −4.9 dB → −20.0 dB at 4×
+  (`oversample_bench` example).
+
 - **DSP/logic blocks**: composable `blocks` in `sinter-kit-dsp`
   (PolyBLEP oscillator, white/pink noise, smoothed VCA, stereo delay,
   Freeverb-style reverb, chorus, feed-forward compressor, sample player,

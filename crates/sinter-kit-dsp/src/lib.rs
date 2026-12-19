@@ -27,6 +27,7 @@
 pub mod blocks;
 pub mod drift;
 pub mod filters;
+pub mod oversample;
 pub mod waveshape;
 
 /// Offline loudness/spectrum analysis (allocates; never call it from the audio thread).
@@ -35,16 +36,20 @@ pub mod analysis;
 
 #[cfg(feature = "std")]
 pub use blocks::{
-    AdditiveVoice, Adsr, Chorus, Compressor, Delay, DrumSynth, FmAlgorithm, FmOperator, FmVoice,
-    GranularVoice, KarplusString, Membrane, Noise, Oscillator, PhaseDistortionVoice, Reverb,
-    SamplePlayer, SynthVoice, Tube, Vca, Wave, Wavetable, WavetableVoice, PARTIALS, WT_FRAMES,
-    WT_LEN,
+    AdditiveVoice, Adsr, Chorus, Compressor, Delay, Drive, DrumSynth, FmAlgorithm, FmOperator,
+    FmVoice, GranularVoice, KarplusString, Membrane, Noise, Oscillator, PhaseDistortionVoice,
+    Reverb, SamplePlayer, SynthVoice, Tube, Vca, Wave, Wavetable, WavetableVoice, PARTIALS,
+    WT_FRAMES, WT_LEN,
 };
 pub use drift::{
     slow_drift_cutoff_mult, slow_drift_pitch_mult, SlowDrift, VoiceDrift, SLOW_DRIFT_MAX_CENTS,
     SLOW_DRIFT_MAX_CUTOFF,
 };
 pub use filters::{ZdfLadder, ZdfSvf};
+pub use oversample::{
+    AlignDelay, Decimator2x, DynOversampler, OversampleFactor, Oversampler, Oversampler2x,
+    Oversampler4x, Oversampler8x,
+};
 pub use waveshape::{
     fast_tanh, fast_tanh_precise, hermite4, poly_blamp, poly_blep, AdaaAsymTube, AdaaSoftClip,
     AdaaTanh, ComplexRotator,
