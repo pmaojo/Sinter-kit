@@ -182,6 +182,8 @@ pub enum ComponentKind {
     EqCurve,
     /// Barra de transporte DAW; documento en `Component::editor`.
     TransportBar,
+    /// Patchbay de cables entre jacks; documento en `Component::editor`.
+    PatchBay,
 }
 
 /// Un componente declarado: identidad, etiqueta, binding y valor.
@@ -221,6 +223,7 @@ impl Component {
             ComponentKind::Envelope => Some(EditorDoc::Envelope(Default::default())),
             ComponentKind::EqCurve => Some(EditorDoc::Eq(Default::default())),
             ComponentKind::TransportBar => Some(EditorDoc::Transport(Default::default())),
+            ComponentKind::PatchBay => Some(EditorDoc::PatchBay(Default::default())),
             _ => None,
         };
         let rest = match kind {
@@ -284,6 +287,7 @@ impl Component {
             ComponentKind::Envelope => (430.0, 300.0),
             ComponentKind::EqCurve => (430.0, 300.0),
             ComponentKind::TransportBar => (1040.0, 116.0),
+            ComponentKind::PatchBay => (1040.0, 520.0),
         }
     }
     /// Ángulo del indicador de knob: -135°..=+135°.

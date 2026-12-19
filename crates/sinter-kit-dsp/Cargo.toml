@@ -16,3 +16,4 @@ libm.workspace = true
 
 [dev-dependencies]
 sinter-kit-synth-api = { path = "../sinter-kit-synth-api" }
+sinter-kit-logic = { path = "../sinter-kit-logic" }

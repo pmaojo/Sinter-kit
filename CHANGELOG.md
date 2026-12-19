@@ -8,6 +8,14 @@ once the API stabilises — 0.x may still break.
 
 ### Added
 
+- **DSP/logic blocks**: composable `blocks` in `sinter-kit-dsp`
+  (PolyBLEP oscillator, white/pink noise, smoothed VCA, stereo delay,
+  Freeverb-style reverb, chorus, feed-forward compressor, sample player,
+  `SynthVoice`) and `sequencer` in `sinter-kit-logic` (step sequencer
+  with probability/swing, Euclidean patterns, arpeggiator, scales with
+  quantize/degrees, clock divider). No allocation in `process`.
+  Example `blocks_synth`; gap inventory in `spec/blocks-backlog.md`.
+
 - **Transport bar**: `transport_bar` component in `sinter-kit-ui` over
   the logic layer's `Transport`/`Tempo`/`TapTempo` — play/stop/record
   with record-arm blink in the model, bar.beat.sixteenth LCD, BPM field

@@ -14,3 +14,8 @@ serde_yaml = "0.9"
 
 # La semántica de nota vive en la capa de lógica; la UI la re-exporta.
 sinter-kit-logic = { path = "../sinter-kit-logic" }
+
+[dev-dependencies]
+# Solo para el test de mapeo patchbay → grafo; la UI no depende del grafo
+# en runtime (las aristas salen como pares módulo → módulo).
+sinter-kit-graph = { path = "../sinter-kit-graph" }

@@ -23,6 +23,8 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "std")]
+pub mod blocks;
 pub mod drift;
 pub mod filters;
 pub mod waveshape;
@@ -31,6 +33,13 @@ pub mod waveshape;
 #[cfg(feature = "std")]
 pub mod analysis;
 
+#[cfg(feature = "std")]
+pub use blocks::{
+    AdditiveVoice, Adsr, Chorus, Compressor, Delay, DrumSynth, FmAlgorithm, FmOperator, FmVoice,
+    GranularVoice, KarplusString, Membrane, Noise, Oscillator, PhaseDistortionVoice, Reverb,
+    SamplePlayer, SynthVoice, Tube, Vca, Wave, Wavetable, WavetableVoice, PARTIALS, WT_FRAMES,
+    WT_LEN,
+};
 pub use drift::{
     slow_drift_cutoff_mult, slow_drift_pitch_mult, SlowDrift, VoiceDrift, SLOW_DRIFT_MAX_CENTS,
     SLOW_DRIFT_MAX_CUTOFF,

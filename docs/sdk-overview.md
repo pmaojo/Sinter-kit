@@ -18,11 +18,11 @@ lo reproduce.
 | Capa | Crates / paquetes | Qué da |
 |---|---|---|
 | Contratos de audio | `sinter-kit-synth-api`, `sinter-kit-module-sdk`, `sinter-kit-protocol` | `SynthEngine` segregado, eventos genéricos, descriptores, módulos `no_std` |
-| DSP | `sinter-kit-dsp` | Filtros ZDF, waveshapers ADAA, osciladores, análisis offline |
+| DSP | `sinter-kit-dsp` | Filtros ZDF, waveshapers ADAA, bloques componibles (oscilador, ruido, VCA, delay, reverb, chorus, compresor, sample player), análisis offline |
 | NAM | `sinter-kit-nam` | Modelos `.nam` WaveNet A2/A2-Lite, SlimmableContainer y LSTM; efecto RT sin asignar, gains y bypass |
 | Motor | `sinter-kit-engine` | Host fino con registro abierto `Box<dyn SynthEngine>`, mezcla sin asignar |
 | Grafo | `sinter-kit-graph` | Grafo declarado, validación y plan topológico |
-| Lógica | `sinter-kit-logic` | Proyecto serializable, transporte, tiempo musical, MIDI/learn, undo con coalescencia, persistencia JSON/YAML versionada |
+| Lógica | `sinter-kit-logic` | Proyecto serializable, transporte, tiempo musical, MIDI/learn, undo con coalescencia, persistencia JSON/YAML versionada, secuenciador/euclídeo/arpegiador/escalas/divisor de reloj |
 | Componentes | `sinter-kit-ui` | Knobs, faders, VU con balística, temas, gesto, display list, DSL/YAML, SVG |
 | Renderers | `sinter-kit-wgpu`, `sinter-kit-web` + `packages/react` | wgpu nativo; WASM+Canvas2D con carcasa React fina |
 | Carcasas | ejemplo `panel_winit`, plantilla `templates/instrument-app` | winit standalone hoy; plugin (baseview) y Tauri como adaptadores |

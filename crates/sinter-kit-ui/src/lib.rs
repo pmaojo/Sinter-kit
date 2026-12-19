@@ -32,6 +32,8 @@ pub mod draw_mixer;
 mod draw_mixer_fader;
 pub mod draw_pads;
 pub mod draw_panel;
+pub mod draw_patchbay;
+mod draw_patchbay_parts;
 pub mod draw_piano_roll;
 pub mod draw_rocker;
 pub mod draw_rotary;
@@ -57,6 +59,10 @@ mod interactive_input;
 pub mod mixer;
 pub mod panel;
 pub mod param;
+pub mod patchbay;
+mod patchbay_geom;
+mod patchbay_graph;
+mod patchbay_input;
 pub mod piano_roll;
 pub mod svg;
 pub mod svg_pattern;
@@ -68,6 +74,7 @@ pub mod waveform;
 pub mod yaml;
 mod yaml_curves;
 mod yaml_editors;
+mod yaml_patchbay;
 mod yaml_transport;
 
 pub use component::{Component, ComponentKind, FaderModel, KnobModel, RockerModel};
@@ -78,6 +85,9 @@ pub use eq::{BandKind, EqBand, EqDoc};
 pub use interactive::{PanelController, PanelEvent};
 pub use mixer::{ChannelStrip, StripControl};
 pub use panel::Panel;
+pub use patchbay::{
+    PatchBayDoc, PatchCable, PatchGhost, PatchModule, PatchPort, PortDir, SignalKind,
+};
 pub use piano_roll::{Note, PianoRollDoc};
 pub use theme::Theme;
 pub use timeline::{Clip, TimelineDoc, Track};

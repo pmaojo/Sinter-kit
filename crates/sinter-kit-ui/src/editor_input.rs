@@ -46,6 +46,12 @@ pub(crate) enum EditorDrag {
         start_y: f32,
         start_bpm: f64,
     },
+    /// Cable fantasma del patchbay siguiendo al puntero.
+    PatchGhost,
+    /// Cuerpo de cable agarrado (selección / arrancar).
+    PatchCable {
+        idx: usize,
+    },
 }
 
 const EDGE_PX: f32 = 7.0;
@@ -71,6 +77,9 @@ impl PanelController {
         now_ms: u64,
     ) -> Option<Vec<PanelEvent>> {
         if let Some(events) = self.transport_pointer_down(id, cell, x, y, now_ms) {
+            return Some(events);
+        }
+        if let Some(events) = self.patch_pointer_down(id, cell, x, y) {
             return Some(events);
         }
         if matches!(
@@ -174,6 +183,9 @@ impl PanelController {
         fine: bool,
     ) -> Option<Vec<PanelEvent>> {
         if let Some(events) = self.transport_pointer_move(id, y, fine) {
+            return Some(events);
+        }
+        if let Some(events) = self.patch_pointer_move(id, cell, x, y) {
             return Some(events);
         }
         let drag = self.editor_drag?;

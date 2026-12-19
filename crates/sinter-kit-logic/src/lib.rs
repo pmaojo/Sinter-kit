@@ -17,6 +17,7 @@
 pub mod document;
 pub mod midi;
 pub mod persist;
+pub mod sequencer;
 pub mod time;
 pub mod transport;
 pub mod undo;
@@ -24,6 +25,9 @@ pub mod undo;
 pub use document::{AutomationLane, AutomationPoint, Clip, Note, Project, Track};
 pub use midi::{MidiLearn, MidiMessage, MidiRoute};
 pub use persist::{load_json, load_yaml, save_json, save_yaml, PersistError, SCHEMA};
+pub use sequencer::{
+    euclidean, note_freq, ArpMode, Arpeggiator, ClockDivider, Scale, Step, StepSequencer,
+};
 pub use time::{LoopRegion, MusicalPosition, TapTempo, Tempo, TimeSignature};
 pub use transport::{Transport, TransportState};
 pub use undo::{Command, History};

@@ -117,6 +117,10 @@ macro_rules! panel_row {
         $r.transport_bar(stringify!($id), Default::default());
         $crate::panel_attrs!($r, $($rest)*);
     };
+    ($r:expr, patchbay $id:ident $($rest:tt)*) => {
+        $r.patchbay(stringify!($id), Default::default());
+        $crate::panel_attrs!($r, $($rest)*);
+    };
 }
 
 /// Interno: atributos `label/bind/value/value_r` hasta el `;`.

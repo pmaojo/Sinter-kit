@@ -64,7 +64,7 @@ usa en varias superficies; P3 = nicho de instrumento concreto.
 | Drawbars de órgano | faceplate/extras DrawbarBank | No | P2 | Faders invertidos con pies 16'–1', presets |
 | Joystick vectorial | extras JoystickPad | Parcial (XY) | P2 | Retorno a centro, mezcla de 4 fuentes |
 | Matriz de pines tipo Synthi | extras SynthiMatrix | No | P3 | Rejilla de conexiones con pines |
-| Patchbay de cables | PatchBay 1.123 | No | P1 | Cables Bézier arrastrables entre jacks, colores |
+| Patchbay de cables | PatchBay 1.123 | Sí (2026-12-19) | P1 | Cables Bézier con catenaria, tipos audio/cv/gate/midi, fantasma, Delete, aristas al grafo; demo/panel-patchbay.png |
 | Displays de instrumento (CS80, Fairlight, Mellotron, west coast, wavetable, vocoder spectrum, sampler scope, sub scope) | faceplate/displays 966 | Parcial (LCD/onda) | P2 | Osciloscopio, espectro, wavetable 3D, scope XY |
 | Diagrama de algoritmo FM + EG graph + scaling graph | faceplate/dx7 | Parcial (AHDSR) | P3 | Grafo de operadores, curvas por operador |
 | Pads de drum synth / sampler con forma de onda por pad | DrumSamplerView | Parcial (pad) | P2 | Mini onda dentro del pad, choke groups |
@@ -91,7 +91,7 @@ usa en varias superficies; P3 = nicho de instrumento concreto.
 
 El kit cubre bien la capa hardware (controles y editores). Los huecos que
 bloquean migrar Sinter Studio son de capa aplicación: transporte completo,
-clips de sesión, automation lanes, tarjeta de dispositivo, patchbay de
-cables, navegador/presets, menú contextual, diálogos, dropdown y campo
+clips de sesión, automation lanes, tarjeta de dispositivo,
+navegador/presets, menú contextual, diálogos, dropdown y campo
 numérico. Después vienen lane de velocidad, drawbars, joystick y displays
 de instrumento. Lo demás es nicho por instrumento.

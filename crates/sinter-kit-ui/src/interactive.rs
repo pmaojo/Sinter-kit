@@ -239,6 +239,7 @@ impl PanelController {
     }
     pub fn pointer_move(&mut self, x: f32, y: f32, fine: bool) -> Vec<PanelEvent> {
         let Some(id) = self.drag_id.clone() else {
+            self.patch_hover(x, y);
             return Vec::new();
         };
         if self.editor_drag.is_some() {
@@ -288,6 +289,7 @@ impl PanelController {
             return Vec::new();
         };
         self.editor_drag = None;
+        self.patch_cancel(&id);
         let (_, start) = self.drag.cancel();
         self.set_value(&id, start, GesturePhase::Cancel)
             .into_iter()

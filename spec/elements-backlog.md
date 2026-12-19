@@ -8,7 +8,10 @@ documento y gesto, 2026-12-19), membrana táctil sellada con LED y
 selector con enclavamiento (botones clásicos completos, 2026-12-19),
 mixer strip completa, envolvente AHDSR y curva EQ paramétrica con
 respuesta biquad real (2026-12-19, demo/panel-mixer.png), barra de
-transporte completa (2026-12-19, demo/panel-transport.png).
+transporte completa (2026-12-19, demo/panel-transport.png),
+patchbay de cables arrastrables entre jacks con tipos de señal
+(audio/cv/gate/midi), fantasma, selección/Delete y mapeo a aristas de
+`sinter-kit-graph` (2026-12-19, demo/panel-patchbay.png).
 
 Backlog por prioridad (superficies de Sinter Studio y SDK de DAW):
 1. Matriz de modulación (fuente x destino).
@@ -18,7 +21,6 @@ Backlog por prioridad (superficies de Sinter Studio y SDK de DAW):
 5. Display 7 segmentos y OLED gráfico.
 6. Encoder endless con anillo LED.
 7. Selector de onda dibujada (wavetable mini).
-8. Cable de patchbay arrastrable entre jacks.
 
 ## Botones clásicos (referencia de Pelayo, 2026-12-19)
 
@@ -52,6 +54,6 @@ peak hold y LED de limiter, posición editable por arrastre/teclado,
 entrada numérica tecleada del BPM, atajos globales de transporte,
 undo/redo/panic/ayuda/proyectos/MIDI y toggles de automation rec,
 MIDI learn y eco. El resto de P1 de capa aplicación (clips de sesión,
-automation lanes, tarjeta de dispositivo, patchbay, navegador/presets,
+automation lanes, tarjeta de dispositivo, navegador/presets,
 menú contextual, diálogos, dropdown y campo numérico genérico) sigue
 en `spec/sinter-daw-elements.md`.

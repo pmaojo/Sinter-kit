@@ -12,6 +12,7 @@ use crate::draw_keys::{draw_piano, draw_wheel};
 use crate::draw_knob::draw_knob;
 use crate::draw_mixer::draw_mixer_strip;
 use crate::draw_pads::{draw_hslider, draw_pad, draw_xy_pad};
+use crate::draw_patchbay::draw_patchbay;
 use crate::draw_piano_roll::draw_piano_roll;
 use crate::draw_rocker::draw_rocker;
 use crate::draw_switches::{draw_bat_toggle, draw_jack, draw_led, draw_rotary_switch};
@@ -252,6 +253,7 @@ pub fn draw_panel(panel: &Panel, theme: &Theme) -> DisplayList {
             ComponentKind::Envelope => draw_envelope(theme, *cell, comp),
             ComponentKind::EqCurve => draw_eq(theme, *cell, comp),
             ComponentKind::TransportBar => draw_transport_bar(theme, *cell, comp),
+            ComponentKind::PatchBay => draw_patchbay(theme, *cell, comp),
         };
         dl.push(Shape::Layer {
             id: comp.id.clone(),

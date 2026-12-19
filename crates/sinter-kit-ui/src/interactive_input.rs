@@ -10,6 +10,18 @@ impl PanelController {
         let Some(id) = self.drag_id.take() else {
             return Vec::new();
         };
+        if matches!(
+            self.editor_drag,
+            Some(
+                crate::editor_input::EditorDrag::PatchGhost
+                    | crate::editor_input::EditorDrag::PatchCable { .. }
+            )
+        ) {
+            self.drag.end();
+            if let Some(events) = self.patch_pointer_up(&id) {
+                return events;
+            }
+        }
         if self.editor_drag.take().is_some() {
             self.dirty = true;
             let value = self.panel.get_mut(&id).map_or(0.5, |c| c.value);
@@ -79,6 +91,7 @@ impl PanelController {
                     | ComponentKind::Pad(_)
                     | ComponentKind::StepRow
                     | ComponentKind::Piano
+                    | ComponentKind::PatchBay
             )
         ) {
             return Vec::new();
@@ -112,6 +125,7 @@ impl PanelController {
                 Some(crate::editors::EditorDoc::Timeline(doc)) => {
                     doc.selected.is_some_and(|(t, c)| doc.delete_clip(t, c))
                 }
+                Some(crate::editors::EditorDoc::PatchBay(doc)) => doc.remove_selected(),
                 _ => false,
             };
             if deleted {

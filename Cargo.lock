@@ -1549,6 +1549,7 @@ name = "sinter-kit-dsp"
 version = "0.1.0"
 dependencies = [
  "libm",
+ "sinter-kit-logic",
  "sinter-kit-synth-api",
 ]
 
@@ -1614,6 +1615,7 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde_yaml",
+ "sinter-kit-graph",
  "sinter-kit-logic",
 ]
 

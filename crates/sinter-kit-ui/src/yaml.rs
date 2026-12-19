@@ -171,11 +171,12 @@ fn convert(doc: &ComponentDoc) -> Result<Component, String> {
         "envelope" => ComponentKind::Envelope,
         "eq_curve" => ComponentKind::EqCurve,
         "transport_bar" => ComponentKind::TransportBar,
+        "patchbay" => ComponentKind::PatchBay,
         other => {
             return Err(format!(
                 "'{}': tipo desconocido '{other}' (knob|fader|vu_twin|button|rocker|led|\
                  led_button|bat_toggle|membrane_button|latching_button|rotary_switch|jack|banana_jack|lcd|pad|step_row|xy_pad|\
-                 hslider|led_meter|piano|pitch_bend|mod_wheel|piano_roll|timeline|waveform|mixer_strip|envelope|eq_curve|transport_bar)",
+                 hslider|led_meter|piano|pitch_bend|mod_wheel|piano_roll|timeline|waveform|mixer_strip|envelope|eq_curve|transport_bar|patchbay)",
                 doc.id
             ))
         }
@@ -203,7 +204,9 @@ fn convert(doc: &ComponentDoc) -> Result<Component, String> {
     if let Some(aux) = doc.aux {
         comp.aux = aux.clamp(0.0, 1.0);
     }
-    if let Some(editor) = crate::yaml_editors::build_editor(&doc.kind, &doc.editor) {
+    if let Some(editor) = crate::yaml_editors::build_editor(&doc.kind, &doc.editor)
+        .map_err(|e| format!("'{}': {e}", doc.id))?
+    {
         comp.editor = Some(editor);
     }
     Ok(comp)

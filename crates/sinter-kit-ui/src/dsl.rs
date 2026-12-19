@@ -165,6 +165,11 @@ impl RowBuilder {
         self.last().editor = Some(crate::editors::EditorDoc::Transport(doc));
         self
     }
+    pub fn patchbay(&mut self, id: &str, doc: crate::patchbay::PatchBayDoc) -> &mut Self {
+        self.add(id, ComponentKind::PatchBay);
+        self.last().editor = Some(crate::editors::EditorDoc::PatchBay(doc));
+        self
+    }
     /// Playhead/peak del último componente (StepRow/LedMeter).
     pub fn aux(&mut self, aux: f32) -> &mut Self {
         self.last().aux = aux.clamp(0.0, 1.0);

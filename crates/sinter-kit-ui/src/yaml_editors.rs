@@ -7,6 +7,7 @@ use crate::piano_roll::{Note, PianoRollDoc};
 use crate::timeline::{Clip, TimelineDoc, Track};
 use crate::waveform::{synthetic_loop, WaveformDoc};
 use crate::yaml_curves::{build_curve, BandDoc, ChannelDoc, EnvelopeFields};
+use crate::yaml_patchbay::PatchBayFields;
 use crate::yaml_transport::TransportFields;
 use serde::Deserialize;
 
@@ -98,6 +99,8 @@ pub struct EditorFields {
     pub bands: Vec<BandDoc>,
     #[serde(default)]
     pub transport: Option<TransportFields>,
+    #[serde(default)]
+    pub patchbay: Option<PatchBayFields>,
 }
 
 fn hex(value: &Option<String>, fallback: Color) -> Color {
@@ -108,9 +111,8 @@ fn hex(value: &Option<String>, fallback: Color) -> Color {
 }
 
 /// Construye el documento según el kind; `None` si no es editor.
-#[must_use]
-pub fn build_editor(kind: &str, fields: &EditorFields) -> Option<EditorDoc> {
-    match kind {
+pub fn build_editor(kind: &str, fields: &EditorFields) -> Result<Option<EditorDoc>, String> {
+    Ok(match kind {
         "piano_roll" => {
             let mut doc = PianoRollDoc::new(
                 fields.low_midi.unwrap_or(48),
@@ -197,6 +199,9 @@ pub fn build_editor(kind: &str, fields: &EditorFields) -> Option<EditorDoc> {
         "transport_bar" => Some(crate::yaml_transport::build_transport(
             fields.transport.as_ref(),
         )),
+        "patchbay" => {
+            return crate::yaml_patchbay::build_patchbay(fields.patchbay.as_ref()).map(Some)
+        }
         _ => None,
-    }
+    })
 }

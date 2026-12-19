@@ -5,6 +5,7 @@
 use crate::envelope::EnvelopeDoc;
 use crate::eq::EqDoc;
 use crate::mixer::ChannelStrip;
+use crate::patchbay::PatchBayDoc;
 use crate::piano_roll::PianoRollDoc;
 use crate::timeline::TimelineDoc;
 use crate::transport_bar::TransportBarDoc;
@@ -20,6 +21,7 @@ pub enum EditorDoc {
     Envelope(EnvelopeDoc),
     Eq(EqDoc),
     Transport(TransportBarDoc),
+    PatchBay(PatchBayDoc),
 }
 
 /// Vista horizontal en beats: scroll, zoom y rejilla de snap.
