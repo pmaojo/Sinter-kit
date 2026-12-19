@@ -9,6 +9,7 @@ members = [
     "crates/sinter-kit-ui",
     "crates/sinter-kit-graph",
     "crates/sinter-kit-logic",
+    "crates/sinter-kit-nam",
     "crates/sinter-kit-wgpu",
     "crates/sinter-kit-web",
     "templates/instrument-app",

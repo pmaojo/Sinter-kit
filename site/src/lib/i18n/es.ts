@@ -21,7 +21,7 @@ export const es: Messages = {
     },
     {
       name: 'Audio',
-      text: 'Contratos de instrumento, primitivas DSP, un motor fino con registro abierto y un grafo de audio declarado que se valida antes de sonar. Nada asigna memoria en el hilo de audio.',
+      text: 'Contratos de instrumento, primitivas DSP, un motor fino con registro abierto, un grafo de audio declarado que se valida antes de sonar e inferencia NAM (WaveNet A2, SlimmableContainer, LSTM) como efecto en tiempo real. Nada asigna memoria en el hilo de audio.',
     },
     {
       name: 'Lógica',
@@ -46,5 +46,5 @@ export const es: Messages = {
   declareNote2:
     'Empieza por la plantilla de instrumento (cargo run -p instrument-app): un monosinte real cuyo panel YAML alimenta sus parámetros, con render de audio y panel sin ventana. Los ejemplos cubren DSL, YAML, catálogo de knobs, botones, editores, mixer, temas, componentes personalizados, grafo offline y round-trip de proyecto.',
   footer:
-    'Código temprano, versión 0.1.0: las API aún no son estables. 189 tests en verde en diez crates. Licencia dual MIT OR Apache-2.0.',
+    'Código temprano, versión 0.1.0: las API aún no son estables. 193 tests en verde en once crates. Licencia dual MIT OR Apache-2.0.',
 };

@@ -1587,6 +1587,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "sinter-kit-nam"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "sinter-kit-synth-api",
+]
+
+[[package]]
 name = "sinter-kit-protocol"
 version = "0.1.0"
 dependencies = [

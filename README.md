@@ -15,8 +15,10 @@ The SDK has three areas, plus hosts and tools around them:
 
 - **UI** — components, themes, gesture, and a display list that SVG,
   wgpu, and WASM/Canvas2D render the same way.
-- **Audio** — instrument contracts, DSP primitives, a thin engine, and a
-  declared audio graph.
+- **Audio** — instrument contracts, DSP primitives, a thin engine, a
+  declared audio graph, and NAM (Neural Amp Modeler) inference:
+  WaveNet A2/A2-Lite, SlimmableContainer and LSTM `.nam` models as a
+  real-time effect that allocates nothing in `process`.
 - **Logic** — the part that neither draws nor sounds: musical time,
   transport, a serializable project document, MIDI routing and learn,
   undo/redo, and versioned persistence. It depends on neither UI nor
@@ -32,14 +34,14 @@ The SDK has three areas, plus hosts and tools around them:
   a new instrument: `cargo run -p instrument-app`.
 - [Examples](examples/README.md) — panel DSL and YAML, knob catalogue,
   buttons, editors, mixer, themes, custom component, offline audio
-  graph, project round-trip, native window.
+  graph, NAM amp, project round-trip, native window.
 
 ## Status
 
 **Early code, version 0.1.0, APIs not stable yet.** The workspace holds
-189 passing tests across ten crates. Audio: `sinter-kit-dsp`,
+193 passing tests across eleven crates. Audio: `sinter-kit-dsp`,
 `sinter-kit-synth-api`, `sinter-kit-module-sdk`, `sinter-kit-protocol`,
-`sinter-kit-engine`, `sinter-kit-graph`. Logic: `sinter-kit-logic`.
+`sinter-kit-engine`, `sinter-kit-graph`, `sinter-kit-nam`. Logic: `sinter-kit-logic`.
 UI: `sinter-kit-ui` (model, gesture, themes, DSL/YAML, SVG reference),
 rendered the same way by `sinter-kit-wgpu` (native + winit example) and
 `sinter-kit-web` (WASM + Canvas2D, with a thin React wrapper in

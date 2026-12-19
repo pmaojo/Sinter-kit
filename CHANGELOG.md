@@ -6,6 +6,17 @@ once the API stabilises — 0.x may still break.
 
 ## [Unreleased]
 
+### Added
+
+- **NAM**: `sinter-kit-nam` — Neural Amp Modeler inference for
+  WaveNet A2/A2-Lite, SlimmableContainer (quality selection) and LSTM
+  `.nam` models; real-time effect with input/output gain and bypass,
+  no allocation in `process`, plugged into the thin engine
+  (`SynthEngine` + `AudioInput` + `Parameterized`). Models load by
+  path and are never bundled. Example: `nam_amp`. Unsupported
+  architectures (ConvNet, Linear, FiLM, grouped, post-stack head)
+  fail with a clear error.
+
 ## [0.1.0] — 2026-12-19
 
 First public cut of the SDK. Early code; APIs are not stable yet.

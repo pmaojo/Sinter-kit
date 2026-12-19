@@ -1,0 +1,11 @@
+[package]
+name = "sinter-kit-nam"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Inferencia NAM (Neural Amp Modeler): WaveNet A2, SlimmableContainer y LSTM en tiempo real"
+
+[dependencies]
+serde_json = "1"
+sinter-kit-synth-api = { path = "../sinter-kit-synth-api" }

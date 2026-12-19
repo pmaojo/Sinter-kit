@@ -19,7 +19,7 @@ export const en = {
     },
     {
       name: 'Audio',
-      text: 'Instrument contracts, DSP primitives, a thin engine with an open registry, and a declared audio graph validated before it sounds. Nothing allocates on the audio thread.',
+      text: 'Instrument contracts, DSP primitives, a thin engine with an open registry, a declared audio graph validated before it sounds, and NAM inference (WaveNet A2, SlimmableContainer, LSTM) as a real-time effect. Nothing allocates on the audio thread.',
     },
     {
       name: 'Logic',
@@ -44,7 +44,7 @@ export const en = {
   declareNote2:
     'Start from the instrument template (cargo run -p instrument-app): a real monosynth whose YAML panel feeds its parameters, rendering audio and panel headless. Examples cover the DSL, YAML, knob catalogue, buttons, editors, mixer, themes, custom components, the offline audio graph, and project round-trips.',
   footer:
-    'Early code, version 0.1.0 — APIs are not stable yet. 189 passing tests across ten crates. Dual licensed under MIT OR Apache-2.0.',
+    'Early code, version 0.1.0 — APIs are not stable yet. 193 passing tests across eleven crates. Dual licensed under MIT OR Apache-2.0.',
 };
 
 export type Messages = typeof en;
