@@ -4,12 +4,16 @@ use crate::color::Color;
 use crate::component::ComponentKind;
 use crate::display::{Anchor, DisplayList, Paint, Point, Rect, Shape, Stop, Stroke};
 use crate::draw_banana::draw_banana_jack;
-use crate::draw_buttons::{draw_latching_button, draw_led_button, draw_membrane_button};
+use crate::draw_buttons::{
+    draw_latching_button, draw_led_button, draw_membrane_button, draw_preset_button,
+};
 use crate::draw_curves::{draw_envelope, draw_eq};
-use crate::draw_displays::{draw_lcd, draw_led_meter, draw_step_row};
+use crate::draw_displays::{draw_lcd, draw_led_display, draw_led_meter, draw_step_row};
 use crate::draw_fader::{draw_button, draw_fader};
 use crate::draw_keys::{draw_piano, draw_wheel};
 use crate::draw_knob::draw_knob;
+use crate::draw_micro::{draw_backlit_button, draw_program_dial};
+use crate::draw_micro_lcd::draw_mini_lcd;
 use crate::draw_mixer::draw_mixer_strip;
 use crate::draw_pads::{draw_hslider, draw_pad, draw_xy_pad};
 use crate::draw_patchbay::draw_patchbay;
@@ -106,6 +110,7 @@ fn cheek(theme: &Theme, x: f32, h: f32, flip: bool) -> Vec<Shape> {
 
 /// Dibuja el panel entero con el tema dado.
 #[must_use]
+#[rustfmt::skip]
 pub fn draw_panel(panel: &Panel, theme: &Theme) -> DisplayList {
     let (w, h) = panel.size();
     let cheek_w = if panel.wood_cheeks { CHEEK_W } else { 0.0 };
@@ -188,6 +193,25 @@ pub fn draw_panel(panel: &Panel, theme: &Theme) -> DisplayList {
     for (i, row) in panel.rows.iter().enumerate() {
         if let Some(name) = panel.section(i) {
             let x = cheek_w + MARGIN;
+            if let Some(stripe) = theme.section_stripe {
+                // Franja de sección naranja→rojo con el nombre en blanco.
+                let band = Rect::new(x, y + 3.0, w - cheek_w * 2.0 - MARGIN * 2.0, 21.0);
+                dl.push(Shape::Rect { rect: band, radius: 3.0,
+                    fill: Some(Paint::Linear { from: Point::new(band.x, band.y),
+                        to: Point::new(band.x + band.w, band.y),
+                        stops: vec![Stop::new(0.0, stripe), Stop::new(0.55, stripe.mix(theme.danger, 0.45)),
+                                    Stop::new(1.0, theme.danger.darken(0.18))] }),
+                    stroke: Some(Stroke::new(theme.panel_edge, 0.8)) });
+                dl.push(Shape::Line { from: Point::new(band.x + 4.0, band.y + 2.2),
+                    to: Point::new(band.x + band.w - 4.0, band.y + 2.2),
+                    stroke: Stroke::new(Color::rgba(255, 255, 255, 90), 1.2) });
+                dl.push(Shape::Text { pos: Point::new(x + 10.0, y + 18.5),
+                    content: name.to_uppercase(), size: theme.label_size + 1.5,
+                    color: Color::rgb(255, 255, 255), anchor: Anchor::Start,
+                    bold: true, letter_spacing: 3.0 });
+                y += SECTION_H + row.iter().map(|c| c.cell_size().1).fold(0.0, f32::max) + GAP;
+                continue;
+            }
             dl.push(Shape::Text {
                 pos: Point::new(x, y + 19.0),
                 content: name.to_uppercase(),
@@ -238,6 +262,8 @@ pub fn draw_panel(panel: &Panel, theme: &Theme) -> DisplayList {
             ComponentKind::Jack => draw_jack(theme, *cell, comp),
             ComponentKind::BananaJack(color) => draw_banana_jack(theme, *cell, comp, color),
             ComponentKind::Lcd => draw_lcd(theme, *cell, comp),
+            ComponentKind::LedDisplay => draw_led_display(theme, *cell, comp),
+            ComponentKind::PresetButton(c) => draw_preset_button(theme, *cell, comp, c),
             ComponentKind::Pad(color) => draw_pad(theme, *cell, comp, color),
             ComponentKind::StepRow => draw_step_row(theme, *cell, comp),
             ComponentKind::XyPad => draw_xy_pad(theme, *cell, comp),
@@ -254,6 +280,9 @@ pub fn draw_panel(panel: &Panel, theme: &Theme) -> DisplayList {
             ComponentKind::EqCurve => draw_eq(theme, *cell, comp),
             ComponentKind::TransportBar => draw_transport_bar(theme, *cell, comp),
             ComponentKind::PatchBay => draw_patchbay(theme, *cell, comp),
+            ComponentKind::ProgramDial(n) => draw_program_dial(theme, *cell, comp, n),
+            ComponentKind::BacklitButton(c) => draw_backlit_button(theme, *cell, comp, c),
+            ComponentKind::MiniLcd => draw_mini_lcd(theme, *cell, comp),
         };
         dl.push(Shape::Layer {
             id: comp.id.clone(),

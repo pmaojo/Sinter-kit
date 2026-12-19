@@ -235,3 +235,62 @@ pub fn draw_led_meter(theme: &Theme, cell: Rect, comp: &Component) -> Vec<Shape>
     out.push(label(theme, cell, &comp.label));
     out
 }
+
+/// Display LED de dígitos: bisel negro hundido, pantalla rojo oscuro
+/// con dígitos fantasma 8.8.8 y texto encendido con glow contenido.
+#[must_use]
+pub fn draw_led_display(theme: &Theme, cell: Rect, comp: &Component) -> Vec<Shape> {
+    let bezel = Rect::new(cell.x + 8.0, cell.y + 14.0, cell.w - 16.0, 58.0);
+    let screen = bezel.inset(6.0);
+    let led = theme.led_display;
+    let mut out = vec![contact_shadow(theme, bezel.center(), bezel.w / 2.0, 34.0)];
+    out.push(Shape::Rect {
+        rect: bezel,
+        radius: 7.0,
+        fill: Some(Paint::lit(
+            bezel.center(),
+            bezel.w / 2.0,
+            theme.light.direction(),
+            Color::rgb(40, 40, 44),
+            Color::rgb(10, 10, 12),
+        )),
+        stroke: Some(Stroke::new(Color::rgb(4, 4, 5), 1.4)),
+    });
+    out.push(Shape::Rect {
+        rect: screen,
+        radius: 4.0,
+        fill: Some(Paint::Radial {
+            center: screen.center(),
+            radius: screen.w * 0.62,
+            stops: vec![
+                Stop::new(0.0, led.darken(0.78)),
+                Stop::new(0.7, led.darken(0.88)),
+                Stop::new(1.0, Color::rgb(16, 3, 3)),
+            ],
+        }),
+        stroke: Some(Stroke::new(Color::rgb(0, 0, 0), 1.0)),
+    });
+    let text = if comp.text.is_empty() {
+        "P.01"
+    } else {
+        &comp.text
+    };
+    // Segmentos apagados de fondo y dígitos encendidos con halo.
+    for (content, alpha, size) in [
+        ("8.8.8", 36u8, 30.0f32),
+        (text, 70, 30.6),
+        (text, 255, 30.0),
+    ] {
+        out.push(Shape::Text {
+            pos: Point::new(screen.center().x, screen.center().y + 11.0),
+            content: content.into(),
+            size,
+            color: led.with_alpha(alpha),
+            anchor: Anchor::Middle,
+            bold: true,
+            letter_spacing: 3.0,
+        });
+    }
+    out.push(label(theme, cell, &comp.label));
+    out
+}

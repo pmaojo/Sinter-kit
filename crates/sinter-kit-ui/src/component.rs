@@ -7,41 +7,29 @@ use crate::param::ParamSpec;
 /// Modelos de knob pedidos por Pelayo (referencias 2026-12-18).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KnobModel {
-    /// Puntero clásico negro con línea blanca.
     ChickenHead,
-    /// Cilíndrico moleteado, tapa de aluminio cepillado.
     KnurledAlu,
-    /// Falda graduada 0-10 de aluminio.
     Skirted,
-    /// Estrella de baquelita grande con línea blanca.
     StarBakelite,
-    /// Mini con cap de color intercambiable.
     MiniColor(Color),
-    /// Facetado bajo con falda circular.
     FacetedSkirt,
-    /// Facetado alto tipo pedal, tapa de aluminio y línea lateral.
     FacetedAluTop,
-    /// Cuña puntero ancha tipo amplificador.
     WedgePointer,
     /// Cilíndrico estriado fino, tapa plana con marca.
     FineRibbed,
     /// Falda cónica estriada con tapa grande de aluminio.
     ConicalSkirtAlu,
-    /// Cuerpo con dos alas laterales de agarre.
     Winged,
     /// Estrecho y alto, estriado, tapa plateada.
     RibbedSilverTop,
     /// Falda cromada ancha y cuerpo moleteado oscuro.
     ChromeSkirt,
-    /// Cilindro liso mate con línea fina.
     SmoothMatte,
-    /// Aluminio macizo cepillado con línea grabada.
     SolidAlu,
     /// Aluminio con falda y triángulo índice.
     AluSkirtTriangle,
     /// Metal moleteado total con ranura diametral.
     KnurledMetalSlot,
-    /// Facetado blanco hueso.
     BoneFaceted,
 }
 
@@ -80,8 +68,9 @@ pub enum FaderModel {
     MixerConcave,
     /// Cap robusto negro con línea de color.
     ChunkyColor(Color),
-    /// Banco de panel: cuatro faders con serigrafía F1-F4.
+    /// Banco de panel F1-F4 / slider fino de poli con línea de color.
     PanelBank,
+    SlimColor(Color),
 }
 
 impl FaderModel {
@@ -91,6 +80,7 @@ impl FaderModel {
             "mixer_concave" => Some(Self::MixerConcave),
             "chunky_color" => Some(Self::ChunkyColor(color.unwrap_or(Color::rgb(232, 140, 48)))),
             "panel_bank" => Some(Self::PanelBank),
+            "slim_color" => Some(Self::SlimColor(color.unwrap_or(Color::rgb(244, 110, 28)))),
             _ => None,
         }
     }
@@ -150,8 +140,16 @@ pub enum ComponentKind {
     Jack,
     /// Banana jack de color con tuerca y agujero. No interactivo.
     BananaJack(Color),
-    /// Display LCD retroiluminado; texto en `Component::text`.
-    Lcd,
+    Lcd, // LCD retroiluminado; texto en `Component::text`
+    /// Display LED rojo (texto en `text`) / preset coloreado (1 = elegido).
+    LedDisplay,
+    PresetButton(Color),
+    /// Dial grande de programa; categorías en `text` separadas por `|`.
+    ProgramDial(u8),
+    /// Botón translúcido retroiluminado; valor 0 o 1, glow al encender.
+    BacklitButton(Color),
+    /// Mini LCD a color con gráfica; título en `text`, curva por valor/aux.
+    MiniLcd,
     /// Pad de batería; valor = velocidad del golpe, 0 en reposo.
     Pad(Color),
     /// Fila de 16 pasos; patrón en `Component::steps`, playhead en `aux`.
@@ -232,6 +230,8 @@ impl Component {
             | ComponentKind::LedButton(_)
             | ComponentKind::MembraneButton(_)
             | ComponentKind::LatchingButton(_)
+            | ComponentKind::PresetButton(_)
+            | ComponentKind::BacklitButton(_)
             | ComponentKind::BatToggle
             | ComponentKind::Rocker(_)
             | ComponentKind::Button(_)
@@ -253,41 +253,6 @@ impl Component {
             steps: 0,
             aux: 0.0,
             editor,
-        }
-    }
-    /// Tamaño de celda de layout según el tipo.
-    #[must_use]
-    pub fn cell_size(&self) -> (f32, f32) {
-        match self.kind {
-            ComponentKind::Knob(KnobModel::MiniColor(_)) => (74.0, 104.0),
-            ComponentKind::Knob(KnobModel::StarBakelite) => (132.0, 150.0),
-            ComponentKind::Knob(_) => (112.0, 134.0),
-            ComponentKind::Fader(FaderModel::PanelBank) => (210.0, 196.0),
-            ComponentKind::Fader(_) => (84.0, 196.0),
-            ComponentKind::VuTwin => (300.0, 150.0),
-            ComponentKind::Button(_) | ComponentKind::Rocker(_) => (84.0, 104.0),
-            ComponentKind::Led(_) => (64.0, 92.0),
-            ComponentKind::LedButton(_) | ComponentKind::BatToggle => (84.0, 104.0),
-            ComponentKind::MembraneButton(_) => (104.0, 104.0),
-            ComponentKind::LatchingButton(_) => (84.0, 104.0),
-            ComponentKind::RotarySwitch(_) => (112.0, 134.0),
-            ComponentKind::Jack | ComponentKind::BananaJack(_) => (84.0, 104.0),
-            ComponentKind::Lcd => (280.0, 104.0),
-            ComponentKind::Pad(_) => (104.0, 116.0),
-            ComponentKind::StepRow => (560.0, 96.0),
-            ComponentKind::XyPad => (196.0, 196.0),
-            ComponentKind::HSlider => (280.0, 84.0),
-            ComponentKind::LedMeter => (84.0, 196.0),
-            ComponentKind::Piano => (560.0, 150.0),
-            ComponentKind::PitchBend | ComponentKind::ModWheel => (72.0, 196.0),
-            ComponentKind::PianoRoll => (880.0, 320.0),
-            ComponentKind::Timeline => (880.0, 280.0),
-            ComponentKind::Waveform => (880.0, 240.0),
-            ComponentKind::MixerStrip => (205.0, 600.0),
-            ComponentKind::Envelope => (430.0, 300.0),
-            ComponentKind::EqCurve => (430.0, 300.0),
-            ComponentKind::TransportBar => (1040.0, 116.0),
-            ComponentKind::PatchBay => (1040.0, 520.0),
         }
     }
     /// Ángulo del indicador de knob: -135°..=+135°.

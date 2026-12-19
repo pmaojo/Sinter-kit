@@ -19,6 +19,7 @@ pub fn draw_fader(theme: &Theme, cell: Rect, comp: &Component, model: FaderModel
         FaderModel::PanelBank => bank(theme, cell, comp, &mut out),
         FaderModel::MixerConcave => single(theme, cell, comp.value, None, &mut out),
         FaderModel::ChunkyColor(color) => single(theme, cell, comp.value, Some(color), &mut out),
+        FaderModel::SlimColor(color) => slim(theme, cell, comp.value, color, &mut out),
     }
     out.push(label(theme, cell, &comp.label));
     out
@@ -228,4 +229,61 @@ pub fn draw_button(theme: &Theme, cell: Rect, comp: &Component, color: Color) ->
     });
     out.push(label(theme, cell, &comp.label));
     out
+}
+
+/// Slider fino de poli: ranura estrecha, escala de rayas cortas y
+/// capuchón pequeño de color con línea blanca de índice.
+fn slim(theme: &Theme, cell: Rect, value: f32, color: Color, out: &mut Vec<Shape>) {
+    let cx = cell.center().x;
+    let (top, bottom) = (cell.y + 16.0, cell.y + cell.h - 40.0);
+    for i in 0..=10 {
+        let y = top + (bottom - top) * i as f32 / 10.0;
+        let major = i % 5 == 0;
+        out.push(Shape::Line {
+            from: Point::new(cx - if major { 13.0 } else { 10.0 }, y),
+            to: Point::new(cx - 5.0, y),
+            stroke: Stroke::new(theme.tick.with_alpha(if major { 220 } else { 140 }), 1.0),
+        });
+    }
+    out.push(Shape::Rect {
+        rect: Rect::new(cx - 1.8, top, 3.6, bottom - top),
+        radius: 1.8,
+        fill: Some(Paint::solid(Color::rgb(8, 8, 10))),
+        stroke: Some(Stroke::new(theme.panel_edge, 0.8)),
+    });
+    let cy = bottom - value.clamp(0.0, 1.0) * (bottom - top);
+    let cap = Rect::new(cx - 15.0, cy - 8.0, 30.0, 16.0);
+    out.push(Shape::Ellipse {
+        center: Point::new(cx, cy + 9.0),
+        rx: 16.0,
+        ry: 4.5,
+        fill: Some(Paint::solid(Color::rgba(0, 0, 0, 110))),
+        stroke: None,
+    });
+    out.push(Shape::Rect {
+        rect: Rect::new(cap.x, cap.y + 3.0, cap.w, cap.h),
+        radius: 3.5,
+        fill: Some(Paint::solid(color.darken(0.45))),
+        stroke: None,
+    });
+    out.push(Shape::Rect {
+        rect: cap,
+        radius: 3.5,
+        fill: Some(vgrad(
+            cap.x,
+            cap.y,
+            cap.y + cap.h,
+            vec![
+                (0.0, color.lighten(0.32)),
+                (0.5, color),
+                (1.0, color.darken(0.25)),
+            ],
+        )),
+        stroke: Some(Stroke::new(color.darken(0.55), 0.9)),
+    });
+    out.push(Shape::Line {
+        from: Point::new(cap.x + 3.0, cy),
+        to: Point::new(cap.x + cap.w - 3.0, cy),
+        stroke: Stroke::new(Color::rgba(255, 255, 255, 235), 2.0),
+    });
 }

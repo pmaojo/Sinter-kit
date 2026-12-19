@@ -1,0 +1,47 @@
+//! Tamaños de celda de layout por tipo de componente.
+
+use crate::component::{Component, ComponentKind, FaderModel, KnobModel};
+
+impl Component {
+    /// Tamaño de celda de layout según el tipo.
+    #[must_use]
+    pub fn cell_size(&self) -> (f32, f32) {
+        match self.kind {
+            ComponentKind::Knob(KnobModel::MiniColor(_)) => (74.0, 104.0),
+            ComponentKind::Knob(KnobModel::StarBakelite) => (132.0, 150.0),
+            ComponentKind::Knob(_) => (112.0, 134.0),
+            ComponentKind::Fader(FaderModel::PanelBank) => (210.0, 196.0),
+            ComponentKind::Fader(FaderModel::SlimColor(_)) => (64.0, 176.0),
+            ComponentKind::Fader(_) => (84.0, 196.0),
+            ComponentKind::VuTwin => (300.0, 150.0),
+            ComponentKind::Button(_) | ComponentKind::Rocker(_) => (84.0, 104.0),
+            ComponentKind::Led(_) => (64.0, 92.0),
+            ComponentKind::LedButton(_) | ComponentKind::BatToggle => (84.0, 104.0),
+            ComponentKind::MembraneButton(_) => (104.0, 104.0),
+            ComponentKind::LatchingButton(_) => (84.0, 104.0),
+            ComponentKind::RotarySwitch(_) => (112.0, 134.0),
+            ComponentKind::Jack | ComponentKind::BananaJack(_) => (84.0, 104.0),
+            ComponentKind::Lcd => (280.0, 104.0),
+            ComponentKind::LedDisplay => (196.0, 104.0),
+            ComponentKind::PresetButton(_) => (64.0, 84.0),
+            ComponentKind::ProgramDial(_) => (360.0, 216.0),
+            ComponentKind::BacklitButton(_) => (72.0, 84.0),
+            ComponentKind::MiniLcd => (252.0, 168.0),
+            ComponentKind::Pad(_) => (104.0, 116.0),
+            ComponentKind::StepRow => (560.0, 96.0),
+            ComponentKind::XyPad => (196.0, 196.0),
+            ComponentKind::HSlider => (280.0, 84.0),
+            ComponentKind::LedMeter => (84.0, 196.0),
+            ComponentKind::Piano => (560.0, 150.0),
+            ComponentKind::PitchBend | ComponentKind::ModWheel => (72.0, 196.0),
+            ComponentKind::PianoRoll => (880.0, 320.0),
+            ComponentKind::Timeline => (880.0, 280.0),
+            ComponentKind::Waveform => (880.0, 240.0),
+            ComponentKind::MixerStrip => (205.0, 600.0),
+            ComponentKind::Envelope => (430.0, 300.0),
+            ComponentKind::EqCurve => (430.0, 300.0),
+            ComponentKind::TransportBar => (1040.0, 116.0),
+            ComponentKind::PatchBay => (1040.0, 520.0),
+        }
+    }
+}

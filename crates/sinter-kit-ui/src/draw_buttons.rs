@@ -155,14 +155,30 @@ fn cream_cap(theme: &Theme, cell: Rect, sink: f32, accent: Option<Color>) -> Vec
 #[must_use]
 pub fn draw_led_button(theme: &Theme, cell: Rect, comp: &Component, color: Color) -> Vec<Shape> {
     let on = comp.value >= 0.5;
+    // aux > 0.5: playhead del secuenciador sobre este paso.
+    let head = comp.aux > 0.5;
     let sink = if on { 3.5 } else { 0.0 };
     let mut out = cream_cap(theme, cell, sink, None);
+    if head {
+        out.push(rr(
+            Rect::new(cell.x + 6.0, cell.y + 8.0, cell.w - 12.0, cell.h - 30.0),
+            8.0,
+            None,
+            Some(Stroke::new(theme.accent, 2.4)),
+        ));
+    }
     out.extend(led_shapes(
         theme,
         Point::new(cell.center().x, cell.y + 27.0 + sink),
         5.2,
         color,
-        if on { 1.0 } else { 0.0 },
+        if on {
+            1.0
+        } else if head {
+            0.45
+        } else {
+            0.0
+        },
     ));
     out.push(label(theme, cell, &comp.label));
     out
@@ -181,5 +197,81 @@ pub fn draw_latching_button(
     let sink = if latched { 9.0 } else { 0.0 };
     let mut out = cream_cap(theme, cell, sink, latched.then_some(color));
     out.push(label(theme, cell, &comp.label));
+    out
+}
+
+/// Botón de preset rectangular coloreado: cap con canto y brillo según
+/// la luz fija del tema; seleccionado queda hundido, saturado y con
+/// anillo de luz. La etiqueta va serigrafiada sobre el cap.
+#[must_use]
+pub fn draw_preset_button(theme: &Theme, cell: Rect, comp: &Component, color: Color) -> Vec<Shape> {
+    let on = comp.value >= 0.5;
+    let sink = if on { 3.0 } else { 0.0 };
+    let cx = cell.center().x;
+    let socket = Rect::new(cx - 26.0, cell.y + 16.0, 52.0, 42.0);
+    let cap = Rect::new(cx - 23.0, cell.y + 10.0 + sink, 46.0, 40.0);
+    let body = if on {
+        color.lighten(0.10)
+    } else {
+        color.darken(0.16)
+    };
+    let mut out = vec![contact_shadow(
+        theme,
+        Point::new(cx, cell.y + 52.0),
+        30.0,
+        20.0,
+    )];
+    out.push(rr(
+        socket,
+        6.0,
+        Some(Paint::solid(HOUSING.darken(0.35))),
+        Some(Stroke::new(Color::rgb(4, 4, 4), 1.2)),
+    ));
+    if on {
+        out.push(rr(
+            cap.inset(-2.5),
+            7.0,
+            None,
+            Some(Stroke::new(color.lighten(0.55).with_alpha(220), 2.2)),
+        ));
+    }
+    // Pared inferior del cap: extrusión oscura que se acorta al hundirse.
+    out.push(rr(
+        Rect::new(cap.x, cap.y + 5.0 - sink, cap.w, cap.h),
+        6.0,
+        Some(Paint::solid(body.darken(0.45))),
+        None,
+    ));
+    out.push(rr(
+        cap,
+        6.0,
+        Some(Paint::Linear {
+            from: Point::new(cap.x, cap.y),
+            to: Point::new(cap.x, cap.y + cap.h),
+            stops: vec![
+                Stop::new(0.0, body.lighten(0.30)),
+                Stop::new(0.45, body),
+                Stop::new(1.0, body.darken(0.22)),
+            ],
+        }),
+        Some(Stroke::new(body.darken(0.55), 1.0)),
+    ));
+    // Brillo superior hacia la luz y serigrafía del número/nombre.
+    out.push(hline(
+        cap.x + 5.0,
+        cap.x + cap.w - 5.0,
+        cap.y + 3.0,
+        Color::rgba(255, 255, 255, if on { 150 } else { 95 }),
+        1.6,
+    ));
+    out.push(Shape::Text {
+        pos: Point::new(cx, cap.center().y + 5.5),
+        content: comp.label.clone(),
+        size: 15.0,
+        color: Color::rgba(255, 255, 255, 235),
+        anchor: crate::display::Anchor::Middle,
+        bold: true,
+        letter_spacing: 0.5,
+    });
     out
 }
