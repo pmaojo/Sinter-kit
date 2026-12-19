@@ -4,7 +4,11 @@
 //! en `panel.yaml`/`theme.yaml` y render offline verificable sin GPU ni
 //! tarjeta de sonido. El binario escribe `render.wav` y `panel.svg`.
 
+pub mod export;
 pub mod synth;
+
+/// Tipo exportable que busca la CLI `sinter-kit`.
+pub type Instrument = export::TemplateInstrument;
 pub mod wav;
 
 use sinter_kit_engine::EngineHost;

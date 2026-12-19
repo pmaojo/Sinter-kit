@@ -14,3 +14,4 @@ sinter-kit-dsp = { path = "../../crates/sinter-kit-dsp" }
 sinter-kit-engine = { path = "../../crates/sinter-kit-engine" }
 sinter-kit-synth-api = { path = "../../crates/sinter-kit-synth-api" }
 sinter-kit-ui = { path = "../../crates/sinter-kit-ui" }
+sinter-kit-host = { path = "../../crates/sinter-kit-host" }

@@ -71,3 +71,28 @@ P3 — nicho:
 | Espectral/FFT, convolución | ⏳ P3 | sin cambio |
 
 Ejemplo `synth_types`: frase por tipo a WAV con pico/RMS.
+
+## Porte de paridad con rackai (2026-12-19)
+
+- Oversampler polifásico 2×/4×/8× portado de `rackai-dsp` main
+  (`oversample.rs`, half-band Kaiser ~90 dB, latencia declarada, sin
+  asignar), partido en dos ficheros por la norma de 300 líneas y sin el
+  factor global del DAW: el factor se elige por instancia. Aplicado como
+  opción de calidad en `Drive` (nuevo bloque, 2× por defecto) y en las
+  voces FM/wavetable/phase-distortion (`Off` por defecto). Medido con
+  `examples/oversample_bench.rs`: alias de drive duro −25,7 dB → −47,9 dB
+  a 2×; FM −4,9 dB → −20,0 dB a 4×.
+- Golden portado de `rackai-synth-api` adaptado al contrato segregado:
+  `fingerprint`, `render_engine`, `digests`, `assert_golden(_cases)` con
+  regeneración `UPDATE_GOLDEN=1`. Huellas de los 19 casos de bloques en
+  `crates/sinter-kit-dsp/tests/golden/blocks.txt`.
+- Drift + suavizado en los bloques nuevos: oscilador, `SynthVoice`
+  (cutoff en log2), FM, wavetable, phase-distortion y aditivo reutilizan
+  `VoiceDrift`/`SlowDrift` y `ParamSmoother`; `drift_amount` 0 por
+  defecto (afinación exacta) y snap sin rampa en preset/`note_on`.
+  Granular/físico/drums quedan sin drift (no son voces afinadas clásicas).
+- `presetgen` portado (familias deterministas → `FactoryPreset`, con
+  `Box::leak` declarado: una vez al construir el banco).
+- Pendiente: `multimode` de rackai (547 líneas, atado a su vocabulario
+  de eventos y `program_id`); portarlo exige adaptarlo al contrato
+  segregado del kit, no copiarlo. Queda en backlog P2.
