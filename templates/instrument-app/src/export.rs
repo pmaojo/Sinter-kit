@@ -31,6 +31,8 @@ impl ExportableInstrument for TemplateInstrument {
         vst3_id: *b"SinterMonoSynth1",
         description: "Sinte monofónico de la plantilla de Sinter Kit",
     };
+    const PANEL_YAML: Option<&'static str> = Some(crate::PANEL_YAML);
+    const THEME_YAML: Option<&'static str> = Some(crate::THEME_YAML);
     const PARAMS: &'static [HostParam] = &[
         HostParam::normalized("filter.cutoff", "Cutoff", 0.72),
         HostParam::normalized("filter.resonance", "Resonance", 0.45),

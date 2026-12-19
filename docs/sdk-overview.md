@@ -21,7 +21,7 @@ lo reproduce.
 | DSP | `sinter-kit-dsp` | Filtros ZDF, waveshapers ADAA, bloques componibles (oscilador, ruido, VCA, delay, reverb, chorus, compresor, sample player), análisis offline |
 | NAM | `sinter-kit-nam` | Modelos `.nam` WaveNet A2/A2-Lite, SlimmableContainer y LSTM; efecto RT sin asignar, gains y bypass |
 | Motor | `sinter-kit-engine` | Host fino con registro abierto `Box<dyn SynthEngine>`, mezcla sin asignar |
-| Grafo | `sinter-kit-graph` | Grafo declarado, validación y plan topológico |
+| Grafo | `sinter-kit-graph` | Grafo declarado, validación, plan topológico y runtime RT de bloques DSP (feedback declarado de un bloque, parámetros atómicos, nodos externos tipo NAM, `SynthEngine`) |
 | Lógica | `sinter-kit-logic` | Proyecto serializable, transporte, tiempo musical, MIDI/learn, undo con coalescencia, persistencia JSON/YAML versionada, secuenciador/euclídeo/arpegiador/escalas/divisor de reloj |
 | Componentes | `sinter-kit-ui` | Knobs, faders, VU con balística, temas, gesto, display list, DSL/YAML, SVG |
 | Renderers | `sinter-kit-wgpu`, `sinter-kit-web` + `packages/react` | wgpu nativo; WASM+Canvas2D con carcasa React fina |
@@ -35,8 +35,9 @@ GPUI competiría como carcasa entera y no se incrusta en React.
 ## Formato declarativo
 
 - Paneles: `panel!` en Rust o `panel.yaml` + `theme.yaml`, mismo modelo.
-- Grafos: `graph.yaml` con nodos, conexiones y parámetros; se valida
-  antes de sonar.
+- Grafos: `graph.yaml` con nodos, conexiones (feedback declarado con
+  `feedback: true`) y parámetros físicos; se valida antes de sonar y
+  el runtime lo ejecuta sin asignar en `process`.
 - El formato declara, no programa: sin lógica arbitraria. El escape
   hatch es un componente o nodo Rust registrado por la app.
 

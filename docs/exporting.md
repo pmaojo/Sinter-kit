@@ -30,14 +30,22 @@ APK se firma y verifica con `apksigner`.
 |---|---|---|
 | Contrato | `sinter-kit-host` sin features | ninguna |
 | Standalone | cpal + midir + ventana winit/wgpu del SDK | cpal 0.18.2 (Apache-2.0), midir 0.11.2 (MIT), winit 0.30 |
-| CLAP + VST3 | nice-plug, adaptador genérico con parámetros dinámicos | nice-plug 0.4.2 (ISC), fork mantenido de NIH-plug (en modo mantenimiento); clack 0.2 solo cubre CLAP |
+| CLAP + VST3 | nice-plug, adaptador genérico con parámetros dinámicos y editor gráfico del panel | nice-plug 0.4.2 (ISC), fork mantenido de NIH-plug (en modo mantenimiento); clack 0.2 solo cubre CLAP; ventana baseview 0.3.7 + softbuffer 0.4.8 (MIT/Apache-2.0), raster software tiny-skia 0.11 (BSD-3-Clause) |
 | Web | wasm-bindgen + panel Canvas2D (`sinter-kit-web`) | wasm-bindgen 0.2.130 (MIT/Apache); requiere `wasm-bindgen-cli` 0.2.130 en el PATH |
 | Android | Activity Java + AudioTrack + Canvas + MIDI USB vía JNI, sin NDK ni Oboe (patrón de rackai `android/`) | jni 0.22.5 (MIT/Apache); sistema: clang, lld, llvm-ar, JDK, aapt, dalvik-exchange, zipalign, apksigner, android.jar ≥ API 23 |
 | Zip | crate `zip` solo deflate | zip 4.6.1 (MIT) |
 
 El instrumento vive en el callback de audio; UI y MIDI le hablan por
 atómicos y un anillo SPSC. En plugin, los parámetros del host se
-aplican por bloque con snap; el estado extra
+aplican por bloque con snap. Si el instrumento declara `PANEL_YAML`
+en el trait, el editor del plugin abre ese panel en una ventana
+baseview embebida: gesto del panel → automatización saliente con
+begin/set/end por gesto, automatización entrante reflejada en el
+panel por sondeo en cada frame; sin panel, UI genérica del DAW. El
+render del editor es software (tiny-skia + softbuffer) sobre la
+misma display list: sin GPU en la máquina de desarrollo no se puede
+verificar wgpu dentro de baseview, y costaría ~150 crates más por
+plugin; texturas procedurales aproximadas con patrón. El estado extra
 (`save_state`/`load_state`) se persiste como campo del plugin y se
 restaura al activar. En web, el panel Canvas2D y el instrumento
 WASM comparten página; el audio va por ScriptProcessor en el
@@ -64,11 +72,13 @@ para Play hace falta clave propia y AAB.
 | iOS / AUv3 | no: sin Mac no se compila ni firma | — | — |
 | macOS / Windows | no verificado | — | — |
 | AU (Audio Units) | no | — | — |
-| Editor gráfico en plugin | no: UI genérica del DAW | — | — |
+| Editor gráfico en plugin | sí: baseview + raster software, gesto↔automatización | sí: tests sin ventana + ventana abierta bajo Xvfb | no: sin DAW aquí (embebido, resize y DPI del host sin probar) |
 | Firma / notarización | no | — | — |
 
-Pendiente declarado: editor baseview+wgpu dentro del plugin,
-AudioWorklet en web, AU, firma/notarización, paquete Android
+Pendiente declarado: probar el editor en DAW real (embebido en
+Bitwig/Reaper, resize/DPI del host, macOS/Windows), nivel VU real
+en el editor (hoy las agujas caen a reposo), renderer wgpu en el
+editor si el raster software se queda corto medido, AudioWorklet en web, AU, firma/notarización, paquete Android
 configurable y AAB para Play, iOS/AUv3 (estructura y requisitos
 en `templates/ios/README.md`: Xcode, cuenta de desarrollador,
 XCFramework + extensión AUv3), y probar en DAW real

@@ -10,11 +10,34 @@ Crate `sinter-kit-lcd`:
 
 - **Framebuffer** RGB565 / RGB888 / monocromo 1bpp con rotación lógica y
   región sucia: el flush por SPI/I2C solo manda lo que cambió.
-- **Rasterizador** de un subconjunto declarado de la display list del kit
-  (rects, círculos, elipses, líneas, paths con Bézier aplanadas, texto,
-  capas). Gradientes muestreados por píxel; texturas procedurales caen a
-  su color base; el recorte redondeado no se aplica. Fuente bitmap 3x5
+- **Rasterizador** de la display list completa del kit (rects
+  redondeados, círculos, elipses, líneas, paths con Bézier aplanadas,
+  texto, sombras, recorte redondeado anidable, capas). Todo píxel pasa
+  por cobertura de recorte (SDF, antialiasing de borde de 1 px) y
+  mezcla alfa sobre lo pintado: eso hace el glow de LED/pads (gradiente
+  radial con alfa, sin pasada de blur) y la sombra (elipse con caída
+  suave de ancho ~10 % de rx, no convolución gaussiana). Texturas
+  procedurales por píxel sin trigonometría ni asignaciones: moleteado
+  en rombos, estrías en diente de sierra, cepillado en vetas
+  horizontales (la display list no lleva centro: no puede ser
+  concéntrico, al SVG le pasa igual) y papel con grano y motas por
+  hash determinista. La amplitud de textura se atenúa cuando el paso
+  cae bajo ~3 px de pantalla, para no hacer moiré. Fuente bitmap 3x5
   propia para texto de firmware.
+  Aproximaciones declaradas: sin antialiasing en paths/líneas/texto
+  (solo en bordes SDF); trazo de rect/círculo hacia dentro; capas sin
+  caché (repintado completo, dirty marcado una vez por frame sobre el
+  bbox de la lista; los retoques parciales van por la UI de encoder,
+  que marca por píxel); mezcla alfa sobre el framebuffer ya
+  cuantizado; en monocromo el glow se cuantiza a 1 bit por luminancia.
+  Coste medido (`cargo run --release -p sinter-kit-lcd --example
+  lcd_bench`, panel de 588 shapes con knobs/faders/VU/botones/LED/pad,
+  máquina compartida con ruido, mínimo de 300 frames): 6,7 ms/frame a
+  320x240 RGB565 (antes del recorte/texturas/alfa: 4,6 ms) y 0,79 ms
+  a 128x64 monocromo (antes 0,50 ms). En hardware el flush SPI manda:
+  320x240 RGB565 son 153,6 KB, ~31 ms a 40 MHz, así que el raster no
+  es el cuello de botella; en un micro sin FPU estos ms no aplican
+  (f32 por píxel), sin medir.
 - **Drivers** tras traits de bus (`SpiBus`, `I2cBus`, `OutputPin`,
   `Backlight`), sin atar a un HAL:
   - ST7789 240x240 y 320x240 SPI, ILI9341 320x240 SPI (RGB565,
@@ -47,9 +70,12 @@ Activa SPI e I2C en `raspi-config`. Para DRM/KMS hace falta el driver
 ## Verificado y no verificado
 
 Verificado aquí: tests de framebuffer/rotación/región sucia, raster y
-texto, secuencias de driver contra bus mock (ventana y bytes RGB565),
-empaquetado por páginas SSD1306, líneas HD44780, encoder UI, simulador
-PNG juzgado a ojo, compilación con features `linux` y `pi`.
+texto, recorte redondeado, texturas no planas, mezcla alfa de
+glow/sombra, secuencias de driver contra bus mock (ventana y bytes
+RGB565), empaquetado por páginas SSD1306, líneas HD44780, encoder UI,
+simulador PNG juzgado a ojo (panel real a 320x240 y muestrario de
+texturas/clip/glow/sombra), clippy `-D warnings`, compilación
+`no_std` sin features y con features `linux` y `pi`.
 
 **No verificado**: ninguna pantalla real. Las secuencias de init son las
 de datasheet, pero cada módulo tiene sus manías (offsets ST7789,
