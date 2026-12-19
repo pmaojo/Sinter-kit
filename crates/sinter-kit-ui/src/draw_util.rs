@@ -24,11 +24,11 @@ pub fn tick_ring(theme: &Theme, center: Point, radius: f32, major_every: usize) 
     for i in 0..=20usize {
         let angle = -135.0 + i as f32 * 13.5;
         let major = i % major_every.max(1) == 0;
-        let len = if major { 9.0 } else { 5.0 };
+        let len = if major { 7.5 } else { 5.5 };
         shapes.push(Shape::Line {
             from: Point::polar(center, radius, angle),
             to: Point::polar(center, radius + len, angle),
-            stroke: Stroke::new(theme.tick, if major { 2.2 } else { 1.2 }),
+            stroke: Stroke::new(theme.tick, if major { 1.9 } else { 1.15 }),
         });
     }
     shapes

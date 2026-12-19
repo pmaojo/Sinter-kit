@@ -3,13 +3,14 @@
 use crate::color::Color;
 use crate::component::{Component, KnobModel};
 use crate::display::{Paint, PathCmd, Point, Rect, Shape, Stroke, Texture};
+use crate::draw_chicken::chicken_head;
 use crate::draw_util::{brushed_disc, contact_shadow, cylinder, label, specular_arc, tick_ring};
 use crate::theme::Theme;
 
-const BLACK: Color = Color::rgb(28, 27, 29);
+pub(crate) const BLACK: Color = Color::rgb(28, 27, 29);
 const BAKELITE: Color = Color::rgb(36, 30, 28);
 const ALU: Color = Color::rgb(196, 198, 202);
-const WHITE_LINE: Color = Color::rgb(245, 242, 235);
+pub(crate) const WHITE_LINE: Color = Color::rgb(245, 242, 235);
 
 /// Dibuja un knob en su celda según el modelo.
 #[must_use]
@@ -27,93 +28,23 @@ pub fn draw_knob(theme: &Theme, cell: Rect, comp: &Component, model: KnobModel) 
     shapes
 }
 
-fn center_of(cell: Rect, dy: f32) -> Point {
+pub(crate) fn center_of(cell: Rect, dy: f32) -> Point {
     Point::new(cell.center().x, cell.y + dy)
 }
 
-fn indicator(center: Point, r0: f32, r1: f32, angle: f32, color: Color, width: f32) -> Shape {
+pub(crate) fn indicator(
+    center: Point,
+    r0: f32,
+    r1: f32,
+    angle: f32,
+    color: Color,
+    width: f32,
+) -> Shape {
     Shape::Line {
         from: Point::polar(center, r0, angle),
         to: Point::polar(center, r1, angle),
         stroke: Stroke::new(color, width),
     }
-}
-
-fn chicken_head(theme: &Theme, cell: Rect, angle: f32, out: &mut Vec<Shape>) {
-    let c = center_of(cell, 56.0);
-    out.extend(tick_ring(theme, c, 44.0, 5));
-    out.push(contact_shadow(theme, c, 40.0, 36.0));
-    // Silueta de púa del chicken-head: redonda detrás, punta delante en la
-    // dirección del valor, sobre falda circular.
-    out.extend(cylinder(theme, c, 31.0, BLACK.darken(0.1)));
-    let mut cmds = Vec::new();
-    for i in 0..=72 {
-        let t = i as f32 / 72.0 * 360.0;
-        let r = 28.0 + 11.0 * ((t.to_radians().cos() + 1.0) / 2.0).powf(1.6);
-        let p = Point::polar(c, r, angle + t);
-        cmds.push(if i == 0 {
-            PathCmd::Move(p)
-        } else {
-            PathCmd::Line(p)
-        });
-    }
-    cmds.push(PathCmd::Close);
-    let (lx, ly) = theme.light.direction();
-    out.push(Shape::Path {
-        cmds,
-        fill: Some(Paint::lit(
-            c,
-            36.0,
-            (lx, ly),
-            BLACK.lighten(0.4),
-            BLACK.darken(0.42),
-        )),
-        stroke: Some(Stroke::new(BLACK.darken(0.65), 1.3)),
-    });
-    // Aleta puntero clásica: cresta estrecha y elevada del eje a la punta,
-    // con gradiente de la luz del tema y filo claro en el lado iluminado.
-    let a = angle.to_radians();
-    let (ux, uy) = (a.sin(), -a.cos());
-    let (vx, vy) = (a.cos(), a.sin());
-    let p = |along: f32, side: f32| {
-        Point::new(c.x + ux * along + vx * side, c.y + uy * along + vy * side)
-    };
-    out.push(Shape::Path {
-        cmds: vec![
-            PathCmd::Move(p(37.0, 0.0)),
-            PathCmd::Cubic(p(28.0, 5.5), p(16.0, 8.5), p(4.0, 8.5)),
-            PathCmd::Cubic(p(-5.0, 8.5), p(-12.0, 5.0), p(-13.0, 0.0)),
-            PathCmd::Cubic(p(-12.0, -5.0), p(-5.0, -8.5), p(4.0, -8.5)),
-            PathCmd::Cubic(p(16.0, -8.5), p(28.0, -5.5), p(37.0, 0.0)),
-            PathCmd::Close,
-        ],
-        fill: Some(Paint::lit(
-            c,
-            34.0,
-            (lx, ly),
-            BLACK.lighten(0.52),
-            BLACK.darken(0.35),
-        )),
-        stroke: Some(Stroke::new(BLACK.darken(0.65), 1.2)),
-    });
-    // Filo de la cresta hacia la luz.
-    let lit_side = if vx * lx + vy * ly >= 0.0 { 1.0 } else { -1.0 };
-    out.push(Shape::Path {
-        cmds: vec![
-            PathCmd::Move(p(35.0, 0.0)),
-            PathCmd::Cubic(
-                p(27.0, 5.0 * lit_side),
-                p(16.0, 7.8 * lit_side),
-                p(4.0, 7.8 * lit_side),
-            ),
-        ],
-        fill: None,
-        stroke: Some(Stroke::new(Color::rgba(255, 255, 255, 110), 1.6)),
-    });
-    // Cúpula central y línea blanca grabada sobre la cresta hasta la punta.
-    out.extend(cylinder(theme, c, 6.5, BLACK.lighten(0.16)));
-    out.push(indicator(c, 2.0, 36.0, angle, WHITE_LINE, 3.4));
-    out.push(specular_arc(theme, c, 32.5, 2.6));
 }
 
 fn knurled_alu(theme: &Theme, cell: Rect, angle: f32, out: &mut Vec<Shape>) {
@@ -148,7 +79,8 @@ fn skirted(theme: &Theme, cell: Rect, angle: f32, out: &mut Vec<Shape>) {
     // Falda de aluminio que gira con el knob; índice fijo arriba.
     out.extend(brushed_disc(theme, c, 46.0, ALU.darken(0.06)));
     for n in 0..=10 {
-        let a = angle - 135.0 + n as f32 * 27.0;
+        // La falda gira con el knob: bajo el índice fijo se lee el valor.
+        let a = angle + 135.0 - n as f32 * 27.0;
         let p = Point::polar(c, 38.5, a);
         out.push(Shape::Text {
             pos: Point::new(p.x, p.y + 4.0),

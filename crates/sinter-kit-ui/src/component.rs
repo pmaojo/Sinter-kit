@@ -57,6 +57,34 @@ impl FaderModel {
     }
 }
 
+/// Variantes de color del interruptor balancín (rocker).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RockerModel {
+    Orange,
+    Teal,
+    Custom(Color),
+}
+
+impl RockerModel {
+    #[must_use]
+    pub fn color(self) -> Color {
+        match self {
+            Self::Orange => Color::rgb(238, 106, 32),
+            Self::Teal => Color::rgb(62, 143, 138),
+            Self::Custom(c) => c,
+        }
+    }
+    #[must_use]
+    pub fn from_name(name: &str, color: Option<Color>) -> Option<RockerModel> {
+        match name {
+            "orange" => Some(Self::Orange),
+            "teal" => Some(Self::Teal),
+            "custom" => Some(Self::Custom(color.unwrap_or(Color::rgb(238, 106, 32)))),
+            _ => None,
+        }
+    }
+}
+
 /// Tipo de componente con su modelo visual.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum ComponentKind {
@@ -65,6 +93,8 @@ pub enum ComponentKind {
     /// VU doble crema, bisel negro, zona roja. Valor = posición aguja L.
     VuTwin,
     Button(Color),
+    /// Interruptor balancín on/off; valor 0 o 1.
+    Rocker(RockerModel),
 }
 
 /// Un componente declarado: identidad, etiqueta, binding y valor.
@@ -107,7 +137,7 @@ impl Component {
             ComponentKind::Fader(FaderModel::PanelBank) => (210.0, 196.0),
             ComponentKind::Fader(_) => (84.0, 196.0),
             ComponentKind::VuTwin => (300.0, 150.0),
-            ComponentKind::Button(_) => (84.0, 104.0),
+            ComponentKind::Button(_) | ComponentKind::Rocker(_) => (84.0, 104.0),
         }
     }
     /// Ángulo del indicador de knob: -135°..=+135°.
@@ -123,12 +153,18 @@ pub struct Panel {
     pub title: String,
     pub theme_name: String,
     pub rows: Vec<Vec<Component>>,
+    /// Laterales de madera (cheeks) a ambos lados del panel.
+    pub wood_cheeks: bool,
+    /// Etiqueta de sección por fila (`None` = fila sin sección).
+    pub row_sections: Vec<Option<String>>,
 }
 
 /// Separación entre celdas y margen del panel.
 pub const GAP: f32 = 14.0;
 pub const MARGIN: f32 = 26.0;
 pub const TITLE_H: f32 = 44.0;
+pub const CHEEK_W: f32 = 36.0;
+pub const SECTION_H: f32 = 30.0;
 
 impl Panel {
     #[must_use]
@@ -137,6 +173,20 @@ impl Panel {
             title: title.into(),
             theme_name: "classic".into(),
             rows: Vec::new(),
+            wood_cheeks: false,
+            row_sections: Vec::new(),
+        }
+    }
+    /// Etiqueta de sección de una fila, si la tiene.
+    #[must_use]
+    pub fn section(&self, row: usize) -> Option<&str> {
+        self.row_sections.get(row).and_then(|s| s.as_deref())
+    }
+    fn cheek_w(&self) -> f32 {
+        if self.wood_cheeks {
+            CHEEK_W
+        } else {
+            0.0
         }
     }
     /// Tamaño total del panel según el layout por filas.
@@ -144,23 +194,29 @@ impl Panel {
     pub fn size(&self) -> (f32, f32) {
         let mut w = 0.0f32;
         let mut h = TITLE_H;
-        for row in &self.rows {
+        for (i, row) in self.rows.iter().enumerate() {
+            if self.section(i).is_some() {
+                h += SECTION_H;
+            }
             let row_w: f32 = row.iter().map(|c| c.cell_size().0).sum::<f32>()
                 + GAP * (row.len().saturating_sub(1)) as f32;
             let row_h = row.iter().map(|c| c.cell_size().1).fold(0.0, f32::max);
             w = w.max(row_w);
             h += row_h + GAP;
         }
-        (w + MARGIN * 2.0, h + MARGIN)
+        (w + MARGIN * 2.0 + self.cheek_w() * 2.0, h + MARGIN)
     }
     /// Rectángulo de cada componente, en orden de filas.
     #[must_use]
     pub fn layout(&self) -> Vec<Rect> {
         let mut rects = Vec::new();
         let mut y = TITLE_H;
-        for row in &self.rows {
+        for (i, row) in self.rows.iter().enumerate() {
+            if self.section(i).is_some() {
+                y += SECTION_H;
+            }
             let row_h = row.iter().map(|c| c.cell_size().1).fold(0.0, f32::max);
-            let mut x = MARGIN;
+            let mut x = MARGIN + self.cheek_w();
             for c in row {
                 let (w, h) = c.cell_size();
                 rects.push(Rect::new(x, y + (row_h - h) / 2.0, w, h));
@@ -176,6 +232,9 @@ impl Panel {
     }
     /// Valida ids únicos y valores en rango; error legible si no.
     pub fn validate(&self) -> Result<(), String> {
+        if self.row_sections.len() > self.rows.len() {
+            return Err("más secciones que filas en el panel".into());
+        }
         let mut seen = std::collections::HashSet::new();
         for c in self.rows.iter().flatten() {
             if c.id.is_empty() {

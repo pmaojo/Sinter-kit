@@ -33,6 +33,9 @@ pub struct Theme {
     pub accent: Color,
     pub danger: Color,
     pub screw: Color,
+    /// Madera de los laterales (cheeks) y su tono oscuro de veta.
+    pub cheek: Color,
+    pub cheek_dark: Color,
     pub light: Light,
     /// 1.0 = hardware con volumen; 0.3 = flat moderno.
     pub relief: f32,
@@ -56,6 +59,8 @@ impl Theme {
             accent: Color::rgb(232, 140, 48),
             danger: Color::rgb(198, 48, 40),
             screw: Color::rgb(150, 148, 144),
+            cheek: Color::rgb(96, 62, 40),
+            cheek_dark: Color::rgb(58, 36, 22),
             light: Light {
                 angle_deg: -125.0,
                 intensity: 1.0,
@@ -79,6 +84,8 @@ impl Theme {
             accent: Color::rgb(38, 110, 220),
             danger: Color::rgb(210, 52, 44),
             screw: Color::rgb(150, 158, 170),
+            cheek: Color::rgb(150, 116, 86),
+            cheek_dark: Color::rgb(104, 78, 54),
             light: Light {
                 angle_deg: -110.0,
                 intensity: 0.55,
@@ -88,12 +95,39 @@ impl Theme {
             font_family: "Inter, Helvetica, Arial, sans-serif".into(),
         }
     }
+    /// Sintetizador clásico: panel negro mate, serigrafía blanca, acentos
+    /// de color en interruptores y madera oscura en los laterales.
+    #[must_use]
+    pub fn classic_synth() -> Theme {
+        Theme {
+            name: "classic_synth".into(),
+            panel_top: Color::rgb(30, 29, 28),
+            panel_bottom: Color::rgb(17, 16, 16),
+            panel_edge: Color::rgb(8, 8, 8),
+            label: Color::rgb(244, 243, 240),
+            label_dim: Color::rgb(178, 176, 170),
+            tick: Color::rgb(238, 237, 232),
+            accent: Color::rgb(238, 106, 32),
+            danger: Color::rgb(214, 48, 38),
+            screw: Color::rgb(172, 170, 166),
+            cheek: Color::rgb(78, 45, 29),
+            cheek_dark: Color::rgb(44, 25, 16),
+            light: Light {
+                angle_deg: -120.0,
+                intensity: 0.95,
+            },
+            relief: 1.0,
+            shadow_alpha: 0.55,
+            font_family: "Helvetica, Arial, sans-serif".into(),
+        }
+    }
     /// Tema por nombre del DSL; `None` si no existe.
     #[must_use]
     pub fn by_name(name: &str) -> Option<Theme> {
         match name {
             "classic" | "classic_hardware" => Some(Self::classic_hardware()),
             "modern" | "modern_flat" => Some(Self::modern_flat()),
+            "classic_synth" => Some(Self::classic_synth()),
             _ => None,
         }
     }
@@ -113,6 +147,8 @@ impl Theme {
             "accent" => self.accent = color(value)?,
             "danger" => self.danger = color(value)?,
             "screw" => self.screw = color(value)?,
+            "cheek" => self.cheek = color(value)?,
+            "cheek_dark" => self.cheek_dark = color(value)?,
             "light_angle" => {
                 self.light.angle_deg = value
                     .parse()
@@ -137,6 +173,10 @@ mod tests {
     #[test]
     fn builtin_themes_and_tokens() {
         assert!(Theme::by_name("classic").is_some());
+        assert_eq!(
+            Theme::by_name("classic_synth").unwrap().name,
+            "classic_synth"
+        );
         assert!(Theme::by_name("neon").is_none());
         let mut t = Theme::classic_hardware();
         t.apply_token("accent", "#ff0000").unwrap();

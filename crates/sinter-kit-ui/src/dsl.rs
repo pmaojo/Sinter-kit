@@ -2,7 +2,7 @@
 //! modelo que el cargador YAML. El DSL declara; no programa.
 
 use crate::color::Color;
-use crate::component::{Component, ComponentKind, FaderModel, KnobModel, Panel};
+use crate::component::{Component, ComponentKind, FaderModel, KnobModel, Panel, RockerModel};
 
 /// Builder de un componente dentro de una fila.
 pub struct ComponentBuilder {
@@ -67,6 +67,9 @@ impl RowBuilder {
     pub fn button(&mut self, id: &str, color: Color) -> &mut Self {
         self.add(id, ComponentKind::Button(color))
     }
+    pub fn rocker(&mut self, id: &str, model: RockerModel) -> &mut Self {
+        self.add(id, ComponentKind::Rocker(model))
+    }
     /// Etiqueta del último componente añadido.
     pub fn label(&mut self, label: &str) -> &mut Self {
         self.last().label = label.into();
@@ -107,10 +110,25 @@ impl PanelBuilder {
         self
     }
     #[must_use]
+    pub fn wood_cheeks(mut self, on: bool) -> Self {
+        self.panel.wood_cheeks = on;
+        self
+    }
+    #[must_use]
     pub fn row(mut self, build: impl FnOnce(&mut RowBuilder)) -> Self {
         let mut row = RowBuilder::default();
         build(&mut row);
         self.panel.rows.push(row.comps);
+        self.panel.row_sections.push(None);
+        self
+    }
+    /// Fila con etiqueta de sección serigrafiada sobre ella.
+    #[must_use]
+    pub fn section_row(mut self, name: &str, build: impl FnOnce(&mut RowBuilder)) -> Self {
+        let mut row = RowBuilder::default();
+        build(&mut row);
+        self.panel.rows.push(row.comps);
+        self.panel.row_sections.push(Some(name.into()));
         self
     }
     /// Cierra y valida; error legible si el panel es inválido.
@@ -165,6 +183,10 @@ macro_rules! panel_row {
         $r.vu_twin(stringify!($id));
         $crate::panel_attrs!($r, $($rest)*);
     };
+    ($r:expr, rocker $id:ident $model:ident $($rest:tt)*) => {
+        $r.rocker(stringify!($id), $crate::component::RockerModel::$model);
+        $crate::panel_attrs!($r, $($rest)*);
+    };
     ($r:expr, button $id:ident ($color:expr) $($rest:tt)*) => {
         $r.button(stringify!($id), $color);
         $crate::panel_attrs!($r, $($rest)*);
@@ -197,6 +219,7 @@ mod tests {
             }
             row {
                 fader level MixerConcave label "LEVEL" bind "amp.level" value 0.65;
+                rocker glide Teal label "GLIDE" bind "osc.glide" value 1.0;
             }
         }
         .unwrap();

@@ -91,7 +91,7 @@ impl PanelController {
         self.focus_id = Some(id.clone());
         let kind = self.panel.get_mut(&id).map(|c| c.kind);
         match kind {
-            Some(ComponentKind::Button(_)) => {
+            Some(ComponentKind::Button(_)) | Some(ComponentKind::Rocker(_)) => {
                 let current = self.panel.get_mut(&id).map_or(0.0, |c| c.value);
                 let next = if current > 0.5 { 0.0 } else { 1.0 };
                 return self
@@ -158,6 +158,15 @@ impl PanelController {
             return Vec::new();
         };
         self.focus_id = Some(id.clone());
+        let kind = self.panel.get_mut(&id).map(|c| c.kind);
+        if matches!(
+            kind,
+            Some(ComponentKind::Button(_))
+                | Some(ComponentKind::Rocker(_))
+                | Some(ComponentKind::VuTwin)
+        ) {
+            return Vec::new();
+        }
         let current = self.panel.get_mut(&id).map_or(0.5, |c| c.value);
         self.set_value(&id, wheel(current, notches, fine), GesturePhase::Change)
             .into_iter()
@@ -169,6 +178,20 @@ impl PanelController {
         };
         if key_name == "Escape" {
             return self.cancel();
+        }
+        // Balancín/botón con foco: Espacio o Enter bascula on/off.
+        let kind = self.panel.get_mut(&id).map(|c| c.kind);
+        if matches!(
+            kind,
+            Some(ComponentKind::Rocker(_)) | Some(ComponentKind::Button(_))
+        ) && matches!(key_name, " " | "Space" | "Enter")
+        {
+            let current = self.panel.get_mut(&id).map_or(0.0, |c| c.value);
+            let next = if current > 0.5 { 0.0 } else { 1.0 };
+            return self
+                .set_value(&id, next, GesturePhase::Change)
+                .into_iter()
+                .collect();
         }
         let adjust = match key_name {
             "ArrowUp" | "ArrowRight" => AdjustKey::Up,
@@ -233,49 +256,5 @@ impl PanelController {
     }
 }
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::component::{Component, KnobModel};
-    fn controller() -> PanelController {
-        let mut p = Panel::new("T");
-        let mut k = Component::new("k", ComponentKind::Knob(KnobModel::ChickenHead));
-        k.value = 0.5;
-        k.default = 0.25;
-        p.rows.push(vec![k]);
-        PanelController::new(p, Theme::classic_hardware())
-    }
-    #[test]
-    fn drag_wheel_key_and_double_click() {
-        let mut c = controller();
-        let rect = c.panel.layout()[0];
-        let (cx, cy) = (rect.x + 10.0, rect.y + 10.0);
-        assert_eq!(c.pointer_down(cx, cy, 0)[0].phase, GesturePhase::Begin);
-        let ev = c.pointer_move(cx, cy - 85.0, false);
-        assert!((ev[0].value - 1.0).abs() < 1e-6);
-        assert_eq!(c.pointer_up()[0].phase, GesturePhase::End);
-        // Doble clic rápido: reset al default.
-        let _ = c.pointer_down(cx, cy, 1_000);
-        let _ = c.pointer_up();
-        let ev = c.pointer_down(cx, cy, 1_100);
-        assert!((ev[0].value - 0.25).abs() < 1e-6);
-        assert!(!c.wheel(cx, cy, 1.0, false).is_empty());
-        assert!(!c.key("ArrowDown", false).is_empty());
-        assert!(c.is_dirty());
-        c.mark_clean();
-        assert!(!c.is_dirty());
-    }
-    #[test]
-    fn vu_tick_moves_needle_and_marks_dirty() {
-        let mut p = Panel::new("T");
-        p.rows
-            .push(vec![Component::new("vu", ComponentKind::VuTwin)]);
-        let mut c = PanelController::new(p, Theme::classic_hardware());
-        c.mark_clean();
-        let mut moved = false;
-        for _ in 0..120 {
-            moved |= c.tick_vu(1.0 / 60.0, 0.12, 0.12);
-        }
-        assert!(moved && c.is_dirty());
-        assert!(c.panel.rows[0][0].value > 0.5);
-    }
-}
+#[path = "interactive_tests.rs"]
+mod tests;

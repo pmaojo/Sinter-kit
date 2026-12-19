@@ -2,7 +2,7 @@
 //! modelo que el DSL Rust. serde_yaml queda aislado tras este módulo.
 
 use crate::color::Color;
-use crate::component::{Component, ComponentKind, FaderModel, KnobModel, Panel};
+use crate::component::{Component, ComponentKind, FaderModel, KnobModel, Panel, RockerModel};
 use crate::theme::Theme;
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -16,6 +16,10 @@ struct PanelDoc {
     title: String,
     #[serde(default = "default_theme")]
     theme: String,
+    #[serde(default)]
+    wood_cheeks: bool,
+    #[serde(default)]
+    sections: Vec<Option<String>>,
     rows: Vec<Vec<ComponentDoc>>,
 }
 
@@ -64,6 +68,8 @@ pub fn load_panel(panel_yaml: &str, theme_yaml: Option<&str>) -> Result<(Panel, 
     }
     let mut panel = Panel::new(&doc.title);
     panel.theme_name = doc.theme.clone();
+    panel.wood_cheeks = doc.wood_cheeks;
+    panel.row_sections = doc.sections.clone();
     for row in &doc.rows {
         let mut comps = Vec::new();
         for c in row {
@@ -75,7 +81,7 @@ pub fn load_panel(panel_yaml: &str, theme_yaml: Option<&str>) -> Result<(Panel, 
 
     let mut theme = Theme::by_name(&doc.theme).ok_or_else(|| {
         format!(
-            "tema desconocido en panel.yaml: '{}' (classic|modern)",
+            "tema desconocido en panel.yaml: '{}' (classic|modern|classic_synth)",
             doc.theme
         )
     })?;
@@ -126,9 +132,18 @@ fn convert(doc: &ComponentDoc) -> Result<Component, String> {
         })?),
         "vu_twin" => ComponentKind::VuTwin,
         "button" => ComponentKind::Button(color.unwrap_or(Color::rgb(210, 52, 44))),
+        "rocker" => ComponentKind::Rocker(
+            RockerModel::from_name(if model.is_empty() { "orange" } else { model }, color)
+                .ok_or_else(|| {
+                    format!(
+                        "'{}': modelo de rocker desconocido '{model}' (orange|teal|custom)",
+                        doc.id
+                    )
+                })?,
+        ),
         other => {
             return Err(format!(
-                "'{}': tipo desconocido '{other}' (knob|fader|vu_twin|button)",
+                "'{}': tipo desconocido '{other}' (knob|fader|vu_twin|button|rocker)",
                 doc.id
             ))
         }
@@ -180,6 +195,20 @@ rows:
         assert_eq!(panel.rows[0].len(), 2);
         assert_eq!(theme.accent, Color::rgb(255, 0, 0));
         assert_eq!(panel.theme_name, "modern");
+    }
+    #[test]
+    fn loads_classic_synth_rocker_cheeks_and_sections() {
+        let yaml = "schema: 1\ntitle: SYNTH\ntheme: classic_synth\nwood_cheeks: true\n\
+                    sections: [FILTER]\nrows:\n  - - id: mod\n      kind: rocker\n      \
+                    model: teal\n      label: MODULATION\n      value: 1.0\n";
+        let (panel, theme) = load_panel(yaml, None).unwrap();
+        assert_eq!(theme.name, "classic_synth");
+        assert!(panel.wood_cheeks);
+        assert_eq!(panel.section(0), Some("FILTER"));
+        assert!(matches!(
+            panel.rows[0][0].kind,
+            ComponentKind::Rocker(RockerModel::Teal)
+        ));
     }
     #[test]
     fn readable_errors() {
