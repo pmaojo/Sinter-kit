@@ -209,6 +209,7 @@ impl Theme {
             "west_coast" => Some(Self::west_coast()),
             "orbital_poly" => Some(Self::orbital_poly()),
             "micro_graphite" => Some(Self::micro_graphite()),
+            "studio_dark" => Some(Self::studio_dark()),
             _ => None,
         }
     }
@@ -275,6 +276,9 @@ mod tests {
             "classic_synth"
         );
         assert!(Theme::by_name("neon").is_none());
+        let sd = Theme::by_name("studio_dark").unwrap();
+        assert_eq!(sd.name, "studio_dark");
+        assert!(sd.relief < 0.6 && sd.corner_radius >= 10.0);
         let wc = Theme::by_name("west_coast").unwrap();
         assert!(wc.knob_body.is_some() && wc.brushed_panel);
         assert!(wc.label_size < Theme::classic_hardware().label_size);

@@ -129,8 +129,14 @@ impl PanelController {
                     doc.press_play();
                 }
             }
-            "ArrowUp" | "ArrowRight" => doc.nudge_bpm(step),
-            "ArrowDown" | "ArrowLeft" => doc.nudge_bpm(-step),
+            "ArrowUp" => doc.nudge_bpm(step),
+            "ArrowDown" => doc.nudge_bpm(-step),
+            "ArrowRight" => doc.seek_bars(1),
+            "ArrowLeft" => doc.seek_bars(-1),
+            "Home" => doc.seek_start(),
+            "l" | "L" => doc.toggle_loop(),
+            "p" | "P" => doc.toggle_punch(),
+            "c" | "C" => doc.cycle_count_in(),
             _ => return Some(Vec::new()),
         }
         Some(self.editor_event(id, GesturePhase::Change))

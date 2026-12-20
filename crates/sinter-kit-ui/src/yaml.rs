@@ -91,7 +91,7 @@ pub fn load_panel(panel_yaml: &str, theme_yaml: Option<&str>) -> Result<(Panel, 
 
     let mut theme = Theme::by_name(&doc.theme).ok_or_else(|| {
         format!(
-            "tema desconocido en panel.yaml: '{}' (classic|modern|classic_synth|west_coast|orbital_poly|micro_graphite)",
+            "tema desconocido en panel.yaml: '{}' (classic|modern|classic_synth|west_coast|orbital_poly|micro_graphite|studio_dark)",
             doc.theme
         )
     })?;
@@ -181,11 +181,32 @@ fn convert(doc: &ComponentDoc) -> Result<Component, String> {
         "dropdown" => ComponentKind::Dropdown,
         "number_field" => ComponentKind::NumberField,
         "device_chain" => ComponentKind::DeviceChain,
+        "parameter_field" => ComponentKind::ParameterField,
+        "slider_field" => ComponentKind::SliderField,
+        "choice_field" => ComponentKind::ChoiceField,
+        "switch_field" => ComponentKind::SwitchField,
+        "select_field" => ComponentKind::SelectField,
+        "range_field" => ComponentKind::RangeField,
+        "text_field" => ComponentKind::TextField,
+        "color_field" => ComponentKind::ColorField,
+        "action_field" => ComponentKind::ActionField,
+        "value_display" => ComponentKind::ValueDisplay,
+        "spectrum_analyzer" => ComponentKind::SpectrumAnalyzer,
+        "tuner" => ComponentKind::Tuner,
+        "pad_grid" => ComponentKind::PadGrid,
+        "scrubber" => ComponentKind::Scrubber,
+        "rack" => ComponentKind::Rack,
+        "device_browser" => ComponentKind::DeviceBrowser,
+        "mixer" => ComponentKind::Mixer,
+        "sound_readout" => ComponentKind::SoundReadout,
+        "scale_menu" => ComponentKind::ScaleMenu,
+        "note_edit_menu" => ComponentKind::NoteEditMenu,
+        "note_find" => ComponentKind::NoteFind,
         other => {
             return Err(format!(
                 "'{}': tipo desconocido '{other}' (knob|fader|vu_twin|button|rocker|led|\
                  led_button|bat_toggle|membrane_button|latching_button|rotary_switch|jack|banana_jack|lcd|led_display|preset_button|program_dial|backlit_button|mini_lcd|pad|step_row|xy_pad|\
-                 hslider|led_meter|piano|pitch_bend|mod_wheel|piano_roll|timeline|waveform|mixer_strip|envelope|eq_curve|transport_bar|patchbay|session_grid|automation_lane|browser|preset_list|context_menu|modal_dialog|dropdown|number_field|device_chain)",
+                 hslider|led_meter|piano|pitch_bend|mod_wheel|piano_roll|timeline|waveform|mixer_strip|envelope|eq_curve|transport_bar|patchbay|session_grid|automation_lane|browser|preset_list|context_menu|modal_dialog|dropdown|number_field|device_chain|parameter_field|slider_field|choice_field|switch_field|select_field|range_field|text_field|color_field|action_field|value_display|spectrum_analyzer|tuner|pad_grid|scrubber|rack|device_browser|mixer|sound_readout|scale_menu|note_edit_menu|note_find)",
                 doc.id
             ))
         }

@@ -18,6 +18,12 @@ pub struct NoteDoc {
     pub midi: u8,
     #[serde(default = "default_velocity")]
     pub velocity: f32,
+    #[serde(default = "default_chance")]
+    pub chance: f32,
+}
+
+fn default_chance() -> f32 {
+    1.0
 }
 
 fn default_velocity() -> f32 {
@@ -61,6 +67,9 @@ pub struct WaveDoc {
     pub playhead: f32,
     #[serde(default)]
     pub px_per_sec: Option<f32>,
+    /// `wave` (defecto) o `spectrogram`.
+    #[serde(default)]
+    pub mode: Option<String>,
 }
 
 fn default_bars() -> u32 {
@@ -103,6 +112,12 @@ pub struct EditorFields {
     pub patchbay: Option<PatchBayFields>,
     #[serde(flatten)]
     pub app: crate::yaml_app_fields::AppFields,
+    #[serde(flatten)]
+    pub live: crate::yaml_fields::LiveFields,
+    #[serde(flatten)]
+    pub workstation: crate::yaml_workstation_fields::WorkstationFields,
+    #[serde(default)]
+    pub velocity_lane: Option<bool>,
 }
 
 fn hex(value: &Option<String>, fallback: Color) -> Color {
@@ -128,6 +143,7 @@ pub fn build_editor(kind: &str, fields: &EditorFields) -> Result<Option<EditorDo
                     len_beats: n.len.max(0.05),
                     midi: n.midi,
                     velocity: n.velocity.clamp(0.05, 1.0),
+                    chance: n.chance.clamp(0.0, 1.0),
                 })
                 .collect();
             if let Some(p) = fields.playhead {
@@ -138,6 +154,17 @@ pub fn build_editor(kind: &str, fields: &EditorFields) -> Result<Option<EditorDo
             }
             if let Some(px) = fields.px_per_beat {
                 doc.view.px_per_beat = px.clamp(8.0, 240.0);
+            }
+            if let Some(scale) = &fields.workstation.scale {
+                let kind = match scale.kind.as_deref() {
+                    None => sinter_kit_logic::ScaleKind::Major,
+                    Some(name) => sinter_kit_logic::ScaleKind::from_name(name)
+                        .ok_or_else(|| format!("escala desconocida '{name}'"))?,
+                };
+                doc.scale = Some((scale.root % 12, kind));
+            }
+            if let Some(lane) = fields.velocity_lane {
+                doc.velocity_lane = lane;
             }
             Some(EditorDoc::PianoRoll(doc))
         }
@@ -194,6 +221,9 @@ pub fn build_editor(kind: &str, fields: &EditorFields) -> Result<Option<EditorDo
                 if let Some(px) = w.px_per_sec {
                     doc.px_per_sec = px.clamp(10.0, 4000.0);
                 }
+                if w.mode.as_deref() == Some("spectrogram") {
+                    doc.mode = crate::waveform::WaveformMode::Spectrogram;
+                }
             }
             Some(EditorDoc::Waveform(doc))
         }
@@ -208,6 +238,10 @@ pub fn build_editor(kind: &str, fields: &EditorFields) -> Result<Option<EditorDo
         | "modal_dialog" | "dropdown" | "number_field" | "device_chain" => {
             return crate::yaml_app::build_app(kind, &fields.app)
         }
-        _ => None,
+        "scrubber" | "rack" | "device_browser" | "mixer" | "sound_readout" | "scale_menu"
+        | "note_edit_menu" | "note_find" => {
+            return crate::yaml_workstation::build_workstation(kind, &fields.workstation)
+        }
+        _ => return crate::yaml_fields::build_live(kind, &fields.live),
     })
 }

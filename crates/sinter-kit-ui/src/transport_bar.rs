@@ -7,55 +7,10 @@
 //! parpadeante) sin arrancar; `play` con armado entra grabando; `record`
 //! reproduciendo hace punch-in y grabando hace punch-out a reproducción.
 
+pub use crate::quantize::Quantize;
 use sinter_kit_logic::{
-    MusicalPosition, TapTempo, Tempo, TimeSignature, Transport, TransportState,
+    LoopRegion, MusicalPosition, TapTempo, Tempo, TimeSignature, Transport, TransportState,
 };
-
-/// Cuantización excluyente de la barra (selector segmentado).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Quantize {
-    Quarter,
-    Eighth,
-    #[default]
-    Sixteenth,
-    ThirtySecond,
-}
-
-impl Quantize {
-    pub const ALL: [Quantize; 4] = [
-        Self::Quarter,
-        Self::Eighth,
-        Self::Sixteenth,
-        Self::ThirtySecond,
-    ];
-    #[must_use]
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Quarter => "1/4",
-            Self::Eighth => "1/8",
-            Self::Sixteenth => "1/16",
-            Self::ThirtySecond => "1/32",
-        }
-    }
-    /// Longitud de la rejilla en negras (beats).
-    #[must_use]
-    pub fn beats(self) -> f64 {
-        match self {
-            Self::Quarter => 1.0,
-            Self::Eighth => 0.5,
-            Self::Sixteenth => 0.25,
-            Self::ThirtySecond => 0.125,
-        }
-    }
-    #[must_use]
-    pub fn from_name(name: &str) -> Option<Quantize> {
-        Self::ALL.into_iter().find(|q| q.label() == name)
-    }
-    #[must_use]
-    pub fn index(self) -> usize {
-        Self::ALL.iter().position(|q| *q == self).unwrap_or(0)
-    }
-}
 
 /// Qué subcontrol de la barra se toca (gesto y dibujo comparten zonas).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -73,6 +28,16 @@ pub enum TransportControl {
     /// Segmento de cuantización por índice en `Quantize::ALL`.
     Quantize(usize),
     Metronome,
+    /// Loop on/off (región en el transporte de lógica).
+    Loop,
+    /// Punch on/off: graba solo dentro de la región.
+    Punch,
+    /// Count-in: cicla 0 → 1 → 2 compases.
+    CountIn,
+    /// Seek un compás atrás/adelante y al inicio.
+    SeekBack,
+    SeekFwd,
+    ToStart,
 }
 
 /// Estado completo de la barra. El transporte y el tempo son de la capa
@@ -88,6 +53,8 @@ pub struct TransportBarDoc {
     blink_accum_s: f64,
     pub quantize: Quantize,
     pub metronome: bool,
+    /// Compases de count-in (0 = apagado); sincroniza la lógica.
+    pub count_in_bars: u8,
     tap: TapTempo,
 }
 
@@ -102,6 +69,7 @@ impl Clone for TransportBarDoc {
             blink_accum_s: self.blink_accum_s,
             quantize: self.quantize,
             metronome: self.metronome,
+            count_in_bars: self.count_in_bars,
             tap: TapTempo::default(),
         }
     }
@@ -118,6 +86,8 @@ impl PartialEq for TransportBarDoc {
             && self.blink_on == other.blink_on
             && self.quantize == other.quantize
             && self.metronome == other.metronome
+            && self.count_in_bars == other.count_in_bars
+            && self.transport.punch_region == other.transport.punch_region
     }
 }
 
@@ -141,6 +111,7 @@ impl TransportBarDoc {
             blink_accum_s: 0.0,
             quantize: Quantize::default(),
             metronome: false,
+            count_in_bars: 0,
             tap: TapTempo::default(),
         }
     }
@@ -215,6 +186,44 @@ impl TransportBarDoc {
     pub fn toggle_metronome(&mut self) {
         self.metronome = !self.metronome;
     }
+    /// Región por defecto: 4 compases desde el compás actual.
+    fn default_region(&self) -> Option<LoopRegion> {
+        let bar = self.signature.beats_per_bar();
+        let start = (self.transport.position_beats().max(0.0) / bar).floor() * bar;
+        LoopRegion::new(start, start + bar * 4.0)
+    }
+    pub fn toggle_loop(&mut self) {
+        self.transport.loop_region = match self.transport.loop_region {
+            Some(_) => None,
+            None => self.default_region(),
+        };
+    }
+    /// Punch: usa la región de loop si la hay; si no, la por defecto.
+    pub fn toggle_punch(&mut self) {
+        self.transport.punch_region = match self.transport.punch_region {
+            Some(_) => None,
+            None => self.transport.loop_region.or_else(|| self.default_region()),
+        };
+    }
+    /// Cicla count-in 0 → 1 → 2 compases y lo pasa a la lógica.
+    pub fn cycle_count_in(&mut self) {
+        self.count_in_bars = (self.count_in_bars + 1) % 3;
+        self.transport.count_in_beats =
+            f64::from(self.count_in_bars) * self.signature.beats_per_bar();
+    }
+    pub fn set_count_in_bars(&mut self, bars: u8) {
+        self.count_in_bars = bars.min(4);
+        self.transport.count_in_beats =
+            f64::from(self.count_in_bars) * self.signature.beats_per_bar();
+    }
+    /// Seek de compases (negativo = atrás).
+    pub fn seek_bars(&mut self, bars: i32) {
+        self.transport
+            .seek_by(f64::from(bars) * self.signature.beats_per_bar());
+    }
+    pub fn seek_start(&mut self) {
+        self.transport.set_position_beats(0.0);
+    }
     /// Avanza posición (lógica) y parpadeo de armado. Devuelve vueltas
     /// de loop completadas, como `Transport::advance`.
     pub fn tick(&mut self, dt_s: f64) -> u64 {
@@ -270,6 +279,12 @@ impl TransportBarDoc {
             }
             TransportControl::Quantize(i) => return self.select_quantize(i),
             TransportControl::Metronome => self.toggle_metronome(),
+            TransportControl::Loop => self.toggle_loop(),
+            TransportControl::Punch => self.toggle_punch(),
+            TransportControl::CountIn => self.cycle_count_in(),
+            TransportControl::SeekBack => self.seek_bars(-1),
+            TransportControl::SeekFwd => self.seek_bars(1),
+            TransportControl::ToStart => self.seek_start(),
         }
         true
     }

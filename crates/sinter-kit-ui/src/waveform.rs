@@ -1,9 +1,18 @@
 //! Forma de onda: peaks min/max desde muestras, selección, marcadores,
 //! trim y playhead. Coordenadas en segundos.
 
+/// Vista del editor de onda: peaks o espectrograma.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum WaveformMode {
+    #[default]
+    Wave,
+    Spectrogram,
+}
+
 /// Documento del editor de onda.
 #[derive(Debug, Clone, PartialEq)]
 pub struct WaveformDoc {
+    pub mode: WaveformMode,
     /// Muestras mono normalizadas -1..=1.
     pub samples: Vec<f32>,
     pub sample_rate: u32,
@@ -25,6 +34,7 @@ impl WaveformDoc {
     pub fn new(samples: Vec<f32>, sample_rate: u32) -> Self {
         let len = samples.len() as f32 / sample_rate.max(1) as f32;
         Self {
+            mode: WaveformMode::Wave,
             samples,
             sample_rate: sample_rate.max(1),
             scroll_secs: 0.0,
@@ -84,6 +94,35 @@ impl WaveformDoc {
             })
             .collect()
     }
+    /// Espectrograma: nivel 0..=1 por columna × banda log (40 Hz..Nyquist),
+    /// Goertzel con ventana Hann sobre el tramo de cada columna.
+    #[must_use]
+    pub fn spectrogram(
+        &self,
+        start_secs: f32,
+        end_secs: f32,
+        columns: usize,
+        bands: usize,
+    ) -> Vec<Vec<f32>> {
+        if columns == 0 || bands == 0 || self.samples.is_empty() {
+            return Vec::new();
+        }
+        let sr = self.sample_rate as f32;
+        let nyquist = sr / 2.0;
+        let freqs: Vec<f32> = (0..bands)
+            .map(|b| 40.0 * (nyquist / 40.0).powf((b as f32 + 0.5) / bands as f32))
+            .collect();
+        (0..columns)
+            .map(|col| {
+                let a = start_secs + (end_secs - start_secs) * col as f32 / columns as f32;
+                let b = start_secs + (end_secs - start_secs) * (col + 1) as f32 / columns as f32;
+                let first = ((a.max(0.0) * sr) as usize).min(self.samples.len());
+                let last = ((b.max(a) * sr) as usize).clamp(first, self.samples.len());
+                let seg = &self.samples[first..last];
+                freqs.iter().map(|&f| goertzel_level(seg, sr, f)).collect()
+            })
+            .collect()
+    }
     /// Fija la selección ordenada y dentro del sample; vacía = `None`.
     pub fn select(&mut self, a_secs: f32, b_secs: f32) {
         let len = self.len_secs();
@@ -108,6 +147,32 @@ impl WaveformDoc {
             self.markers.sort_by(f32::total_cmp);
         }
     }
+}
+
+/// Nivel 0..=1 de una frecuencia en un tramo (Goertzel + Hann, máx.
+/// 1024 muestras contiguas para acotar el coste por columna).
+fn goertzel_level(seg: &[f32], sample_rate: f32, freq: f32) -> f32 {
+    if seg.is_empty() || freq >= sample_rate / 2.0 {
+        return 0.0;
+    }
+    // Ventana contigua centrada: muestrear con stride aliasaría.
+    let n = seg.len().min(1024);
+    if n < 8 {
+        return 0.0;
+    }
+    let seg = &seg[(seg.len() - n) / 2..(seg.len() - n) / 2 + n];
+    let w = std::f32::consts::TAU * freq / sample_rate;
+    let coeff = 2.0 * w.cos();
+    let (mut s1, mut s2) = (0.0f32, 0.0f32);
+    for (i, sample) in seg.iter().enumerate() {
+        let hann = 0.5 - 0.5 * (std::f32::consts::TAU * i as f32 / n as f32).cos();
+        let s = sample * hann + coeff * s1 - s2;
+        s2 = s1;
+        s1 = s;
+    }
+    let power = (s1 * s1 + s2 * s2 - coeff * s1 * s2).max(0.0);
+    let mag = power.sqrt() / (n as f32 / 4.0);
+    ((20.0 * mag.max(1e-5).log10() + 70.0) / 70.0).clamp(0.0, 1.0)
 }
 
 /// Loop sintético creíble para demo/tests: bombo en negras, caja en 2 y 4,
