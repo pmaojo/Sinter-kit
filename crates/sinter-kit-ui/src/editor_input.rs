@@ -6,63 +6,10 @@ use crate::display::Rect;
 use crate::draw_piano_roll::{piano_area, row_h};
 use crate::draw_timeline::{timeline_area, track_h};
 use crate::draw_waveform::wave_area;
+pub(crate) use crate::editor_drag::EditorDrag;
 use crate::editors::EditorDoc;
 use crate::gesture::GesturePhase;
 use crate::interactive::{PanelController, PanelEvent};
-
-/// Qué se está arrastrando en un editor.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub(crate) enum EditorDrag {
-    MoveNote {
-        idx: usize,
-        grab_offset: f32,
-    },
-    ResizeNote {
-        idx: usize,
-    },
-    MoveClip {
-        track: usize,
-        clip: usize,
-        grab_offset: f32,
-    },
-    ResizeClip {
-        track: usize,
-        clip: usize,
-    },
-    SelectWave {
-        anchor_secs: f32,
-    },
-    TrimStart,
-    TrimEnd,
-    StripKnob {
-        control: crate::mixer::StripControl,
-        start_y: f32,
-        start_value: f32,
-    },
-    StripFader,
-    EnvNode(crate::envelope::EnvNode),
-    EqBand(usize),
-    TransportBpm {
-        start_y: f32,
-        start_bpm: f64,
-    },
-    /// Cable fantasma del patchbay siguiendo al puntero.
-    PatchGhost,
-    /// Cuerpo de cable agarrado (selección / arrancar).
-    PatchCable {
-        idx: usize,
-    },
-    /// Arrastre genérico de aplicación (browser/device/número).
-    App {
-        start_x: f32,
-        start_y: f32,
-        start_value: f64,
-    },
-    /// Breakpoint de automatización arrastrado.
-    AppPoint(usize),
-    /// Tirador de curva de automatización arrastrado.
-    AppCurve(usize),
-}
 
 const EDGE_PX: f32 = 7.0;
 
@@ -92,7 +39,13 @@ impl PanelController {
         if let Some(events) = self.patch_pointer_down(id, cell, x, y) {
             return Some(events);
         }
+        if let Some(events) = self.field_pointer_down(id, cell, x, y, now_ms) {
+            return Some(events);
+        }
         if let Some(events) = self.app_pointer_down(id, cell, x, y, now_ms) {
+            return Some(events);
+        }
+        if let Some(events) = self.workstation_pointer_down(id, cell, x, y) {
             return Some(events);
         }
         if matches!(
@@ -201,7 +154,13 @@ impl PanelController {
         if let Some(events) = self.patch_pointer_move(id, cell, x, y) {
             return Some(events);
         }
+        if let Some(events) = self.field_pointer_move(id, cell, x, y, fine) {
+            return Some(events);
+        }
         if let Some(events) = self.app_pointer_move(id, cell, x, y, fine) {
+            return Some(events);
+        }
+        if let Some(events) = self.workstation_pointer_move(id, cell, x, y, fine) {
             return Some(events);
         }
         let drag = self.editor_drag?;

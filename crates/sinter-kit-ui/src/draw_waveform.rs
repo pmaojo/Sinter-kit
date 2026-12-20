@@ -86,6 +86,44 @@ pub fn draw_waveform(theme: &Theme, cell: Rect, comp: &Component) -> Vec<Shape> 
         }
         gx += doc.px_per_sec;
     }
+    // Espectrograma: celdas de calor fondo→acento→lectura.
+    if doc.mode == crate::waveform::WaveformMode::Spectrogram {
+        let cols = (area.w / 6.0) as usize;
+        let bands = 40usize;
+        let start = doc.scroll_secs;
+        let end = doc.scroll_secs + area.w / doc.px_per_sec;
+        let grid = doc.spectrogram(start, end, cols, bands);
+        let (cw, ch) = (area.w / cols.max(1) as f32, area.h / bands as f32);
+        let mut cells = Vec::new();
+        for (col, levels) in grid.iter().enumerate() {
+            for (band, level) in levels.iter().enumerate() {
+                if *level < 0.04 {
+                    continue;
+                }
+                let color = if *level < 0.6 {
+                    theme.panel_bottom.mix(theme.accent, level / 0.6)
+                } else {
+                    theme.accent.mix(theme.led_display, (level - 0.6) / 0.4)
+                };
+                cells.push(Shape::Rect {
+                    rect: Rect::new(
+                        area.x + col as f32 * cw,
+                        area.y + area.h - (band + 1) as f32 * ch,
+                        cw + 0.5,
+                        ch + 0.5,
+                    ),
+                    radius: 0.0,
+                    fill: Some(Paint::solid(color)),
+                    stroke: None,
+                });
+            }
+        }
+        shapes.push(Shape::Clip {
+            rect: area,
+            radius: 0.0,
+            shapes: cells,
+        });
+    }
     // Fuera de trim: atenuado.
     for (a, b) in [(0.0, doc.trim.0), (doc.trim.1, doc.len_secs())] {
         let x = area.x + doc.sec_to_x(a);
@@ -123,7 +161,11 @@ pub fn draw_waveform(theme: &Theme, cell: Rect, comp: &Component) -> Vec<Shape> 
         to: Point::new(area.x + area.w, mid),
         stroke: Stroke::new(theme.label_dim.with_alpha(90), 0.9),
     });
-    let columns = area.w as usize;
+    let columns = if doc.mode == crate::waveform::WaveformMode::Spectrogram {
+        0
+    } else {
+        area.w as usize
+    };
     let start = doc.scroll_secs;
     let end = doc.scroll_secs + area.w / doc.px_per_sec;
     let peaks = doc.peaks(start, end, columns);

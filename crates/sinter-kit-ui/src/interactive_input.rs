@@ -23,12 +23,18 @@ impl PanelController {
             }
         }
         if self.editor_drag.is_some() {
+            if let Some(events) = self.field_pointer_up(&id) {
+                self.editor_drag = None;
+                self.drag.end();
+                return events;
+            }
             if let Some(events) = self.app_pointer_up(&id) {
                 self.editor_drag = None;
                 self.drag.end();
                 return events;
             }
         }
+        self.workstation_pointer_up(&id);
         if self.editor_drag.take().is_some() {
             self.dirty = true;
             let value = self.panel.get_mut(&id).map_or(0.5, |c| c.value);
@@ -129,7 +135,13 @@ impl PanelController {
         let Some(id) = self.focus_id.clone() else {
             return Vec::new();
         };
+        if let Some(events) = self.workstation_key(&id, key_name, fine) {
+            return events;
+        }
         if let Some(events) = self.app_key(&id, key_name, fine) {
+            return events;
+        }
+        if let Some(events) = self.field_key(&id, key_name, fine) {
             return events;
         }
         if key_name == "Escape" {

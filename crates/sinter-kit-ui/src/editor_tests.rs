@@ -108,9 +108,8 @@ fn controller_edits_piano_roll_by_pointer() {
     let note = doc.notes[0];
     let nx = cell.x + 48.0 + doc.view.beat_to_x(note.start_beats + 0.1);
     let rows = doc.high_midi - doc.low_midi + 1;
-    let ny = cell.y
-        + 22.0
-        + f32::from(doc.high_midi - note.midi) * ((320.0 - 46.0) / f32::from(rows))
+    let ny = crate::draw_piano_roll::piano_area(cell).y
+        + f32::from(doc.high_midi - note.midi) * crate::draw_piano_roll::row_h(cell, rows)
         + 2.0;
     assert!(!ctl.pointer_down_secondary(nx, ny).is_empty());
     let comp = ctl.panel.get_mut("roll").unwrap();

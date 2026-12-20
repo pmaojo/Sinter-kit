@@ -8,11 +8,20 @@ use crate::app_controls::{ContextMenuDoc, DialogDoc, DropdownDoc};
 use crate::app_device::DeviceChainDoc;
 use crate::app_number::NumberFieldDoc;
 use crate::app_session::SessionGridDoc;
+use crate::device_browser::DeviceBrowserDoc;
 use crate::envelope::EnvelopeDoc;
 use crate::eq::EqDoc;
+use crate::fields::FieldDoc;
+use crate::live_displays::{PadGridDoc, SpectrumDoc, TunerDoc};
 use crate::mixer::ChannelStrip;
+use crate::mixer_doc::MixerDoc;
+use crate::note_menu::{NoteEditMenuDoc, NoteFindDoc, ScaleMenuDoc};
 use crate::patchbay::PatchBayDoc;
 use crate::piano_roll::PianoRollDoc;
+use crate::plot::PlotDoc;
+use crate::rack::RackDoc;
+use crate::readout::SoundReadoutDoc;
+use crate::scrubber::ScrubberDoc;
 use crate::timeline::TimelineDoc;
 use crate::transport_bar::TransportBarDoc;
 use crate::waveform::WaveformDoc;
@@ -37,6 +46,19 @@ pub enum EditorDoc {
     Dropdown(DropdownDoc),
     NumberField(NumberFieldDoc),
     DeviceChain(DeviceChainDoc),
+    Field(FieldDoc),
+    Spectrum(SpectrumDoc),
+    Tuner(TunerDoc),
+    PadGrid(PadGridDoc),
+    Scrubber(ScrubberDoc),
+    Rack(Box<RackDoc>),
+    DeviceBrowser(DeviceBrowserDoc),
+    MixerDesk(MixerDoc),
+    SoundReadout(SoundReadoutDoc),
+    ScaleMenu(ScaleMenuDoc),
+    NoteEditMenu(NoteEditMenuDoc),
+    NoteFind(NoteFindDoc),
+    Plot(PlotDoc),
 }
 
 /// Vista horizontal en beats: scroll, zoom y rejilla de snap.

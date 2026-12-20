@@ -19,9 +19,21 @@ pub enum StripControl {
     Fader,
 }
 
+/// Rol del strip en la mesa.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum StripKind {
+    #[default]
+    Channel,
+    /// Retorno de efecto (recibe de los sends).
+    Return,
+    Master,
+}
+
 /// Estado completo de un canal.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChannelStrip {
+    pub name: String,
+    pub kind: StripKind,
     pub color: Color,
     /// Trim de entrada 0..=1 (0.5 = 0 dB, rango ±18 dB).
     pub gain: f32,
@@ -31,6 +43,9 @@ pub struct ChannelStrip {
     pub eq_low: f32,
     pub send_a: f32,
     pub send_b: f32,
+    /// Sends pre-fader (si no, post-fader, lo habitual en reverb).
+    pub send_pre_a: bool,
+    pub send_pre_b: bool,
     /// 0 = izquierda, 0.5 = centro, 1 = derecha.
     pub pan: f32,
     pub mute: bool,
@@ -45,6 +60,8 @@ pub struct ChannelStrip {
 impl Default for ChannelStrip {
     fn default() -> Self {
         Self {
+            name: "CH".into(),
+            kind: StripKind::Channel,
             color: Color::rgb(238, 106, 32),
             gain: 0.5,
             eq_high: 0.5,
@@ -52,6 +69,8 @@ impl Default for ChannelStrip {
             eq_low: 0.5,
             send_a: 0.0,
             send_b: 0.0,
+            send_pre_a: false,
+            send_pre_b: false,
             pan: 0.5,
             mute: false,
             solo: false,
@@ -129,6 +148,28 @@ impl ChannelStrip {
     #[must_use]
     pub fn audible(&self, any_solo: bool) -> bool {
         !self.mute && (!any_solo || self.solo)
+    }
+    /// Ganancia lineal del fader (0,75 = unidad).
+    #[must_use]
+    pub fn fader_gain(&self) -> f32 {
+        10f32.powf(self.fader_db() / 20.0).min(4.0)
+    }
+    /// Nivel efectivo de un send: pre ignora fader/mute de canal,
+    /// post sigue al fader y se calla con mute.
+    #[must_use]
+    pub fn send_level(&self, send_b: bool) -> f32 {
+        let (amount, pre) = if send_b {
+            (self.send_b, self.send_pre_b)
+        } else {
+            (self.send_a, self.send_pre_a)
+        };
+        if pre {
+            amount.clamp(0.0, 1.0)
+        } else if self.mute {
+            0.0
+        } else {
+            amount.clamp(0.0, 1.0) * self.fader_gain()
+        }
     }
 }
 

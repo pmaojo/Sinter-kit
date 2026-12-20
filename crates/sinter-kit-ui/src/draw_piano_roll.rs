@@ -9,16 +9,25 @@ use crate::theme::Theme;
 
 /// Ancho de la columna de teclas.
 pub const KEYS_W: f32 = 48.0;
+/// Alto del lane de velocidad bajo la rejilla.
+pub const VELOCITY_LANE_H: f32 = 54.0;
 
-/// Área de edición (sin teclas ni regla) dentro de la celda.
+/// Área de edición (sin teclas, regla ni lane) dentro de la celda.
 #[must_use]
 pub fn piano_area(cell: Rect) -> Rect {
     Rect::new(
         cell.x + KEYS_W,
         cell.y + RULER_H,
         cell.w - KEYS_W - 6.0,
-        cell.h - RULER_H - 24.0,
+        cell.h - RULER_H - VELOCITY_LANE_H - 22.0,
     )
+}
+
+/// Área del lane de velocidad (alineada en beats con la rejilla).
+#[must_use]
+pub fn velocity_lane_area(cell: Rect) -> Rect {
+    let area = piano_area(cell);
+    Rect::new(area.x, area.y + area.h + 6.0, area.w, VELOCITY_LANE_H - 8.0)
 }
 
 /// Alto de una fila de semitono.
@@ -47,6 +56,24 @@ pub fn draw_piano_roll(theme: &Theme, cell: Rect, comp: &Component) -> Vec<Shape
                 fill: Some(Paint::solid(Color::rgba(0, 0, 0, 58))),
                 stroke: None,
             });
+        }
+        // Escala activa: fuera de escala se apaga, la raíz se tiñe.
+        if let Some((root, _)) = doc.scale {
+            if !doc.in_scale(midi) {
+                shapes.push(Shape::Rect {
+                    rect: Rect::new(area.x, y, area.w, rh),
+                    radius: 0.0,
+                    fill: Some(Paint::solid(Color::rgba(0, 0, 0, 92))),
+                    stroke: None,
+                });
+            } else if midi % 12 == root {
+                shapes.push(Shape::Rect {
+                    rect: Rect::new(area.x, y, area.w, rh),
+                    radius: 0.0,
+                    fill: Some(Paint::solid(theme.accent.with_alpha(26))),
+                    stroke: None,
+                });
+            }
         }
         shapes.push(Shape::Line {
             from: Point::new(area.x, y + rh),
@@ -77,7 +104,9 @@ pub fn draw_piano_roll(theme: &Theme, cell: Rect, comp: &Component) -> Vec<Shape
                 let base = theme
                     .accent
                     .mix(Color::rgb(255, 176, 64), note.velocity * 0.45)
-                    .darken(0.38 * (1.0 - note.velocity));
+                    .darken(0.38 * (1.0 - note.velocity))
+                    // Chance < 1: nota translúcida, se lee de un vistazo.
+                    .with_alpha((110.0 + 145.0 * note.chance.clamp(0.0, 1.0)) as u8);
                 let nh = (rh - 1.2).max(4.0);
                 vec![
                     Shape::Rect {
@@ -163,6 +192,75 @@ pub fn draw_piano_roll(theme: &Theme, cell: Rect, comp: &Component) -> Vec<Shape
         Rect::new(area.x, cell.y, area.w, area.h + RULER_H),
         area.x + doc.view.beat_to_x(doc.playhead_beats),
     ));
+    if doc.velocity_lane {
+        shapes.extend(velocity_lane(theme, cell, doc));
+    }
     shapes.push(editor_label(theme, cell, &comp.label));
     shapes
+}
+
+/// Lane de velocidad: tallo por nota (alto = velocidad, hueco si el
+/// chance es < 1) con tirador; arrastrar pinta la velocidad.
+fn velocity_lane(theme: &Theme, cell: Rect, doc: &crate::piano_roll::PianoRollDoc) -> Vec<Shape> {
+    let lane = velocity_lane_area(cell);
+    let mut out = vec![
+        Shape::Rect {
+            rect: lane,
+            radius: 4.0,
+            fill: Some(Paint::solid(Color::rgba(0, 0, 0, 70))),
+            stroke: Some(Stroke::new(theme.panel_edge, 0.8)),
+        },
+        Shape::Text {
+            pos: Point::new(cell.x + KEYS_W - 8.0, lane.y + 12.0),
+            content: "VEL".into(),
+            size: 9.0,
+            color: theme.label_dim,
+            anchor: Anchor::End,
+            bold: true,
+            letter_spacing: 1.0,
+        },
+    ];
+    for frac in [0.25, 0.5, 0.75] {
+        let y = lane.y + lane.h * (1.0 - frac);
+        out.push(Shape::Line {
+            from: Point::new(lane.x, y),
+            to: Point::new(lane.x + lane.w, y),
+            stroke: Stroke::new(Color::rgba(255, 255, 255, 16), 0.7),
+        });
+    }
+    out.extend(beat_grid(theme, lane, &doc.view));
+    for (idx, note) in doc.notes.iter().enumerate() {
+        let x = lane.x + doc.view.beat_to_x(note.start_beats);
+        if x < lane.x - 4.0 || x > lane.x + lane.w + 4.0 {
+            continue;
+        }
+        let top = lane.y + lane.h * (1.0 - note.velocity.clamp(0.0, 1.0));
+        let selected = doc.selected == Some(idx) || doc.selection.contains(&idx);
+        let color = theme
+            .accent
+            .mix(Color::rgb(255, 176, 64), note.velocity * 0.5);
+        out.push(Shape::Line {
+            from: Point::new(x, lane.y + lane.h),
+            to: Point::new(x, top),
+            stroke: Stroke::new(color.with_alpha(if selected { 255 } else { 190 }), 2.4),
+        });
+        out.push(Shape::Circle {
+            center: Point::new(x, top),
+            radius: if selected { 5.0 } else { 4.0 },
+            fill: Some(Paint::solid(if note.chance < 1.0 {
+                Color::rgba(0, 0, 0, 0)
+            } else {
+                color
+            })),
+            stroke: Some(Stroke::new(
+                if selected {
+                    Color::rgb(255, 255, 255)
+                } else {
+                    color.darken(0.4)
+                },
+                1.4,
+            )),
+        });
+    }
+    out
 }
