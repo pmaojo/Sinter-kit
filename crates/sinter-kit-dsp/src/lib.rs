@@ -25,8 +25,16 @@
 
 #[cfg(feature = "std")]
 pub mod blocks;
+/// Dispositivos de efecto registrados (familia audio-ui): definiciones
+/// declarativas + constructor para grafo/host.
+#[cfg(feature = "std")]
+pub mod devices;
 pub mod drift;
 pub mod filters;
+/// Instrumentos registrados (familia audio-ui): registro, presets
+/// propios y voces sobre los bloques existentes.
+#[cfg(feature = "std")]
+pub mod instruments;
 pub mod oversample;
 pub mod waveshape;
 
@@ -41,11 +49,21 @@ pub use blocks::{
     Reverb, SamplePlayer, SynthVoice, Tube, Vca, Wave, Wavetable, WavetableVoice, PARTIALS,
     WT_FRAMES, WT_LEN,
 };
+#[cfg(feature = "std")]
+pub use devices::{
+    create_effect, effect_def, effect_registry, EffectDef, EffectDevice, EffectGroup, EffectParam,
+    PlotKind,
+};
 pub use drift::{
     slow_drift_cutoff_mult, slow_drift_pitch_mult, SlowDrift, VoiceDrift, SLOW_DRIFT_MAX_CENTS,
     SLOW_DRIFT_MAX_CUTOFF,
 };
 pub use filters::{ZdfLadder, ZdfSvf};
+#[cfg(feature = "std")]
+pub use instruments::{
+    create_instrument, instrument_def, instrument_registry, Instrument, InstrumentDef, Preset,
+    Surface,
+};
 pub use oversample::{
     AlignDelay, Decimator2x, DynOversampler, OversampleFactor, Oversampler, Oversampler2x,
     Oversampler4x, Oversampler8x,

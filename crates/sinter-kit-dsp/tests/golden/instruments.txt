@@ -1,0 +1,12 @@
+41a77654216386e2	poly_synth
+252469ef37ed999d	mono_synth
+f1b6b4ed80202870	electric_piano
+3f068fda67e843c8	organ
+a7743815526be9b0	string_machine
+21b0f9ef52fd81c1	tape_keys
+3ba4ae3ba16189bd	guitar
+56287919f85d523d	drum_synth
+f224fb69b8d870d5	fm_synth
+f280ab783d83a971	sampler
+7b36e346725eee39	pocket_synth
+1c99b9a0b7199911	wave_shaper_synth
