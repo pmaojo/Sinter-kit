@@ -1,0 +1,125 @@
+schema: 1
+title: SINTER STUDIO
+theme: classic_synth
+rows:
+  - - id: transport
+      kind: transport_bar
+      transport: { bpm: 124, state: playing, position_beats: 37.5, quantize: "1/16", metronome: true }
+  - - id: session
+      kind: session_grid
+      session:
+        scenes: [INTRO, VERSE, CHORUS, BREAK]
+        tracks:
+          - name: DRUMS
+            color: "#ee6a20"
+            level: 0.82
+            clips:
+              - { name: "Beat A", len_bars: 2, state: playing, progress: 0.42 }
+              - { name: "Beat B", len_bars: 2, state: stopped }
+              - { name: "Beat C", len_bars: 4, state: queued }
+              - null
+          - name: BASS
+            color: "#3ecc5c"
+            armed: true
+            level: 0.64
+            clips:
+              - { name: "Acid Line", len_bars: 4, state: playing, progress: 0.42 }
+              - { name: "Sub Groove", len_bars: 2, state: stopped }
+              - null
+              - null
+          - name: KEYS
+            color: "#308cdc"
+            solo: true
+            level: 0.48
+            clips:
+              - { name: "Warm Pad", len_bars: 8, state: playing, progress: 0.18 }
+              - { name: "Glass Arp", len_bars: 4, state: queued_stop }
+              - { name: "Night Keys", len_bars: 4, state: stopped }
+              - null
+          - name: LEAD
+            color: "#c454dc"
+            muted: true
+            level: 0.3
+            clips:
+              - null
+              - { name: "Hook", len_bars: 2, state: stopped }
+              - { name: "Solo", len_bars: 4, state: stopped }
+              - null
+    - id: browser
+      kind: browser
+      browser:
+        selected: 3
+        nodes:
+          - { name: Sounds, kind: folder, depth: 0 }
+          - { name: Drums, kind: folder, depth: 1 }
+          - { name: "Kick 909.wav", kind: audio, depth: 2 }
+          - { name: "Snare Room.wav", kind: audio, depth: 2 }
+          - { name: "Hat Closed.wav", kind: audio, depth: 2 }
+          - { name: Bass, kind: folder, depth: 1 }
+          - { name: "Acid Line.mid", kind: midi, depth: 2 }
+          - { name: "Sub Bass.preset", kind: preset, depth: 2 }
+          - { name: Devices, kind: folder, depth: 0 }
+          - { name: "Ladder Filter", kind: device, depth: 1 }
+          - { name: "Tape Delay", kind: device, depth: 1 }
+  - - id: automation
+      kind: automation_lane
+      automation:
+        param: filter.cutoff
+        len_beats: 16
+        playhead: 6.5
+        hover: [6.5, 0.62]
+        points:
+          - [0, 0.25, 0.4]
+          - [4, 0.82, -0.5]
+          - [8, 0.45, 0.3]
+          - [12, 0.92, -0.4]
+          - [16, 0.6]
+    - id: presets
+      kind: preset_list
+      preset_list:
+        selected: 2
+        presets:
+          - { name: "Warm Pad", category: Pads, favorite: true }
+          - { name: "Glass Arp", category: Arps }
+          - { name: "Acid Bass", category: Bass, favorite: true }
+          - { name: "Sub Pressure", category: Bass }
+          - { name: "Night Drive", category: Leads }
+          - { name: "Soft Keys", category: Keys }
+  - - id: chain
+      kind: device_chain
+      devices:
+        - { name: Ladder, kind: FILTER, color: "#ee6a20", value: 0.68 }
+        - { name: Glue, kind: COMP, color: "#3ecc5c", value: 0.42 }
+        - { name: "Tape Echo", kind: DELAY, color: "#308cdc", value: 0.35, bypassed: true }
+        - { name: Hall, kind: REVERB, color: "#c454dc", value: 0.28 }
+        - { name: Chorus, kind: MOD, color: "#f4c424", value: 0.5, collapsed: true }
+  - - id: wave
+      kind: dropdown
+      dropdown:
+        options: [Saw, Square, Triangle, Noise, Wavetable]
+        selected: 0
+        open: true
+    - id: tempo
+      kind: number_field
+      number: { value: 124, min: 20, max: 400, step: 1, unit: BPM }
+    - id: menu
+      kind: context_menu
+      context_menu:
+        open: true
+        highlighted: 1
+        items:
+          - { label: Rename, shortcut: F2 }
+          - { label: Duplicate, shortcut: "Ctrl+D" }
+          - { label: "Show in browser", checked: true }
+          - { separator: true }
+          - { label: "Freeze track" }
+          - { label: "Export…", disabled: true }
+          - { label: Delete, shortcut: Del }
+  - - id: dialog
+      kind: modal_dialog
+      dialog:
+        title: "Delete clip?"
+        message: "“Acid Line” will be removed from the session."
+        buttons: [Cancel, Delete]
+        open: true
+        focused: 0
