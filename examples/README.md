@@ -12,6 +12,7 @@ headless: sin GPU, sin tarjeta de sonido, salida medible por consola.
 | `buttons` | Botones clásicos y sus estados: membrana, enclavado, rocker, toggle, tecla de paso | `cargo run -p sinter-kit-ui --example buttons` | `demo/panel-buttons.svg` |
 | `elements` | Catálogo de elementos: LED, jack, LCD, pads, pasos, XY, piano, ruedas | `cargo run -p sinter-kit-ui --example elements` | `demo/panel-elements.svg` |
 | `editors` | Piano roll, timeline y forma de onda con documento editable | `cargo run -p sinter-kit-ui --example editors` | `demo/panel-editors.svg` |
+| `app` | Capa aplicación DAW: sesión, automation, browser, presets, device chain, menú/diálogo/dropdown/número | `cargo run -p sinter-kit-ui --example app` | `demo/panel-app.png` |
 | `mixer` | 4 mixer strips, envolvente AHDSR y curva EQ desde biquads reales | `cargo run -p sinter-kit-ui --example mixer` | `demo/panel-mixer.svg` |
 | `classic_synth` | Tema `classic_synth`: negro mate, rockers de color, laterales de madera | `cargo run -p sinter-kit-ui --example classic_synth` | `demo/panel-classic-synth.svg` |
 | `orbital_poly` | Tema `orbital_poly`: franjas naranja/rojo, sliders finos, presets arcoíris, LED rojo | `cargo run -p sinter-kit-ui --example orbital_poly` | `demo/panel-orbital.svg` |
