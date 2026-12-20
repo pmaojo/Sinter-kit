@@ -1,2 +1,5 @@
 /target
+**/target/
+**/dist/
 .vord-cache.json
+.vord-baseline.json

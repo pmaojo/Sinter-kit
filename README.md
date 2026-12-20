@@ -59,6 +59,15 @@ rendered the same way by `sinter-kit-wgpu` (native + winit example) and
   parametric EQ whose curve comes from real RBJ biquad coefficients.
   Every component has gesture and keyboard handling in the core, and is
   declarable from the Rust DSL and from YAML.
+- **A device catalogue in the `studio_dark` theme**: 35 registered
+  effects and 12 instruments (poly/mono synths, electric piano, organ
+  with nine drawbars, string machine, tape keys, guitar, drum synth,
+  FM synth, slice sampler, pocket and wave-shaper synths), each a
+  declarative definition with physical parameters, own presets, a
+  sounding engine over the kit's voices and a generated panel with
+  keyboard or pads. Coverage against the audio-ui.dev catalogue (87
+  components) is tracked in
+  [spec/audio-ui-coverage.md](spec/audio-ui-coverage.md).
 - **Interchangeable themes** as a central requirement: runtime theme
   switching without recompiling, semantic design tokens
   (colour/material/typography), per-component skins, and themes as data

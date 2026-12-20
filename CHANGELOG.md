@@ -8,6 +8,20 @@ once the API stabilises — 0.x may still break.
 
 ### Added
 
+- **Instruments and audio-ui coverage close-out**: twelve registered
+  instruments in `sinter-kit-dsp::instruments` (`create_instrument`,
+  own presets, keyboard/pad surfaces) built on the existing voices —
+  poly and mono synths, tine electric piano, nine-drawbar organ with
+  percussion/key click/rotary, string machine, three-track tape keys
+  with wow/flutter, Karplus-Strong guitar with palm mute, eight-pad
+  drum synth, polyphonic FM, sixteen-slice sampler over a
+  self-synthesised loop, pocket synth and wave-shaper synth — with
+  matching `studio_dark` panels (`instrument_panel`), an offline
+  phrase example with peak/RMS per instrument, golden fingerprints,
+  a contact-sheet demo (`demo/panel-audio-ui.png`) and the full
+  87-component coverage table in `spec/audio-ui-coverage.md`
+  (15 pre-existing, 67 new across the four families, 5 partial).
+
 - **Application UI layer**: nine DAW components in `sinter-kit-ui`,
   declarable in Rust DSL (builder and `panel!` macro) and YAML, with
   gesture and keyboard in `PanelController` and themed vector drawing —
