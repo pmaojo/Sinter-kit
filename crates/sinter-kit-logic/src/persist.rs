@@ -139,6 +139,7 @@ mod tests {
                 len_beats: 0.5,
                 midi: 36,
                 velocity: 0.9,
+                chance: 1.0,
             }],
             audio_ref: None,
         });

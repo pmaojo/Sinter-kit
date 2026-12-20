@@ -15,6 +15,7 @@ fn project_with_note() -> (Project, u64, u64) {
             len_beats: 1.0,
             midi: 60,
             velocity: 0.8,
+            chance: 1.0,
         }],
         audio_ref: None,
     });
@@ -30,6 +31,7 @@ fn undo_redo_round_trip() {
         len_beats: 0.5,
         midi: 64,
         velocity: 0.7,
+        chance: 1.0,
     };
     h.execute(
         &mut p,

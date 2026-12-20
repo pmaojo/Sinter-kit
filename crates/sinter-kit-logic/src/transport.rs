@@ -20,6 +20,11 @@ pub struct Transport {
     position_beats: f64,
     pub tempo: Tempo,
     pub loop_region: Option<LoopRegion>,
+    /// Región de punch: grabando, solo se graba dentro de ella.
+    pub punch_region: Option<LoopRegion>,
+    /// Count-in en beats: al grabar desde parado, la posición arranca
+    /// ese tanto antes (pre-roll) y no se graba hasta cruzar el inicio.
+    pub count_in_beats: f64,
 }
 
 impl Default for Transport {
@@ -36,6 +41,8 @@ impl Transport {
             position_beats: 0.0,
             tempo,
             loop_region: None,
+            punch_region: None,
+            count_in_beats: 0.0,
         }
     }
     #[must_use]
@@ -53,6 +60,34 @@ impl Transport {
     pub fn set_position_beats(&mut self, beats: f64) {
         self.position_beats = beats.max(0.0);
     }
+    /// Seek relativo en beats (sin bajar de 0).
+    pub fn seek_by(&mut self, delta_beats: f64) {
+        self.set_position_beats(self.position_beats + delta_beats);
+    }
+    /// ¿Estamos en el count-in (pre-roll antes del inicio)?
+    #[must_use]
+    pub fn in_count_in(&self) -> bool {
+        self.is_moving() && self.position_beats < 0.0
+    }
+    /// Beats que faltan del count-in (0 si no hay).
+    #[must_use]
+    pub fn count_in_remaining_beats(&self) -> f64 {
+        if self.in_count_in() {
+            -self.position_beats
+        } else {
+            0.0
+        }
+    }
+    /// ¿Se está grabando de verdad ahora? Estado Recording, fuera del
+    /// count-in y dentro de la región de punch si la hay.
+    #[must_use]
+    pub fn recording_active(&self) -> bool {
+        self.state == TransportState::Recording
+            && self.position_beats >= 0.0
+            && self.punch_region.is_none_or(|p| {
+                self.position_beats >= p.start_beats && self.position_beats < p.end_beats
+            })
+    }
 
     pub fn play(&mut self) {
         if self.state == TransportState::Stopped {
@@ -67,8 +102,12 @@ impl Transport {
             self.state = TransportState::Stopped;
         }
     }
-    /// Graba: desde parado arranca; reproduciendo, entra en grabación.
+    /// Graba: desde parado arranca (con count-in si está fijado);
+    /// reproduciendo, entra en grabación (punch-in manual).
     pub fn record(&mut self) {
+        if self.state == TransportState::Stopped && self.count_in_beats > 0.0 {
+            self.position_beats -= self.count_in_beats;
+        }
         self.state = TransportState::Recording;
     }
     /// Sale de grabación a reproducción sin detener.
@@ -141,6 +180,33 @@ mod tests {
         );
         t.stop();
         assert_eq!(t.position_beats(), 0.0, "segundo stop vuelve al inicio");
+    }
+
+    #[test]
+    fn count_in_preroll_and_punch_region() {
+        let mut t = Transport::new(Tempo::new(120.0));
+        t.count_in_beats = 4.0;
+        t.set_position_beats(8.0);
+        t.record();
+        assert_eq!(t.position_beats(), 4.0, "arranca un compás antes");
+        assert!(!t.in_count_in(), "pre-roll dentro del proyecto");
+        t.stop();
+        t.stop();
+        t.record();
+        assert!(t.in_count_in());
+        assert_eq!(t.count_in_remaining_beats(), 4.0);
+        assert!(!t.recording_active(), "en count-in no se graba");
+        t.advance(2.0); // 4 beats a 120 BPM: cruza el inicio
+        assert_eq!(t.position_beats(), 0.0);
+        assert!(t.recording_active());
+        t.punch_region = LoopRegion::new(4.0, 8.0);
+        assert!(!t.recording_active(), "fuera del punch no se graba");
+        t.seek_by(4.0);
+        assert!(t.recording_active());
+        t.seek_by(99.0);
+        assert!(!t.recording_active(), "pasado el punch-out");
+        t.seek_by(-999.0);
+        assert_eq!(t.position_beats(), 0.0, "seek no baja de 0");
     }
 
     #[test]

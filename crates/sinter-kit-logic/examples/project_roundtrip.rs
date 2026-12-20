@@ -47,6 +47,7 @@ fn main() {
                     len_beats: 1.5,
                     midi: *midi,
                     velocity: 0.9,
+                    chance: 1.0,
                 },
             },
         );

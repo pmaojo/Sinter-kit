@@ -1,9 +1,7 @@
 //! Documento: proyecto serializable, fuente de verdad de la app.
 //!
-//! Unidades en todo el SDK: posición en beats (negras), altura MIDI,
-//! velocidad y valores de automatización normalizados 0..=1. Sin dibujo
-//! ni sonido: los editores de la UI proyectan este modelo y el motor lo
-//! reproduce; ninguno de los dos lo redefine.
+//! Unidades: beats (negras), altura MIDI, velocidad/chance y
+//! automatización 0..=1. La UI proyecta este modelo; no lo redefine.
 
 use crate::time::{LoopRegion, Tempo, TimeSignature};
 use serde::{Deserialize, Serialize};
@@ -17,9 +15,29 @@ pub struct Note {
     pub midi: u8,
     /// Velocidad 0..=1.
     pub velocity: f32,
+    /// Probabilidad de sonar en cada pasada 0..=1 (chance de DAW).
+    #[serde(default = "default_chance", skip_serializing_if = "chance_is_full")]
+    pub chance: f32,
+}
+
+fn default_chance() -> f32 {
+    1.0
+}
+fn chance_is_full(chance: &f32) -> bool {
+    *chance >= 1.0
 }
 
 impl Note {
+    #[must_use]
+    pub fn new(start_beats: f32, len_beats: f32, midi: u8, velocity: f32) -> Self {
+        Self {
+            start_beats,
+            len_beats,
+            midi,
+            velocity,
+            chance: 1.0,
+        }
+    }
     #[must_use]
     pub fn end_beats(&self) -> f32 {
         self.start_beats + self.len_beats
@@ -236,7 +254,10 @@ impl Project {
                     return Err(format!("clip «{}» con rango inválido", clip.name));
                 }
                 for note in &clip.notes {
-                    if note.len_beats <= 0.0 || !(0.0..=1.0).contains(&note.velocity) {
+                    if note.len_beats <= 0.0
+                        || !(0.0..=1.0).contains(&note.velocity)
+                        || !(0.0..=1.0).contains(&note.chance)
+                    {
                         return Err(format!("nota inválida en clip «{}»", clip.name));
                     }
                 }
