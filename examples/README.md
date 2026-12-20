@@ -20,6 +20,10 @@ headless: sin GPU, sin tarjeta de sonido, salida medible por consola.
 | `west_coast` | Tema `west_coast`: aluminio claro, knobs azules, banana jacks | `cargo run -p sinter-kit-ui --example west_coast` | `demo/panel-west-coast.svg` |
 | `graph_offline` | Grafo de audio declarado (`demo/graph.yaml`) compilado a plan y ejecutado offline con el engine fino | `cargo run -p sinter-kit-graph --example graph_offline` | Orden del plan, pico/RMS |
 | `nam_amp` | NAM: carga un modelo `.nam` por ruta y renderiza una DI sintética a WAV con pico/RMS/coste | `cargo run -p sinter-kit-nam --example nam_amp -- <modelo.nam>` | Pico/RMS y µs/bloque |
+| `instruments` | Los 12 instrumentos del registro: frase offline por instrumento y preset con pico/RMS | `cargo run -p sinter-kit-dsp --example instruments` | Pico/RMS por instrumento |
+| `effect_devices` | Los 35 efectos del registro: render offline y cadena con pico/RMS | `cargo run -p sinter-kit-dsp --example effect_devices` | Pico/RMS por dispositivo |
+| `audio_ui_demo` | Hoja de contacto de paneles de instrumento en `studio_dark` | `cargo run -p sinter-kit-ui --example audio_ui_demo` | `demo/panel-audio-ui.png` |
+| `effect_panels` | Paneles de dispositivos de efecto en `studio_dark` a SVG | `cargo run -p sinter-kit-ui --example effect_panels` | `demo/effect-*.svg` |
 | `synth_types` | Frase por tipo de síntesis (FM, wavetable, aditivo, granular, físico, drums, PD) a WAV con pico/RMS | `cargo run -p sinter-kit-dsp --example synth_types` | WAVs + pico/RMS |
 | `blocks_synth` | Sinte completo solo con bloques: euclídeo+escala → voz osc/ladder/VCA → chorus/delay/reverb/compresor, render offline | `cargo run -p sinter-kit-dsp --example blocks_synth` | Pico/RMS |
 | `project_roundtrip` | Capa de lógica: proyecto, edición con undo, transporte con loop, MIDI learn, guardar/cargar YAML | `cargo run -p sinter-kit-logic --example project_roundtrip` | Round-trip verificado por consola |

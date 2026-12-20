@@ -1,0 +1,53 @@
+schema: 1
+title: WORKSTATION
+theme: studio_dark
+rows:
+  - - id: transport
+      kind: transport_bar
+      label: TRANSPORT
+      transport: {bpm: 124.0, state: playing, position_beats: 20.0, loop_region: [16.0, 32.0], punch_region: [16.0, 32.0], count_in_bars: 1, metronome: true}
+  - - id: roll
+      kind: piano_roll
+      label: PIANO ROLL · A MINOR
+      low_midi: 48
+      high_midi: 72
+      playhead: 4.0
+      scale: {root: 9, kind: minor}
+      notes:
+        - {start: 0.0, len: 1.0, midi: 57, velocity: 0.95}
+        - {start: 1.0, len: 0.5, midi: 60, velocity: 0.7, chance: 0.75}
+        - {start: 1.5, len: 0.5, midi: 64, velocity: 0.8}
+        - {start: 2.0, len: 1.5, midi: 69, velocity: 0.9}
+        - {start: 4.0, len: 1.0, midi: 65, velocity: 0.65, chance: 0.5}
+        - {start: 5.0, len: 0.5, midi: 64, velocity: 0.75}
+        - {start: 5.5, len: 0.5, midi: 62, velocity: 0.6}
+        - {start: 6.0, len: 2.0, midi: 57, velocity: 1.0}
+    - id: scale
+      kind: scale_menu
+      label: SCALE
+      scale: {root: 9, kind: minor}
+  - - id: scrub
+      kind: scrubber
+      label: SCRUBBER
+      scrubber: {len_beats: 64.0, position_beats: 20.0, loop_region: [16.0, 32.0], playing: true}
+  - - id: rack
+      kind: rack
+      label: RACK
+  - - id: shelves
+      kind: device_browser
+      label: DEVICE BROWSER
+    - id: level
+      kind: sound_readout
+      label: LEVEL
+      readout: {label: MASTER, format: level_db, value: -6.2}
+  - - id: desk
+      kind: mixer
+      label: MIXER
+  - - id: edit
+      kind: note_edit_menu
+      label: NOTE EDIT
+      scale: {root: 9, kind: minor}
+    - id: find
+      kind: note_find
+      label: NOTE FIND
+      scale: {find_mode: out_of_scale}
