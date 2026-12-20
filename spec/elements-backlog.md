@@ -11,16 +11,21 @@ respuesta biquad real (2026-12-19, demo/panel-mixer.png), barra de
 transporte completa (2026-12-19, demo/panel-transport.png),
 patchbay de cables arrastrables entre jacks con tipos de señal
 (audio/cv/gate/midi), fantasma, selección/Delete y mapeo a aristas de
-`sinter-kit-graph` (2026-12-19, demo/panel-patchbay.png).
+`sinter-kit-graph` (2026-12-19, demo/panel-patchbay.png), capa
+aplicación DAW completa (2026-12-20, demo/panel-app.png): matriz de
+sesión con clips lanzables/escenas/cabeceras, automation lanes con
+curvas, browser con árbol/búsqueda/arrastre, lista de presets con
+categorías/favorito, menú contextual, diálogo modal, dropdown, campo
+numérico tecleable y cadena de dispositivos con bypass/colapso/reorden.
 
 Backlog por prioridad (superficies de Sinter Studio y SDK de DAW):
 1. Matriz de modulación (fuente x destino).
-2. Browser de presets con lista y búsqueda.
-3. Teclado de pads 4x4 con bancos (MPC).
-4. Crossfader, joystick, ribbon controller.
-5. Display 7 segmentos y OLED gráfico.
-6. Encoder endless con anillo LED.
-7. Selector de onda dibujada (wavetable mini).
+2. Teclado de pads 4x4 con bancos (MPC).
+3. Crossfader, joystick, ribbon controller.
+4. Display 7 segmentos y OLED gráfico.
+5. Encoder endless con anillo LED.
+6. Selector de onda dibujada (wavetable mini).
+7. Splitter arrastrable, tooltip y toasts de la capa aplicación.
 
 ## Botones clásicos (referencia de Pelayo, 2026-12-19)
 
@@ -53,7 +58,5 @@ Sigue faltando de la barra superior P1/P2: medidor master estéreo con
 peak hold y LED de limiter, posición editable por arrastre/teclado,
 entrada numérica tecleada del BPM, atajos globales de transporte,
 undo/redo/panic/ayuda/proyectos/MIDI y toggles de automation rec,
-MIDI learn y eco. El resto de P1 de capa aplicación (clips de sesión,
-automation lanes, tarjeta de dispositivo, navegador/presets,
-menú contextual, diálogos, dropdown y campo numérico genérico) sigue
-en `spec/sinter-daw-elements.md`.
+MIDI learn y eco. El resto de P1 de capa aplicación quedó hecho el 2026-12-20
+(demo/panel-app.png); quedan splitter, tooltip y toasts (P2/P3).

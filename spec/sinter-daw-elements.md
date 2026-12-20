@@ -27,11 +27,11 @@ usa en varias superficies; P3 = nicho de instrumento concreto.
 
 | Elemento | Dónde | En el kit | Prioridad | Notas |
 |---|---|---|---|---|
-| Cabecera de pista (nombre, color, mute/solo/arm, medidor mini) | Arrangement, Session | Parcial (mixer strip) | P1 | Renombrar inline, menú contextual |
-| Clip de sesión lanzable con estado (stop/play/queued/record) | SessionView | No | P1 | Botón clip con LED de estado y cuantización |
+| Cabecera de pista (nombre, color, mute/solo/arm, medidor mini) | Arrangement, Session | Sí (2026-12-20) | P1 | En la matriz de sesión; renombrar inline pendiente |
+| Clip de sesión lanzable con estado (stop/play/queued/record) | SessionView | Sí (2026-12-20) | P1 | Cola parpadeante a compás, progreso, escenas |
 | Secciones de canción / marcadores de arreglo | SongSections | No | P2 | Bloques de color sobre la regla, click salta |
 | Barra de progresión de acordes | ProgressionBar, ChordFxPanel | No | P2 | Acordes editables, grado romano |
-| Automation lanes con breakpoints | AutomationLanes 274, ClipAutomationEditor 255 | No | P1 | Curva por puntos arrastrables, valor en tooltip |
+| Automation lanes con breakpoints | AutomationLanes 274, ClipAutomationEditor 255 | Sí (2026-12-20) | P1 | Curva por segmento, tooltip, añadir/quitar |
 | Editor de clip de audio (warp, ganancia, fades) | AudioClipEditor, TimelineEditors 420 | Parcial (onda) | P1 | Fades, warp markers, pitch |
 | Lane de vídeo con monitor | VideoLane | No | P3 | Miniatura + playhead |
 
@@ -49,11 +49,11 @@ usa en varias superficies; P3 = nicho de instrumento concreto.
 | Elemento | Dónde | En el kit | Prioridad | Notas |
 |---|---|---|---|---|
 | Mixer strip | MixerFx | Sí | — | Validar contra sends/retornos reales |
-| Tarjeta de dispositivo en cadena (bypass, colapsar, arrastrar) | DeviceChain | No | P1 | Cabecera con LED bypass, drag reorder, menú |
+| Tarjeta de dispositivo en cadena (bypass, colapsar, arrastrar) | DeviceChain | Sí (2026-12-20) | P1 | Bypass, colapso, reorden por arrastre |
 | Rack unit con tornillos y panel | controls/RackUnit, ReasonRack | Parcial | P2 | Marco 19" reutilizable |
 | Panel de efecto genérico desde catálogo | DeviceView, SpecControl | Parcial | P1 | ParamControl: knob/slider/select según spec |
-| Selector desplegable / lista de opciones | SpecControl, PresetBar | No | P1 | Dropdown con búsqueda en listas largas |
-| Campo numérico con unidad y rango | ParamControl | No | P1 | Drag vertical + teclear + doble clic reset |
+| Selector desplegable / lista de opciones | SpecControl, PresetBar | Sí (2026-12-20) | P1 | Dropdown con type-ahead; búsqueda larga pendiente |
+| Campo numérico con unidad y rango | ParamControl | Sí (2026-12-20) | P1 | Drag vertical + tecleo Enter/Esc + flechas |
 | Checkbox / switch de parámetro | SpecControl | Parcial (toggle) | P2 | Versión pequeña de panel |
 | Curva EQ, envolvente | DeviceView | Sí | — | — |
 
@@ -78,10 +78,10 @@ usa en varias superficies; P3 = nicho de instrumento concreto.
 
 | Elemento | Dónde | En el kit | Prioridad | Notas |
 |---|---|---|---|---|
-| Árbol de navegador con búsqueda y drag | Browser | No | P1 | Árbol colapsable, filtro, arrastrar a pista |
-| Lista de presets con favorito y preview | PresetBar, PresetPicker | No | P1 | Fila seleccionable, estrella, flechas prev/next |
-| Menú contextual | ContextMenu | No | P1 | Menú flotante con atajos y submenús |
-| Diálogo modal (proyectos, MIDI, ayuda) | Dialogs | No | P1 | Overlay, foco, Esc, botones |
+| Árbol de navegador con búsqueda y drag | Browser | Sí (2026-12-20) | P1 | Árbol colapsable, búsqueda tecleada, fantasma de arrastre |
+| Lista de presets con favorito y preview | PresetBar, PresetPicker | Sí (2026-12-20) | P1 | Categorías, favorito, prev/next; preview pendiente |
+| Menú contextual | ContextMenu | Sí (2026-12-20) | P1 | Atajos, marca, separador; submenús pendientes |
+| Diálogo modal (proyectos, MIDI, ayuda) | Dialogs | Sí (2026-12-20) | P1 | Velo, foco Tab, Esc, botones |
 | Splitter arrastrable entre paneles | controls/Splitter | No | P2 | Divisor con mínimo y doble clic reset |
 | Tooltip | repartido | No | P2 | Retardo, atajo en el texto |
 | Tabla/lista de mapeos MIDI learn | MidiTools, MidiDialog | No | P2 | Filas editables, borrar, rango |
@@ -89,9 +89,9 @@ usa en varias superficies; P3 = nicho de instrumento concreto.
 
 ## Lectura
 
-El kit cubre bien la capa hardware (controles y editores). Los huecos que
-bloquean migrar Sinter Studio son de capa aplicación: transporte completo,
-clips de sesión, automation lanes, tarjeta de dispositivo,
-navegador/presets, menú contextual, diálogos, dropdown y campo
-numérico. Después vienen lane de velocidad, drawbars, joystick y displays
-de instrumento. Lo demás es nicho por instrumento.
+El kit cubre la capa hardware y, desde el 2026-12-20, la capa
+aplicación P1: transporte, clips de sesión, automation lanes, tarjeta
+de dispositivo, navegador/presets, menú contextual, diálogos, dropdown
+y campo numérico (demo/panel-app.png). Quedan lane de velocidad,
+drawbars, joystick, displays de instrumento, splitter/tooltip/toasts y
+el editor de clip con warp/fades. Lo demás es nicho por instrumento.
