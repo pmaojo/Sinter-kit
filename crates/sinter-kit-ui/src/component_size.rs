@@ -42,6 +42,15 @@ impl Component {
             ComponentKind::EqCurve => (430.0, 300.0),
             ComponentKind::TransportBar => (1040.0, 116.0),
             ComponentKind::PatchBay => (1040.0, 520.0),
+            ComponentKind::SessionGrid => (700.0, 360.0),
+            ComponentKind::AutomationLane => (700.0, 240.0),
+            ComponentKind::Browser => (326.0, 360.0),
+            ComponentKind::PresetList => (326.0, 240.0),
+            ComponentKind::ContextMenu => (300.0, 280.0),
+            ComponentKind::ModalDialog => (620.0, 260.0),
+            ComponentKind::Dropdown => (300.0, 240.0),
+            ComponentKind::NumberField => (240.0, 120.0),
+            ComponentKind::DeviceChain => (1040.0, 200.0),
         }
     }
 }

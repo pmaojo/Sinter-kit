@@ -8,6 +8,22 @@ once the API stabilises — 0.x may still break.
 
 ### Added
 
+- **Application UI layer**: nine DAW components in `sinter-kit-ui`,
+  declarable in Rust DSL (builder and `panel!` macro) and YAML, with
+  gesture and keyboard in `PanelController` and themed vector drawing —
+  session clip matrix (stopped/queued-blinking/playing-with-progress/
+  recording states, bar-quantized launch, scenes, track headers with
+  mute/solo/arm and mini meter), automation lanes (draggable
+  breakpoints, per-segment curve handles, add/remove, hover tooltip,
+  `value_at`), browser tree (expand/collapse, typed search with
+  ancestors, drag ghost), preset list (category chips, favorite,
+  prev/next), context menu (shortcuts, check, separator, disabled),
+  modal dialog (veil, Tab focus, Esc), dropdown (type-ahead) and
+  editable number field (vertical drag, typing with Enter/Esc, range
+  bar), plus a horizontal device chain (bypass LED, collapse,
+  drag reorder). Mini-DAW demo from YAML: `app` example
+  (`demo/panel-app.png`).
+
 - **Real-time graph runtime**: `sinter-kit-graph` now executes its
   declared graph — DSP block nodes (osc, synth, filter, VCA, env, LFO,
   delay, reverb, drive, noise, gain, chorus, compressor, output),

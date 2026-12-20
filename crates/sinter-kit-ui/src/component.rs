@@ -182,6 +182,24 @@ pub enum ComponentKind {
     TransportBar,
     /// Patchbay de cables entre jacks; documento en `Component::editor`.
     PatchBay,
+    /// Matriz de clips de sesión; documento en `Component::editor`.
+    SessionGrid,
+    /// Lane de automatización; documento en `Component::editor`.
+    AutomationLane,
+    /// Árbol navegador con búsqueda; documento en `Component::editor`.
+    Browser,
+    /// Lista de presets; documento en `Component::editor`.
+    PresetList,
+    /// Menú contextual; documento en `Component::editor`.
+    ContextMenu,
+    /// Diálogo modal; documento en `Component::editor`.
+    ModalDialog,
+    /// Dropdown; documento en `Component::editor`.
+    Dropdown,
+    /// Campo numérico editable; documento en `Component::editor`.
+    NumberField,
+    /// Cadena de dispositivos; documento en `Component::editor`.
+    DeviceChain,
 }
 
 /// Un componente declarado: identidad, etiqueta, binding y valor.
@@ -222,6 +240,15 @@ impl Component {
             ComponentKind::EqCurve => Some(EditorDoc::Eq(Default::default())),
             ComponentKind::TransportBar => Some(EditorDoc::Transport(Default::default())),
             ComponentKind::PatchBay => Some(EditorDoc::PatchBay(Default::default())),
+            ComponentKind::SessionGrid => Some(EditorDoc::SessionGrid(Default::default())),
+            ComponentKind::AutomationLane => Some(EditorDoc::AutomationLane(Default::default())),
+            ComponentKind::Browser => Some(EditorDoc::Browser(Default::default())),
+            ComponentKind::PresetList => Some(EditorDoc::PresetList(Default::default())),
+            ComponentKind::ContextMenu => Some(EditorDoc::ContextMenu(Default::default())),
+            ComponentKind::ModalDialog => Some(EditorDoc::ModalDialog(Default::default())),
+            ComponentKind::Dropdown => Some(EditorDoc::Dropdown(Default::default())),
+            ComponentKind::NumberField => Some(EditorDoc::NumberField(Default::default())),
+            ComponentKind::DeviceChain => Some(EditorDoc::DeviceChain(Default::default())),
             _ => None,
         };
         let rest = match kind {
