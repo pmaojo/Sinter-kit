@@ -216,6 +216,9 @@ impl PanelController {
         if let Some(events) = self.transport_wheel(id, cell, x, y, notches, fine) {
             return Some(events);
         }
+        if let Some(events) = self.field_wheel(id, notches, fine) {
+            return Some(events);
+        }
         if let Some(events) = self.app_wheel(id, cell, notches, fine) {
             return Some(events);
         }

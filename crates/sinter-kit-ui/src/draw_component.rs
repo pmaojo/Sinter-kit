@@ -16,20 +16,28 @@ use crate::draw_buttons::{
 use crate::draw_curves::{draw_envelope, draw_eq};
 use crate::draw_displays::{draw_lcd, draw_led_display, draw_led_meter, draw_step_row};
 use crate::draw_fader::{draw_button, draw_fader};
+use crate::draw_fields::draw_field;
 use crate::draw_keys::{draw_piano, draw_wheel};
 use crate::draw_knob::draw_knob;
+use crate::draw_live::{draw_pad_grid, draw_spectrum, draw_tuner};
 use crate::draw_micro::{draw_backlit_button, draw_program_dial};
 use crate::draw_micro_lcd::draw_mini_lcd;
 use crate::draw_mixer::draw_mixer_strip;
+use crate::draw_mixer_full::draw_mixer;
+use crate::draw_note_menu::{draw_note_edit_menu, draw_note_find, draw_scale_menu};
 use crate::draw_pads::{draw_hslider, draw_pad, draw_xy_pad};
 use crate::draw_patchbay::draw_patchbay;
 use crate::draw_piano_roll::draw_piano_roll;
+use crate::draw_plot::draw_plot;
+use crate::draw_rack::draw_rack;
 use crate::draw_rocker::draw_rocker;
+use crate::draw_shelves::draw_device_browser;
 use crate::draw_switches::{draw_bat_toggle, draw_jack, draw_led, draw_rotary_switch};
 use crate::draw_timeline::draw_timeline;
 use crate::draw_transport::draw_transport_bar;
 use crate::draw_vu::draw_vu_twin;
 use crate::draw_waveform::draw_waveform;
+use crate::draw_workstation::{draw_scrubber, draw_sound_readout};
 use crate::theme::Theme;
 
 /// Dibuja un componente en su celda.
@@ -80,5 +88,27 @@ pub fn draw_component(theme: &Theme, cell: Rect, comp: &Component) -> Vec<Shape>
         ComponentKind::Dropdown => draw_dropdown(theme, cell, comp),
         ComponentKind::NumberField => draw_number_field(theme, cell, comp),
         ComponentKind::DeviceChain => draw_device_chain(theme, cell, comp),
+        ComponentKind::ParameterField
+        | ComponentKind::SliderField
+        | ComponentKind::ChoiceField
+        | ComponentKind::SwitchField
+        | ComponentKind::SelectField
+        | ComponentKind::RangeField
+        | ComponentKind::TextField
+        | ComponentKind::ColorField
+        | ComponentKind::ActionField
+        | ComponentKind::ValueDisplay => draw_field(theme, cell, comp),
+        ComponentKind::SpectrumAnalyzer => draw_spectrum(theme, cell, comp),
+        ComponentKind::Tuner => draw_tuner(theme, cell, comp),
+        ComponentKind::PadGrid => draw_pad_grid(theme, cell, comp),
+        ComponentKind::Scrubber => draw_scrubber(theme, cell, comp),
+        ComponentKind::Rack => draw_rack(theme, cell, comp),
+        ComponentKind::DeviceBrowser => draw_device_browser(theme, cell, comp),
+        ComponentKind::Mixer => draw_mixer(theme, cell, comp),
+        ComponentKind::SoundReadout => draw_sound_readout(theme, cell, comp),
+        ComponentKind::ScaleMenu => draw_scale_menu(theme, cell, comp),
+        ComponentKind::NoteEditMenu => draw_note_edit_menu(theme, cell, comp),
+        ComponentKind::NoteFind => draw_note_find(theme, cell, comp),
+        ComponentKind::Plot => draw_plot(theme, cell, comp),
     }
 }

@@ -40,7 +40,7 @@ impl Component {
             ComponentKind::MixerStrip => (205.0, 600.0),
             ComponentKind::Envelope => (430.0, 300.0),
             ComponentKind::EqCurve => (430.0, 300.0),
-            ComponentKind::TransportBar => (1040.0, 116.0),
+            ComponentKind::TransportBar => (1040.0, 152.0),
             ComponentKind::PatchBay => (1040.0, 520.0),
             ComponentKind::SessionGrid => (700.0, 360.0),
             ComponentKind::AutomationLane => (700.0, 240.0),
@@ -51,6 +51,28 @@ impl Component {
             ComponentKind::Dropdown => (300.0, 240.0),
             ComponentKind::NumberField => (240.0, 120.0),
             ComponentKind::DeviceChain => (1040.0, 200.0),
+            ComponentKind::ParameterField
+            | ComponentKind::SliderField
+            | ComponentKind::ChoiceField
+            | ComponentKind::SwitchField
+            | ComponentKind::RangeField
+            | ComponentKind::TextField
+            | ComponentKind::ColorField
+            | ComponentKind::ActionField
+            | ComponentKind::ValueDisplay => (320.0, 64.0),
+            ComponentKind::SelectField => (320.0, 220.0),
+            ComponentKind::SpectrumAnalyzer => (520.0, 260.0),
+            ComponentKind::Tuner => (360.0, 220.0),
+            ComponentKind::PadGrid => (420.0, 420.0),
+            ComponentKind::Scrubber => (880.0, 110.0),
+            ComponentKind::Rack => (1040.0, 360.0),
+            ComponentKind::DeviceBrowser => (760.0, 380.0),
+            ComponentKind::Mixer => (1040.0, 420.0),
+            ComponentKind::SoundReadout => (360.0, 170.0),
+            ComponentKind::ScaleMenu => (300.0, 560.0),
+            ComponentKind::NoteEditMenu => (320.0, 560.0),
+            ComponentKind::NoteFind => (320.0, 240.0),
+            ComponentKind::Plot => (430.0, 260.0),
         }
     }
 }

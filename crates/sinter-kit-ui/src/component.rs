@@ -4,115 +4,7 @@ use crate::color::Color;
 use crate::editors::EditorDoc;
 use crate::param::ParamSpec;
 
-/// Modelos de knob pedidos por Pelayo (referencias 2026-12-18).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum KnobModel {
-    ChickenHead,
-    KnurledAlu,
-    Skirted,
-    StarBakelite,
-    MiniColor(Color),
-    FacetedSkirt,
-    FacetedAluTop,
-    WedgePointer,
-    /// Cilíndrico estriado fino, tapa plana con marca.
-    FineRibbed,
-    /// Falda cónica estriada con tapa grande de aluminio.
-    ConicalSkirtAlu,
-    Winged,
-    /// Estrecho y alto, estriado, tapa plateada.
-    RibbedSilverTop,
-    /// Falda cromada ancha y cuerpo moleteado oscuro.
-    ChromeSkirt,
-    SmoothMatte,
-    SolidAlu,
-    /// Aluminio con falda y triángulo índice.
-    AluSkirtTriangle,
-    /// Metal moleteado total con ranura diametral.
-    KnurledMetalSlot,
-    BoneFaceted,
-}
-
-impl KnobModel {
-    /// Nombre en el DSL/YAML.
-    #[must_use]
-    pub fn from_name(name: &str, color: Option<Color>) -> Option<KnobModel> {
-        match name {
-            "chicken_head" => Some(Self::ChickenHead),
-            "knurled_alu" => Some(Self::KnurledAlu),
-            "skirted" => Some(Self::Skirted),
-            "star_bakelite" => Some(Self::StarBakelite),
-            "mini_color" => Some(Self::MiniColor(color.unwrap_or(Color::rgb(210, 52, 44)))),
-            "faceted_skirt" => Some(Self::FacetedSkirt),
-            "faceted_alu_top" => Some(Self::FacetedAluTop),
-            "wedge_pointer" => Some(Self::WedgePointer),
-            "fine_ribbed" => Some(Self::FineRibbed),
-            "conical_skirt_alu" => Some(Self::ConicalSkirtAlu),
-            "winged" => Some(Self::Winged),
-            "ribbed_silver_top" => Some(Self::RibbedSilverTop),
-            "chrome_skirt" => Some(Self::ChromeSkirt),
-            "smooth_matte" => Some(Self::SmoothMatte),
-            "solid_alu" => Some(Self::SolidAlu),
-            "alu_skirt_triangle" => Some(Self::AluSkirtTriangle),
-            "knurled_metal_slot" => Some(Self::KnurledMetalSlot),
-            "bone_faceted" => Some(Self::BoneFaceted),
-            _ => None,
-        }
-    }
-}
-
-/// Modelos de fader pedidos por Pelayo.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum FaderModel {
-    /// Cap cóncavo estriado de mesa de mezclas.
-    MixerConcave,
-    /// Cap robusto negro con línea de color.
-    ChunkyColor(Color),
-    /// Banco de panel F1-F4 / slider fino de poli con línea de color.
-    PanelBank,
-    SlimColor(Color),
-}
-
-impl FaderModel {
-    #[must_use]
-    pub fn from_name(name: &str, color: Option<Color>) -> Option<FaderModel> {
-        match name {
-            "mixer_concave" => Some(Self::MixerConcave),
-            "chunky_color" => Some(Self::ChunkyColor(color.unwrap_or(Color::rgb(232, 140, 48)))),
-            "panel_bank" => Some(Self::PanelBank),
-            "slim_color" => Some(Self::SlimColor(color.unwrap_or(Color::rgb(244, 110, 28)))),
-            _ => None,
-        }
-    }
-}
-
-/// Variantes de color del interruptor balancín (rocker).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RockerModel {
-    Orange,
-    Teal,
-    Custom(Color),
-}
-
-impl RockerModel {
-    #[must_use]
-    pub fn color(self) -> Color {
-        match self {
-            Self::Orange => Color::rgb(238, 106, 32),
-            Self::Teal => Color::rgb(62, 143, 138),
-            Self::Custom(c) => c,
-        }
-    }
-    #[must_use]
-    pub fn from_name(name: &str, color: Option<Color>) -> Option<RockerModel> {
-        match name {
-            "orange" => Some(Self::Orange),
-            "teal" => Some(Self::Teal),
-            "custom" => Some(Self::Custom(color.unwrap_or(Color::rgb(238, 106, 32)))),
-            _ => None,
-        }
-    }
-}
+pub use crate::component_models::{FaderModel, KnobModel, RockerModel};
 
 /// Tipo de componente con su modelo visual.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -200,6 +92,42 @@ pub enum ComponentKind {
     NumberField,
     /// Cadena de dispositivos; documento en `Component::editor`.
     DeviceChain,
+    /// Campo de parámetro tecleable/scrub; documento en `editor`.
+    ParameterField,
+    SliderField,
+    ChoiceField,
+    SwitchField,
+    SelectField,
+    RangeField,
+    TextField,
+    ColorField,
+    ActionField,
+    /// Lectura formateada de un valor; documento en `editor`.
+    ValueDisplay,
+    /// Analizador de espectro en vivo con picos; documento en `editor`.
+    SpectrumAnalyzer,
+    /// Afinador con aguja en cents; documento en `editor`.
+    Tuner,
+    /// Rejilla de pads con velocity y choke; documento en `editor`.
+    PadGrid,
+    /// Tira de seek/scrub con cues y loop; documento en `editor`.
+    Scrubber,
+    /// Rack: cadenas paralelas + 8 macros; documento en `editor`.
+    Rack,
+    /// Device browser por estanterías; documento en `editor`.
+    DeviceBrowser,
+    /// Mesa completa: canales, retornos y master; documento en `editor`.
+    Mixer,
+    /// Lectura viva de sonido con peak hold; documento en `editor`.
+    SoundReadout,
+    /// Menú de escala (raíz + tipo); documento en `editor`.
+    ScaleMenu,
+    /// Menú de edición de notas; documento en `editor`.
+    NoteEditMenu,
+    /// Búsqueda de notas; documento en `editor`.
+    NoteFind,
+    /// Plot genérico (curva/barras); documento en `editor`.
+    Plot,
 }
 
 /// Un componente declarado: identidad, etiqueta, binding y valor.
@@ -249,6 +177,48 @@ impl Component {
             ComponentKind::Dropdown => Some(EditorDoc::Dropdown(Default::default())),
             ComponentKind::NumberField => Some(EditorDoc::NumberField(Default::default())),
             ComponentKind::DeviceChain => Some(EditorDoc::DeviceChain(Default::default())),
+            ComponentKind::ParameterField => Some(EditorDoc::Field(crate::fields::FieldDoc::new(
+                crate::fields::FieldKind::Parameter,
+            ))),
+            ComponentKind::SliderField => Some(EditorDoc::Field(crate::fields::FieldDoc::new(
+                crate::fields::FieldKind::Slider,
+            ))),
+            ComponentKind::ChoiceField => Some(EditorDoc::Field(crate::fields::FieldDoc::new(
+                crate::fields::FieldKind::Choice,
+            ))),
+            ComponentKind::SwitchField => Some(EditorDoc::Field(crate::fields::FieldDoc::new(
+                crate::fields::FieldKind::Switch,
+            ))),
+            ComponentKind::SelectField => Some(EditorDoc::Field(crate::fields::FieldDoc::new(
+                crate::fields::FieldKind::Select,
+            ))),
+            ComponentKind::RangeField => Some(EditorDoc::Field(crate::fields::FieldDoc::new(
+                crate::fields::FieldKind::Range,
+            ))),
+            ComponentKind::TextField => Some(EditorDoc::Field(crate::fields::FieldDoc::new(
+                crate::fields::FieldKind::Text,
+            ))),
+            ComponentKind::ColorField => Some(EditorDoc::Field(crate::fields::FieldDoc::new(
+                crate::fields::FieldKind::Color,
+            ))),
+            ComponentKind::ActionField => Some(EditorDoc::Field(crate::fields::FieldDoc::new(
+                crate::fields::FieldKind::Action,
+            ))),
+            ComponentKind::ValueDisplay => Some(EditorDoc::Field(crate::fields::FieldDoc::new(
+                crate::fields::FieldKind::ValueDisplay,
+            ))),
+            ComponentKind::SpectrumAnalyzer => Some(EditorDoc::Spectrum(Default::default())),
+            ComponentKind::Tuner => Some(EditorDoc::Tuner(Default::default())),
+            ComponentKind::PadGrid => Some(EditorDoc::PadGrid(Default::default())),
+            ComponentKind::Scrubber => Some(EditorDoc::Scrubber(Default::default())),
+            ComponentKind::Rack => Some(EditorDoc::Rack(Default::default())),
+            ComponentKind::DeviceBrowser => Some(EditorDoc::DeviceBrowser(Default::default())),
+            ComponentKind::Mixer => Some(EditorDoc::MixerDesk(Default::default())),
+            ComponentKind::SoundReadout => Some(EditorDoc::SoundReadout(Default::default())),
+            ComponentKind::ScaleMenu => Some(EditorDoc::ScaleMenu(Default::default())),
+            ComponentKind::NoteEditMenu => Some(EditorDoc::NoteEditMenu(Default::default())),
+            ComponentKind::NoteFind => Some(EditorDoc::NoteFind(Default::default())),
+            ComponentKind::Plot => Some(EditorDoc::Plot(Default::default())),
             _ => None,
         };
         let rest = match kind {
