@@ -52,6 +52,16 @@ pub(crate) enum EditorDrag {
     PatchCable {
         idx: usize,
     },
+    /// Arrastre genérico de aplicación (browser/device/número).
+    App {
+        start_x: f32,
+        start_y: f32,
+        start_value: f64,
+    },
+    /// Breakpoint de automatización arrastrado.
+    AppPoint(usize),
+    /// Tirador de curva de automatización arrastrado.
+    AppCurve(usize),
 }
 
 const EDGE_PX: f32 = 7.0;
@@ -80,6 +90,9 @@ impl PanelController {
             return Some(events);
         }
         if let Some(events) = self.patch_pointer_down(id, cell, x, y) {
+            return Some(events);
+        }
+        if let Some(events) = self.app_pointer_down(id, cell, x, y, now_ms) {
             return Some(events);
         }
         if matches!(
@@ -186,6 +199,9 @@ impl PanelController {
             return Some(events);
         }
         if let Some(events) = self.patch_pointer_move(id, cell, x, y) {
+            return Some(events);
+        }
+        if let Some(events) = self.app_pointer_move(id, cell, x, y, fine) {
             return Some(events);
         }
         let drag = self.editor_drag?;

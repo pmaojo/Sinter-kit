@@ -8,15 +8,35 @@
 
 #![forbid(unsafe_code)]
 
+pub mod app_automation;
+pub mod app_browser;
+pub mod app_controls;
+pub mod app_device;
+mod app_drag;
+mod app_input;
+mod app_keys;
+pub mod app_number;
+pub mod app_session;
+#[cfg(test)]
+mod app_tests;
 pub mod ballistics;
 pub mod color;
 pub mod component;
 mod component_size;
 mod curve_input;
 pub mod display;
+pub mod draw_app_automation;
+pub mod draw_app_browser;
+pub mod draw_app_controls;
+pub mod draw_app_device;
+pub mod draw_app_dialog;
+pub mod draw_app_number;
+pub mod draw_app_session;
+mod draw_app_util;
 pub mod draw_banana;
 pub mod draw_buttons;
 mod draw_chicken;
+pub mod draw_component;
 pub mod draw_curves;
 pub mod draw_displays;
 pub mod draw_editors;
@@ -50,6 +70,7 @@ pub mod draw_vu;
 pub mod draw_waveform;
 pub mod draw_xy;
 pub mod dsl;
+mod dsl_app;
 mod dsl_macro;
 mod editor_input;
 pub mod editors;
@@ -80,11 +101,19 @@ pub mod transport_bar;
 mod transport_input;
 pub mod waveform;
 pub mod yaml;
+mod yaml_app;
+mod yaml_app_fields;
 mod yaml_curves;
 mod yaml_editors;
 mod yaml_patchbay;
 mod yaml_transport;
 
+pub use app_automation::{AutomationLaneDoc, AutomationPoint};
+pub use app_browser::{BrowserDoc, BrowserKind, BrowserNode, PresetItem, PresetListDoc};
+pub use app_controls::{ContextMenuDoc, DialogDoc, DropdownDoc, MenuItem};
+pub use app_device::{DeviceCard, DeviceChainDoc};
+pub use app_number::NumberFieldDoc;
+pub use app_session::{ClipState, SessionClip, SessionGridDoc, SessionTrack};
 pub use component::{Component, ComponentKind, FaderModel, KnobModel, RockerModel};
 pub use draw_panel::draw_panel;
 pub use editors::EditorDoc;

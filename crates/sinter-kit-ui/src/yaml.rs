@@ -172,11 +172,20 @@ fn convert(doc: &ComponentDoc) -> Result<Component, String> {
         "eq_curve" => ComponentKind::EqCurve,
         "transport_bar" => ComponentKind::TransportBar,
         "patchbay" => ComponentKind::PatchBay,
+        "session_grid" => ComponentKind::SessionGrid,
+        "automation_lane" => ComponentKind::AutomationLane,
+        "browser" => ComponentKind::Browser,
+        "preset_list" => ComponentKind::PresetList,
+        "context_menu" => ComponentKind::ContextMenu,
+        "modal_dialog" => ComponentKind::ModalDialog,
+        "dropdown" => ComponentKind::Dropdown,
+        "number_field" => ComponentKind::NumberField,
+        "device_chain" => ComponentKind::DeviceChain,
         other => {
             return Err(format!(
                 "'{}': tipo desconocido '{other}' (knob|fader|vu_twin|button|rocker|led|\
                  led_button|bat_toggle|membrane_button|latching_button|rotary_switch|jack|banana_jack|lcd|led_display|preset_button|program_dial|backlit_button|mini_lcd|pad|step_row|xy_pad|\
-                 hslider|led_meter|piano|pitch_bend|mod_wheel|piano_roll|timeline|waveform|mixer_strip|envelope|eq_curve|transport_bar|patchbay)",
+                 hslider|led_meter|piano|pitch_bend|mod_wheel|piano_roll|timeline|waveform|mixer_strip|envelope|eq_curve|transport_bar|patchbay|session_grid|automation_lane|browser|preset_list|context_menu|modal_dialog|dropdown|number_field|device_chain)",
                 doc.id
             ))
         }

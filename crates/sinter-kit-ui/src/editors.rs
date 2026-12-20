@@ -2,6 +2,12 @@
 //! El modelo y la edición viven en el núcleo, testeables sin renderer;
 //! el dibujo consume estos documentos vía display list.
 
+use crate::app_automation::AutomationLaneDoc;
+use crate::app_browser::{BrowserDoc, PresetListDoc};
+use crate::app_controls::{ContextMenuDoc, DialogDoc, DropdownDoc};
+use crate::app_device::DeviceChainDoc;
+use crate::app_number::NumberFieldDoc;
+use crate::app_session::SessionGridDoc;
 use crate::envelope::EnvelopeDoc;
 use crate::eq::EqDoc;
 use crate::mixer::ChannelStrip;
@@ -22,6 +28,15 @@ pub enum EditorDoc {
     Eq(EqDoc),
     Transport(TransportBarDoc),
     PatchBay(PatchBayDoc),
+    SessionGrid(SessionGridDoc),
+    AutomationLane(AutomationLaneDoc),
+    Browser(BrowserDoc),
+    PresetList(PresetListDoc),
+    ContextMenu(ContextMenuDoc),
+    ModalDialog(DialogDoc),
+    Dropdown(DropdownDoc),
+    NumberField(NumberFieldDoc),
+    DeviceChain(DeviceChainDoc),
 }
 
 /// Vista horizontal en beats: scroll, zoom y rejilla de snap.

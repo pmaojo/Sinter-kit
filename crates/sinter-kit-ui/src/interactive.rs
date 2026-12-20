@@ -232,6 +232,7 @@ impl PanelController {
     pub fn pointer_move(&mut self, x: f32, y: f32, fine: bool) -> Vec<PanelEvent> {
         let Some(id) = self.drag_id.clone() else {
             self.patch_hover(x, y);
+            self.app_hover(x, y);
             return Vec::new();
         };
         if self.editor_drag.is_some() {

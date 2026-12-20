@@ -121,6 +121,42 @@ macro_rules! panel_row {
         $r.patchbay(stringify!($id), Default::default());
         $crate::panel_attrs!($r, $($rest)*);
     };
+    ($r:expr, session_grid $id:ident $($rest:tt)*) => {
+        $r.session_grid(stringify!($id), Default::default());
+        $crate::panel_attrs!($r, $($rest)*);
+    };
+    ($r:expr, automation_lane $id:ident $($rest:tt)*) => {
+        $r.automation_lane(stringify!($id), Default::default());
+        $crate::panel_attrs!($r, $($rest)*);
+    };
+    ($r:expr, browser $id:ident $($rest:tt)*) => {
+        $r.browser(stringify!($id), Default::default());
+        $crate::panel_attrs!($r, $($rest)*);
+    };
+    ($r:expr, preset_list $id:ident $($rest:tt)*) => {
+        $r.preset_list(stringify!($id), Default::default());
+        $crate::panel_attrs!($r, $($rest)*);
+    };
+    ($r:expr, context_menu $id:ident $($rest:tt)*) => {
+        $r.context_menu(stringify!($id), Default::default());
+        $crate::panel_attrs!($r, $($rest)*);
+    };
+    ($r:expr, modal_dialog $id:ident $($rest:tt)*) => {
+        $r.modal_dialog(stringify!($id), Default::default());
+        $crate::panel_attrs!($r, $($rest)*);
+    };
+    ($r:expr, dropdown $id:ident $($rest:tt)*) => {
+        $r.dropdown(stringify!($id), Default::default());
+        $crate::panel_attrs!($r, $($rest)*);
+    };
+    ($r:expr, number_field $id:ident $($rest:tt)*) => {
+        $r.number_field(stringify!($id), Default::default());
+        $crate::panel_attrs!($r, $($rest)*);
+    };
+    ($r:expr, device_chain $id:ident $($rest:tt)*) => {
+        $r.device_chain(stringify!($id), Default::default());
+        $crate::panel_attrs!($r, $($rest)*);
+    };
 }
 
 /// Interno: atributos `label/bind/value/value_r` hasta el `;`.

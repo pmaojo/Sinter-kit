@@ -101,6 +101,8 @@ pub struct EditorFields {
     pub transport: Option<TransportFields>,
     #[serde(default)]
     pub patchbay: Option<PatchBayFields>,
+    #[serde(flatten)]
+    pub app: crate::yaml_app_fields::AppFields,
 }
 
 fn hex(value: &Option<String>, fallback: Color) -> Color {
@@ -201,6 +203,10 @@ pub fn build_editor(kind: &str, fields: &EditorFields) -> Result<Option<EditorDo
         )),
         "patchbay" => {
             return crate::yaml_patchbay::build_patchbay(fields.patchbay.as_ref()).map(Some)
+        }
+        "session_grid" | "automation_lane" | "browser" | "preset_list" | "context_menu"
+        | "modal_dialog" | "dropdown" | "number_field" | "device_chain" => {
+            return crate::yaml_app::build_app(kind, &fields.app)
         }
         _ => None,
     })

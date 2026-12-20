@@ -45,15 +45,15 @@ impl ComponentBuilder {
 /// Builder de fila: añade componentes con modelo y binding.
 #[derive(Default)]
 pub struct RowBuilder {
-    comps: Vec<Component>,
+    pub(crate) comps: Vec<Component>,
 }
 
 impl RowBuilder {
-    fn add(&mut self, id: &str, kind: ComponentKind) -> &mut Self {
+    pub(crate) fn add(&mut self, id: &str, kind: ComponentKind) -> &mut Self {
         self.comps.push(Component::new(id, kind));
         self
     }
-    fn last(&mut self) -> &mut Component {
+    pub(crate) fn last(&mut self) -> &mut Component {
         self.comps.last_mut().expect("componente recién añadido")
     }
     pub fn knob(&mut self, id: &str, model: KnobModel) -> &mut Self {
