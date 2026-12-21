@@ -1,0 +1,35 @@
+[package]
+name = "sinter-kit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Meta-crate fachada del framework y SDK Sinter Kit (re-exporta crates por feature flags + prelude)"
+
+[features]
+default = ["app"]
+dsp = ["dep:sinter-kit-dsp"]
+synth-api = ["dep:sinter-kit-synth-api"]
+engine = ["dep:sinter-kit-engine", "synth-api"]
+logic = ["dep:sinter-kit-logic"]
+ui = ["dep:sinter-kit-ui"]
+graph = ["dep:sinter-kit-graph", "dsp", "synth-api"]
+app = ["dep:sinter-kit-app", "dsp", "synth-api", "engine", "logic", "ui", "graph"]
+plugin-host = ["dep:sinter-kit-plugin-host", "app"]
+mcp = ["dep:sinter-kit-mcp", "app"]
+module-sdk = ["dep:sinter-kit-module-sdk"]
+lcd = ["dep:sinter-kit-lcd"]
+full = ["app", "plugin-host", "mcp", "module-sdk", "lcd"]
+
+[dependencies]
+sinter-kit-dsp = { path = "../sinter-kit-dsp", optional = true }
+sinter-kit-synth-api = { path = "../sinter-kit-synth-api", optional = true }
+sinter-kit-engine = { path = "../sinter-kit-engine", optional = true }
+sinter-kit-logic = { path = "../sinter-kit-logic", optional = true }
+sinter-kit-ui = { path = "../sinter-kit-ui", optional = true }
+sinter-kit-graph = { path = "../sinter-kit-graph", optional = true }
+sinter-kit-app = { path = "../sinter-kit-app", optional = true }
+sinter-kit-plugin-host = { path = "../sinter-kit-plugin-host", optional = true }
+sinter-kit-mcp = { path = "../sinter-kit-mcp", optional = true }
+sinter-kit-module-sdk = { path = "../sinter-kit-module-sdk", optional = true }
+sinter-kit-lcd = { path = "../sinter-kit-lcd", optional = true }

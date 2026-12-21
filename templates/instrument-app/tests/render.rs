@@ -24,3 +24,14 @@ fn panel_bindings_match_synth() {
     assert_eq!(bound, 3);
     assert!(instrument_app::panel_svg().expect("svg").contains("<svg"));
 }
+
+#[test]
+fn sinter_app_exposes_catalog_and_bindings() {
+    let app = instrument_app::build_app(48_000.0).expect("build_app");
+    assert!(app.has_capability("audio-engine"));
+    assert!(app.has_capability("ui-binding"));
+    assert_eq!(app.params().len(), 3);
+    let catalog = app.catalog_json();
+    assert!(catalog.contains("\"mono\""));
+    assert!(catalog.contains("\"filter.cutoff\""));
+}

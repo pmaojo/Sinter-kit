@@ -22,6 +22,7 @@ checksum = "366ffbaa4442f4684d91e2cd7c5ea7c4ed8add41959a31447066e279e432b618"
 name = "acid-kit"
 version = "0.1.0"
 dependencies = [
+ "sinter-kit-app",
  "sinter-kit-dsp",
  "sinter-kit-host",
  "sinter-kit-ui",
@@ -960,8 +961,8 @@ dependencies = [
 name = "instrument-app"
 version = "0.1.0"
 dependencies = [
+ "sinter-kit-app",
  "sinter-kit-dsp",
- "sinter-kit-engine",
  "sinter-kit-host",
  "sinter-kit-synth-api",
  "sinter-kit-ui",
@@ -2260,9 +2261,40 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
 
 [[package]]
+name = "sinter-kit"
+version = "0.1.0"
+dependencies = [
+ "sinter-kit-app",
+ "sinter-kit-dsp",
+ "sinter-kit-engine",
+ "sinter-kit-graph",
+ "sinter-kit-lcd",
+ "sinter-kit-logic",
+ "sinter-kit-mcp",
+ "sinter-kit-module-sdk",
+ "sinter-kit-plugin-host",
+ "sinter-kit-synth-api",
+ "sinter-kit-ui",
+]
+
+[[package]]
+name = "sinter-kit-app"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "sinter-kit-engine",
+ "sinter-kit-graph",
+ "sinter-kit-logic",
+ "sinter-kit-synth-api",
+ "sinter-kit-ui",
+]
+
+[[package]]
 name = "sinter-kit-cli"
 version = "0.1.0"
 dependencies = [
+ "sinter-kit-app",
+ "sinter-kit-ui",
  "zip",
 ]
 
@@ -2333,6 +2365,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "sinter-kit-mcp"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sinter-kit-app",
+]
+
+[[package]]
 name = "sinter-kit-module-sdk"
 version = "0.1.0"
 dependencies = [
@@ -2344,6 +2385,17 @@ name = "sinter-kit-nam"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "sinter-kit-synth-api",
+]
+
+[[package]]
+name = "sinter-kit-plugin-host"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sinter-kit-app",
+ "sinter-kit-engine",
  "sinter-kit-synth-api",
 ]
 

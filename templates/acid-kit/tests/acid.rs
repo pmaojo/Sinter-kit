@@ -68,3 +68,17 @@ fn pattern_bank_preset_and_randomize() {
     kit.set_param(idx::RANDOMIZE, 1.0);
     assert_ne!(kit.engine().pattern, before);
 }
+
+#[test]
+fn sinter_app_binds_full_acid_panel_and_persists() {
+    let mut app = acid_kit::build_app(48_000.0).expect("build_app");
+    assert!(app.has_capability("transport"));
+    assert!(app.has_capability("ui-binding"));
+    assert_eq!(app.params().len(), idx::COUNT);
+    assert!(app.display_list().is_some());
+    assert!((app.project().tempo.bpm() - 132.0).abs() < 1e-6);
+
+    let saved = app.save_project_json().expect("save");
+    app.load_project_json(&saved).expect("load");
+    assert!(app.catalog_json().contains("\"acid-kit\""));
+}

@@ -118,6 +118,8 @@ pub(crate) mod math;
 pub mod measure;
 pub mod mod_matrix;
 #[cfg(feature = "std")]
+pub mod multimode;
+#[cfg(feature = "std")]
 pub mod pad_sends;
 #[cfg(feature = "std")]
 pub mod pitch;
@@ -156,6 +158,8 @@ pub use mod_matrix::{
     rebuild_user_matrix, user_mod_source, ModMatrix, ModRoute, ModSource, UserModSlot,
     USER_MOD_SLOTS, USER_MOD_SOURCE_LABELS,
 };
+#[cfg(feature = "std")]
+pub use multimode::{ModeCore, MultiMode};
 pub use pitch_envelope::{clamp_osc_freq, fast_exp2, PitchEnvelope, MAX_PITCH_ENV_SEMITONES};
 #[cfg(feature = "std")]
 pub use prepared_sample_state::{ActiveSampleState, PreparedSampleState};

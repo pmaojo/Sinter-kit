@@ -14,8 +14,8 @@ name = "Sinter Kit"
 # versión publicada, p. ej. `sinter-kit-dsp = "0.1"`, y borra esta
 # plantilla de `members` en el Cargo.toml raíz del SDK.
 [dependencies]
+sinter-kit-app = { path = "../../crates/sinter-kit-app" }
 sinter-kit-dsp = { path = "../../crates/sinter-kit-dsp" }
-sinter-kit-engine = { path = "../../crates/sinter-kit-engine" }
 sinter-kit-synth-api = { path = "../../crates/sinter-kit-synth-api" }
 sinter-kit-ui = { path = "../../crates/sinter-kit-ui" }
 sinter-kit-host = { path = "../../crates/sinter-kit-host" }

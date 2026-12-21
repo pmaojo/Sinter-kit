@@ -9,6 +9,7 @@ description = "Acid Kit: bassline acid completa construida con el SDK Sinter Kit
 name = "Acid Kit"
 
 [dependencies]
+sinter-kit-app = { path = "../../crates/sinter-kit-app" }
 sinter-kit-dsp = { path = "../../crates/sinter-kit-dsp" }
 sinter-kit-ui = { path = "../../crates/sinter-kit-ui" }
 sinter-kit-host = { path = "../../crates/sinter-kit-host" }
