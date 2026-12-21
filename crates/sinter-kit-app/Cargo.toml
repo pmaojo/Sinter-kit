@@ -1,0 +1,15 @@
+[package]
+name = "sinter-kit-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "App Kernel y Service Providers del framework Sinter Kit (capa estilo Laravel sobre el SDK)"
+
+[dependencies]
+sinter-kit-engine = { path = "../sinter-kit-engine" }
+sinter-kit-graph = { path = "../sinter-kit-graph" }
+sinter-kit-logic = { path = "../sinter-kit-logic" }
+sinter-kit-synth-api = { path = "../sinter-kit-synth-api" }
+sinter-kit-ui = { path = "../sinter-kit-ui" }
+serde.workspace = true

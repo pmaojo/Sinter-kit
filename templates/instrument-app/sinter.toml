@@ -1,0 +1,11 @@
+schema = 1
+
+[app]
+name = "instrument-app"
+archetype = "instrument"
+
+[capabilities]
+enabled = ["audio-engine", "midi", "ui-binding", "persistence"]
+
+[targets]
+enabled = ["standalone", "clap", "vst3", "web"]

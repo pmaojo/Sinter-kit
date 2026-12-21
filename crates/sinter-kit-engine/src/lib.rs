@@ -7,7 +7,27 @@
 //! motor se reserva en `prepare` y los eventos se filtran en un búfer
 //! preasignado.
 
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
+
+pub mod callback_load;
+pub mod denormal;
+pub mod insert;
+pub mod level_meter;
+pub mod mixer;
+pub mod pdc;
+pub mod reclaimer;
+pub mod render;
+pub mod studio;
+
+pub use callback_load::{CallbackLoad, LoadSnapshot, LoadTimer, Permille};
+pub use denormal::enable_flush_to_zero;
+pub use insert::{AudioEffect, InsertChain, InsertSlot};
+pub use level_meter::{BlockLevel, LevelMeter, LevelReading};
+pub use mixer::{AuxBus, ChannelStrip, MasterBus, MAX_AUX_BUSES};
+pub use pdc::{DelayLine, MAX_COMPENSATION};
+pub use reclaimer::{Reclaimer, ReclaimerHandle};
+pub use render::{bounce_studio, write_wav_i16, BounceConfig, BounceResult};
+pub use studio::{StudioEngine, StudioTrack};
 
 use sinter_kit_synth_api::{EngineEvent, EngineId, SynthEngine};
 

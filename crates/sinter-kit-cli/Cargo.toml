@@ -11,6 +11,8 @@ name = "sinter-kit"
 path = "src/main.rs"
 
 [dependencies]
+sinter-kit-app = { path = "../sinter-kit-app" }
+sinter-kit-ui = { path = "../sinter-kit-ui" }
 # zip 4.6.1 (MIT), solo deflate: empaquetar artefactos sin depender
 # de un `zip` del sistema.
 zip = { version = "4", default-features = false, features = ["deflate"] }

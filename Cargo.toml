@@ -15,6 +15,10 @@ members = [
     "crates/sinter-kit-host",
     "crates/sinter-kit-cli",
     "crates/sinter-kit-lcd",
+    "crates/sinter-kit-app",
+    "crates/sinter-kit-plugin-host",
+    "crates/sinter-kit-mcp",
+    "crates/sinter-kit",
     "templates/instrument-app",
     "templates/acid-kit",
 ]

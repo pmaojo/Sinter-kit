@@ -1,20 +1,24 @@
-//! `sinter-kit`: toolset de compilación del SDK.
+//! `sinter-kit`: CLI estilo Artisan y toolset de compilación del framework.
 //!
 //! ```text
-//! sinter-kit new <nombre> [--path <dir>]
+//! sinter-kit new <nombre> [--template instrument|effect|groovebox|daw|hardware-lcd] [--path <dir>]
+//! sinter-kit make:instrument|effect|panel|theme|preset-bank <nombre> [--project <dir>]
+//! sinter-kit dev [--project <dir>] [--once] [--interval <ms>]
+//! sinter-kit catalog [--project <dir>] [--out <path>]
+//! sinter-kit doctor [--project <dir>]
+//! sinter-kit test:rt | test:golden [--project <dir>]
 //! sinter-kit build --target standalone|clap|vst3|web|android [--project <dir>] [--debug]
 //! sinter-kit package --target <formato> [--project <dir>]
 //! ```
-//!
-//! Un proyecto exportable es un crate que expone `Instrument`,
-//! `PANEL_YAML` y `THEME_YAML` (ver `templates/instrument-app`).
-//! La CLI genera un shim por formato en
-//! `<proyecto>/target/sinter-kit-export/` y deja el artefacto en
-//! `<proyecto>/dist/`.
 
 mod build;
+mod catalog;
+mod dev;
+mod doctor;
+mod make;
 mod new_project;
 mod package;
+mod templates;
 
 use std::path::PathBuf;
 
@@ -37,19 +41,47 @@ fn run(args: Vec<String>) -> Result<(), String> {
         print_help();
         return Ok(());
     };
+    let project = || {
+        flag_value(&args, "--project")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("."))
+    };
+
+    if let Some(kind) = command.strip_prefix("make:") {
+        let name = args
+            .get(1)
+            .ok_or_else(|| format!("uso: sinter-kit make:{kind} <nombre> [--project <dir>]"))?;
+        return make::run(kind, name, &project());
+    }
+
     match command {
         "new" => {
-            let name = args.get(1).ok_or("uso: sinter-kit new <nombre>")?;
+            let name = args
+                .get(1)
+                .ok_or("uso: sinter-kit new <nombre> [--template <arquetipo>] [--path <dir>]")?;
+            let template = flag_value(&args, "--template");
             let path = flag_value(&args, "--path").map(PathBuf::from);
-            new_project::create(name, path, &sdk_path(&args)?)
+            new_project::create(name, template.as_deref(), path, &sdk_path(&args)?)
         }
+        "dev" => {
+            let once = args.iter().any(|a| a == "--once");
+            let interval = flag_value(&args, "--interval")
+                .and_then(|s| s.parse::<u64>().ok())
+                .unwrap_or(300);
+            dev::run(&project(), once, interval)
+        }
+        "catalog" => {
+            let out = flag_value(&args, "--out").map(PathBuf::from);
+            catalog::run(&project(), out.as_deref())
+        }
+        "doctor" => doctor::run_doctor(&project()),
+        "test:rt" => doctor::run_test_rt(&project()),
+        "test:golden" => doctor::run_test_golden(&project()),
         "build" | "package" => {
             let options = Options {
                 target: flag_value(&args, "--target")
                     .ok_or("falta --target standalone|clap|vst3|web|android")?,
-                project: flag_value(&args, "--project")
-                    .map(PathBuf::from)
-                    .unwrap_or_else(|| PathBuf::from(".")),
+                project: project(),
                 debug: args.iter().any(|a| a == "--debug"),
                 sdk: sdk_path(&args)?,
             };
@@ -99,8 +131,13 @@ fn sdk_path(args: &[String]) -> Result<PathBuf, String> {
 
 fn print_help() {
     println!(
-        "sinter-kit — toolset de compilación de Sinter Kit\n\n\
-         sinter-kit new <nombre> [--path <dir>]\n\
+        "sinter-kit — CLI del framework y SDK Sinter Kit\n\n\
+         sinter-kit new <nombre> [--template instrument|effect|groovebox|daw|hardware-lcd] [--path <dir>]\n\
+         sinter-kit make:instrument|effect|panel|theme|preset-bank <nombre> [--project <dir>]\n\
+         sinter-kit dev [--project <dir>] [--once] [--interval <ms>]\n\
+         sinter-kit catalog [--project <dir>] [--out <path>]\n\
+         sinter-kit doctor [--project <dir>]\n\
+         sinter-kit test:rt | test:golden [--project <dir>]\n\
          sinter-kit build --target standalone|clap|vst3|web|android [--project <dir>] [--debug]\n\
          sinter-kit package --target <formato> [--project <dir>]\n\n\
          Artefactos en <proyecto>/dist/. Ver docs/exporting.md."

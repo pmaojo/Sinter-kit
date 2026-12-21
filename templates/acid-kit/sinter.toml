@@ -1,0 +1,11 @@
+schema = 1
+
+[app]
+name = "acid-kit"
+archetype = "groovebox"
+
+[capabilities]
+enabled = ["audio-engine", "transport", "sequencer", "midi", "ui-binding", "persistence"]
+
+[targets]
+enabled = ["standalone", "clap", "vst3", "web", "android"]

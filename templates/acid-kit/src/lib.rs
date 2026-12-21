@@ -14,6 +14,10 @@ pub mod presets;
 pub mod seq;
 pub mod wav;
 
+use sinter_kit_app::{
+    AppBuilder, AppError, AudioEngineProvider, MidiProvider, PersistenceProvider, SinterApp,
+    TransportProvider, UiBindingProvider,
+};
 use sinter_kit_host::ExportableInstrument;
 use sinter_kit_ui::yaml::load_panel;
 use sinter_kit_ui::{draw_panel, Panel, Theme};
@@ -27,6 +31,25 @@ pub const THEME_YAML: &str = include_str!("../theme.yaml");
 /// Panel y tema de la app.
 pub fn load_panel_app() -> Result<(Panel, Theme), String> {
     load_panel(PANEL_YAML, Some(THEME_YAML))
+}
+
+/// Ensambla Acid Kit sobre el App Kernel (`SinterApp`) con transporte a
+/// 132 BPM, MIDI learn, persistencia versionada y auto-binding del panel.
+pub fn build_app(sample_rate: f32) -> Result<SinterApp, AppError> {
+    AppBuilder::new("acid-kit")
+        .with(
+            AudioEngineProvider::new()
+                .sample_rate(sample_rate)
+                .max_block_size(512),
+        )
+        .with(TransportProvider::default().bpm(132.0))
+        .with(MidiProvider::default().with_learn())
+        .with(PersistenceProvider::versioned(1))
+        .with(UiBindingProvider::from_yaml(
+            PANEL_YAML,
+            Some(THEME_YAML.into()),
+        ))
+        .build()
 }
 
 /// SVG del panel con el renderer de referencia.
