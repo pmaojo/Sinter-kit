@@ -9,7 +9,7 @@ use crate::error::AppError;
 use crate::types::{AppCommand, AudioTelemetry, UiEvent};
 use sinter_kit_engine::EngineHost;
 use sinter_kit_logic::{Command, History, MidiLearn, Project, Tempo, Transport};
-use sinter_kit_synth_api::{EngineEvent, EngineId};
+use sinter_kit_synth_api::{EngineEvent, EngineEventKind, EngineId};
 use sinter_kit_ui::display::DisplayList;
 use sinter_kit_ui::PanelController;
 use std::collections::BTreeMap;
@@ -20,6 +20,7 @@ pub struct SinterApp {
     pub(crate) capabilities: Vec<&'static str>,
     engine: EngineHost,
     pub(crate) device_ids: BTreeMap<String, EngineId>,
+    pub(crate) device_param_routes: BTreeMap<String, (EngineId, u16)>,
     pending_events: Vec<EngineEvent>,
     pub(crate) project: Project,
     pub(crate) history: History,
@@ -40,6 +41,7 @@ impl SinterApp {
         capabilities: Vec<&'static str>,
         engine: EngineHost,
         device_ids: BTreeMap<String, EngineId>,
+        device_param_routes: BTreeMap<String, (EngineId, u16)>,
         project: Project,
         history: History,
         transport: Transport,
@@ -54,6 +56,7 @@ impl SinterApp {
             capabilities,
             engine,
             device_ids,
+            device_param_routes,
             pending_events: Vec::with_capacity(256),
             project,
             history,
@@ -65,6 +68,19 @@ impl SinterApp {
             panel,
             ui_events: Vec::new(),
             telemetry: AudioTelemetry::default(),
+        }
+    }
+
+    pub(crate) fn enqueue_events(&mut self, events: Vec<EngineEvent>) {
+        self.pending_events.extend(events);
+    }
+
+    pub(crate) fn forward_device_param(&mut self, param_id: &str, value: f32) {
+        if let Some(&(target, index)) = self.device_param_routes.get(param_id) {
+            self.pending_events.push(EngineEvent {
+                target,
+                kind: EngineEventKind::ParamChange { index, value },
+            });
         }
     }
 
@@ -124,6 +140,7 @@ impl SinterApp {
         match cmd {
             AppCommand::SetParam { id, value, origin } => {
                 if self.params.set(&id, value, origin)? {
+                    self.forward_device_param(&id, value);
                     self.sync_panel_binding(&id, value);
                     self.ui_events
                         .push(UiEvent::ParamChanged { id, value, origin });
@@ -132,6 +149,7 @@ impl SinterApp {
             AppCommand::BeginGesture { id } => self.params.begin_gesture(&id)?,
             AppCommand::EndGesture { id } => {
                 if let Some((value, origin)) = self.params.end_gesture(&id)? {
+                    self.forward_device_param(&id, value);
                     self.sync_panel_binding(&id, value);
                     self.ui_events
                         .push(UiEvent::ParamChanged { id, value, origin });

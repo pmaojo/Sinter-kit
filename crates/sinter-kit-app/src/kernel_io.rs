@@ -81,6 +81,7 @@ impl SinterApp {
                 GesturePhase::Begin => self.params.begin_gesture(&binding)?,
                 GesturePhase::Change => {
                     if self.params.set(&binding, ev.value, ParamOrigin::Ui)? {
+                        self.forward_device_param(&binding, ev.value);
                         self.ui_events.push(UiEvent::ParamChanged {
                             id: binding,
                             value: ev.value,
@@ -92,6 +93,7 @@ impl SinterApp {
                     if ev.phase == GesturePhase::Cancel
                         && self.params.set(&binding, ev.value, ParamOrigin::Ui)?
                     {
+                        self.forward_device_param(&binding, ev.value);
                         self.ui_events.push(UiEvent::ParamChanged {
                             id: binding.clone(),
                             value: ev.value,
@@ -99,6 +101,7 @@ impl SinterApp {
                         });
                     }
                     if let Some((v, origin)) = self.params.end_gesture(&binding)? {
+                        self.forward_device_param(&binding, v);
                         self.sync_panel_binding(&binding, v);
                         self.ui_events.push(UiEvent::ParamChanged {
                             id: binding,

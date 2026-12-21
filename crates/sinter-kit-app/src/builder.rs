@@ -16,6 +16,7 @@ pub struct AppBuilder {
     providers: Vec<Box<dyn Provider>>,
     devices: Vec<(String, Box<dyn SynthEngine>)>,
     param_hooks: Vec<(String, f32, Option<ParamHook>)>,
+    device_params: Vec<(String, String, u16, f32)>,
 }
 
 impl AppBuilder {
@@ -26,6 +27,7 @@ impl AppBuilder {
             providers: Vec::new(),
             devices: Vec::new(),
             param_hooks: Vec::new(),
+            device_params: Vec::new(),
         }
     }
 
@@ -56,6 +58,21 @@ impl AppBuilder {
         self
     }
 
+    /// Enlaza un parámetro directamente al índice `param_index` de un dispositivo
+    /// registrado, enviando `EngineEventKind::ParamChange` sin boilerplate manual.
+    #[must_use]
+    pub fn bind_device_param(
+        mut self,
+        id: impl Into<String>,
+        device: impl Into<String>,
+        param_index: u16,
+        default: f32,
+    ) -> Self {
+        self.device_params
+            .push((id.into(), device.into(), param_index, default));
+        self
+    }
+
     /// Construye y prepara la aplicación lista para procesar audio y eventos.
     pub fn build(self) -> Result<SinterApp, AppError> {
         let mut ctx = BuildContext::new();
@@ -74,15 +91,34 @@ impl AppBuilder {
         }
         engine.prepare(ctx.sample_rate, ctx.max_block_size);
 
+        let mut device_param_routes = BTreeMap::new();
+        let mut initial_events = Vec::new();
+        for (param_id, dev_key, param_index, default) in self.device_params {
+            let target = device_ids
+                .get(&dev_key)
+                .copied()
+                .ok_or(AppError::UnknownDevice(dev_key))?;
+            ctx.params.register(param_id.clone(), default, None);
+            device_param_routes.insert(param_id, (target, param_index));
+            initial_events.push(sinter_kit_synth_api::EngineEvent {
+                target,
+                kind: sinter_kit_synth_api::EngineEventKind::ParamChange {
+                    index: param_index,
+                    value: default.clamp(0.0, 1.0),
+                },
+            });
+        }
+
         let transport = ctx.transport.unwrap_or_default();
         let mut project = Project::new(&self.name);
         project.tempo = transport.tempo;
 
-        Ok(SinterApp::from_parts(
+        let mut app = SinterApp::from_parts(
             self.name,
             ctx.capabilities,
             engine,
             device_ids,
+            device_param_routes,
             project,
             History::default(),
             transport,
@@ -91,6 +127,8 @@ impl AppBuilder {
             ctx.persistence_schema,
             ctx.params,
             ctx.panel,
-        ))
+        );
+        app.enqueue_events(initial_events);
+        Ok(app)
     }
 }
