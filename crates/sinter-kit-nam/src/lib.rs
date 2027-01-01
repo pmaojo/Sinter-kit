@@ -8,20 +8,46 @@
 //! el cargador lo dice con error claro en vez de sonar mal en silencio.
 
 mod conv;
+mod engine_impl;
 mod error;
+#[cfg(all(
+    feature = "fast",
+    any(
+        target_arch = "aarch64",
+        all(target_arch = "x86_64", target_feature = "avx2")
+    )
+))]
+mod fast;
 mod lstm;
 mod wavenet;
 
 pub use error::{NamError, Result};
+#[cfg(all(
+    feature = "fast",
+    any(
+        target_arch = "aarch64",
+        all(target_arch = "x86_64", target_feature = "avx2")
+    )
+))]
+pub use fast::FastNamAmp;
 
 use lstm::Lstm;
 use serde_json::Value;
-use sinter_kit_synth_api::{AudioInput, EngineEvent, ParamDescriptor, Parameterized, SynthEngine};
+use sinter_kit_synth_api::ParamDescriptor;
 use wavenet::WaveNet;
 
 enum Model {
     WaveNet(WaveNet),
     Lstm(Lstm),
+    /// Backend rápido por defecto donde compila (ver feature `fast`).
+    #[cfg(all(
+        feature = "fast",
+        any(
+            target_arch = "aarch64",
+            all(target_arch = "x86_64", target_feature = "avx2")
+        )
+    ))]
+    Fast(Box<fast::FastNamAmp>),
 }
 
 impl Model {
@@ -33,12 +59,31 @@ impl Model {
                     *o = m.process_sample(*i);
                 }
             }
+            #[cfg(all(
+                feature = "fast",
+                any(
+                    target_arch = "aarch64",
+                    all(target_arch = "x86_64", target_feature = "avx2")
+                )
+            ))]
+            Self::Fast(m) => {
+                out.copy_from_slice(input);
+                m.process_in_place(out);
+            }
         }
     }
     fn reset(&mut self) {
         match self {
             Self::WaveNet(m) => m.reset(),
             Self::Lstm(m) => m.reset(),
+            #[cfg(all(
+                feature = "fast",
+                any(
+                    target_arch = "aarch64",
+                    all(target_arch = "x86_64", target_feature = "avx2")
+                )
+            ))]
+            Self::Fast(m) => m.reset(),
         }
     }
 }
@@ -80,7 +125,61 @@ impl NamAmp {
     /// submodelo en SlimmableContainer (0 = ligero, 1 = completo).
     pub fn from_json(json: &str, quality: f32) -> Result<Self> {
         let root: Value = serde_json::from_str(json)?;
+        // Backend rápido por defecto donde compila; SlimmableContainer
+        // sigue en el propio porque `quality` elige submodelo. Si el
+        // rápido no carga el modelo, cae al portable, que además da el
+        // error claro en arquitecturas no soportadas.
+        #[cfg(all(
+            feature = "fast",
+            any(
+                target_arch = "aarch64",
+                all(target_arch = "x86_64", target_feature = "avx2")
+            )
+        ))]
+        if root.get("architecture").and_then(Value::as_str) != Some("SlimmableContainer") {
+            if let Ok(fast) = fast::FastNamAmp::from_bytes(json.as_bytes(), "model.nam") {
+                return Ok(Self {
+                    model: Model::Fast(Box::new(fast)),
+                    metadata: Self::metadata_of(&root),
+                    input_gain_db: 0.0,
+                    output_gain_db: 0.0,
+                    bypass: false,
+                    fed: Vec::new(),
+                    fed_len: 0,
+                });
+            }
+        }
         Self::from_value(&root, quality)
+    }
+
+    fn metadata_of(root: &Value) -> NamMetadata {
+        let meta = &root["metadata"];
+        NamMetadata {
+            name: meta["name"].as_str().unwrap_or("NAM").to_string(),
+            architecture: root["architecture"].as_str().unwrap_or("NAM").to_string(),
+            sample_rate: root
+                .get("sample_rate")
+                .and_then(Value::as_f64)
+                .unwrap_or(48_000.0) as f32,
+            loudness_db: meta["loudness"].as_f64().map(|v| v as f32),
+            gain: meta["gain"].as_f64().map(|v| v as f32),
+        }
+    }
+
+    /// Backend en uso: `"fast"` (NeuralAmpModeler-rs) o `"portable"`
+    /// (motor propio). El rápido es el defecto donde compila.
+    pub fn backend(&self) -> &'static str {
+        match &self.model {
+            #[cfg(all(
+                feature = "fast",
+                any(
+                    target_arch = "aarch64",
+                    all(target_arch = "x86_64", target_feature = "avx2")
+                )
+            ))]
+            Model::Fast(_) => "fast",
+            _ => "portable",
+        }
     }
 
     pub fn from_path(path: &std::path::Path, quality: f32) -> Result<Self> {
@@ -127,19 +226,9 @@ impl NamAmp {
             "LSTM" => Model::Lstm(Lstm::parse(&root["config"], &weights)?),
             other => return Err(NamError::Unsupported(format!("arquitectura {other}"))),
         };
-        let meta = &root["metadata"];
         Ok(Self {
             model,
-            metadata: NamMetadata {
-                name: meta["name"].as_str().unwrap_or("NAM").to_string(),
-                architecture: arch.to_string(),
-                sample_rate: root
-                    .get("sample_rate")
-                    .and_then(Value::as_f64)
-                    .unwrap_or(48_000.0) as f32,
-                loudness_db: meta["loudness"].as_f64().map(|v| v as f32),
-                gain: meta["gain"].as_f64().map(|v| v as f32),
-            },
+            metadata: Self::metadata_of(root),
             input_gain_db: 0.0,
             output_gain_db: 0.0,
             bypass: false,
@@ -165,6 +254,15 @@ impl NamAmp {
         match &self.model {
             Model::WaveNet(m) => m.receptive_field(),
             Model::Lstm(_) => 0,
+            // El crate no expone el campo receptivo; 0 = no declarado.
+            #[cfg(all(
+                feature = "fast",
+                any(
+                    target_arch = "aarch64",
+                    all(target_arch = "x86_64", target_feature = "avx2")
+                )
+            ))]
+            Model::Fast(_) => 0,
         }
     }
 
@@ -187,72 +285,6 @@ impl NamAmp {
             for sample in chunk.iter_mut() {
                 *sample *= go;
             }
-        }
-    }
-}
-
-impl SynthEngine for NamAmp {
-    fn prepare(&mut self, _sample_rate: f32, max_block_size: usize) {
-        self.fed.resize(max_block_size, 0.0);
-        self.fed_len = 0;
-    }
-    fn process_block(
-        &mut self,
-        output_l: &mut [f32],
-        output_r: &mut [f32],
-        _events: &[EngineEvent],
-        _sample_rate: f32,
-    ) {
-        let n = output_l.len().min(self.fed_len);
-        let mut mono = [0.0f32; 8192];
-        let n = n.min(mono.len());
-        mono[..n].copy_from_slice(&self.fed[..n]);
-        self.process_in_place(&mut mono[..n]);
-        for i in 0..n {
-            output_l[i] += mono[i];
-            if i < output_r.len() {
-                output_r[i] += mono[i];
-            }
-        }
-        self.fed_len = 0;
-    }
-    fn note_on(&mut self, _note: u8, _velocity: f32) {}
-    fn note_off(&mut self, _note: u8) {}
-    fn reset(&mut self) {
-        self.model.reset();
-        self.fed_len = 0;
-    }
-    fn name(&self) -> &str {
-        &self.metadata.name
-    }
-}
-
-impl AudioInput for NamAmp {
-    fn feed_input(&mut self, input_l: &[f32], _input_r: &[f32]) {
-        let n = input_l.len().min(self.fed.len());
-        self.fed[..n].copy_from_slice(&input_l[..n]);
-        self.fed_len = n;
-    }
-}
-
-impl Parameterized for NamAmp {
-    fn params(&self) -> &[ParamDescriptor] {
-        PARAMS
-    }
-    fn set_param(&mut self, idx: u16, value: f32) {
-        match idx {
-            0 => self.set_input_gain_db(value),
-            1 => self.set_output_gain_db(value),
-            2 => self.set_bypass(value >= 0.5),
-            _ => {}
-        }
-    }
-    fn get_param(&self, idx: u16) -> f32 {
-        match idx {
-            0 => self.input_gain_db,
-            1 => self.output_gain_db,
-            2 => f32::from(u8::from(self.bypass)),
-            _ => 0.0,
         }
     }
 }
