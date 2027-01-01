@@ -9,3 +9,14 @@ description = "Inferencia NAM (Neural Amp Modeler): WaveNet A2, SlimmableContain
 [dependencies]
 serde_json = "1"
 sinter-kit-synth-api = { path = "../sinter-kit-synth-api" }
+
+# Backend rápido por defecto donde el crate corre: aarch64 (NEON) o
+# x86_64 compilado con AVX2 (x86-64-v3). En el resto (WASM, Android,
+# x86 genérico) la feature es un no-op y manda el motor propio portable.
+[target.'cfg(any(target_arch = "aarch64", all(target_arch = "x86_64", target_feature = "avx2")))'.dependencies]
+NeuralAmpModeler-rs = { version = "5.0.0", optional = true }
+
+[features]
+default = ["fast"]
+# Opt-out: --no-default-features deja solo el motor propio portable.
+fast = ["dep:NeuralAmpModeler-rs"]

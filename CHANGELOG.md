@@ -8,6 +8,15 @@ once the API stabilises — 0.x may still break.
 
 ### Added
 
+- **NAM fast backend, on by default**: `sinter-kit-nam` now defaults
+  to `FastNamAmp` on NeuralAmpModeler-rs 5.0 (Apache-2.0), measured
+  3.8x-22x faster than the built-in engine on local A2 models with
+  correlation 1.000000 (EG-IPT A2-Lite 509->133 us/block, 6505 full
+  2189->98 us/block). It only compiles where it runs — aarch64
+  (NEON) or x86_64 built with AVX2 (x86-64-v3); on WASM, Android and
+  generic x86 the portable built-in engine takes over automatically.
+  Opt out with `--no-default-features`.
+
 - **Instruments and audio-ui coverage close-out**: twelve registered
   instruments in `sinter-kit-dsp::instruments` (`create_instrument`,
   own presets, keyboard/pad surfaces) built on the existing voices —
